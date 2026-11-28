@@ -1,6 +1,22 @@
 # Watchlog: moving beyond AutoHotkey
 
-Planning only, written Nov 28, 2026. Nothing has been built or changed. Nothing gets built until you say "build it".
+Written Nov 28, 2026. Updated the same evening with Jakob's answers (section 0). Jakob said the move can start (Nov 29, 2026). Nothing in today's Watchlog changes.
+
+---
+
+## 0. Decisions (Jakob, Nov 28, 2026)
+
+| Question | Answer | What it changes |
+|---|---|---|
+| What "more substantial" means | Mostly a **more professional look**; sturdier and easier to grow is a bonus | The look comes first. Stage 1 is built to show the new look, because it's what your manager will judge. |
+| Who it's for | **The whole surveillance team** in the end; a personal tool until then | Built for several operators from the start (own settings per Windows account, team folder), but nothing team-only is needed to use it yourself. |
+| Home PC | **Yes, Windows** | You can install Visual Studio Community (free) at home to follow along, optional. |
+| Who approves | **IT**, after your **manager** likes the look and pitches it | A short "for your manager" page and an IT summary come with Stage 1. |
+| Code signing subscription | **Avoid it** | No paid signing. See section 7: unsigned while it's your personal tool (as today), then ask IT to sign or allow it with the company's own certificate once approved. |
+| When to start | **Now** (from Nov 29) | Stage 0 and Stage 1 run side by side with confirming v3.38.0 to v3.40.4 on your bay. |
+| Features to drop | **None. Keep absolutely everything.** | The new app must match every feature before the old one is retired. The full list is in "Watchlog - Feature list for the new app.md". |
+| Team pilot with Michael | **Wait for the new app** | No team rollout of the AutoHotkey version. |
+| Java Access Bridge | **Off** on your work PC | Alert Grid keeps using taught click spots, same as today. |
 
 You asked whether Watchlog could stop being "just an AutoHotkey program" and become something more substantial. Short answer: yes, and there is a safe way to do it. The best route is a real Windows app written in C#, built a piece at a time while today's Watchlog keeps running on your bay. Some parts of Watchlog gain a lot from the move. Others gain nothing, and the plan is honest about which is which.
 
@@ -48,7 +64,7 @@ Watchlog v3.40.4 is one AutoHotkey v2 script of about 15,100 lines with about 48
 | **Structure** | **Yes** | One 15,000-line file is getting hard to change safely. A C# project is split into many small files with clear jobs, and the tools catch typos and wrong names before the program runs (the `joined` / `Joined` mix-up that broke v3.27.0 could not happen). |
 | **Installer, updates, signing** | **Some** | A normal Windows installer and a signed exe look more ordinary to IT and antivirus. AutoHotkey exes tend to get flagged by antivirus more often, because AutoHotkey is also popular with bad actors. |
 | **B. iTrak fills through Citrix** | **No** | Still a picture of a remote screen. Any language still presses keys and clicks taught spots, and still waits for Citrix. Same speed, same reliability. |
-| **Alert Grid** | **Maybe, needs testing** | Java programs sometimes let other programs see their real buttons and lists (the "Java Access Bridge"). If that's switched on at work, C# could click the actual Acknowledge item instead of a taught spot. AutoHotkey could too, but it is much harder there. Unknown until tried. |
+| **Alert Grid** | **No** | The Java Access Bridge (which would let a program see Alert Grid's real buttons) is off on your work PC, so it stays taught click spots, same as today. |
 | **A. Code words, stamps, autocorrect, hotkeys** | **No** | This is exactly what AutoHotkey is best at. C# can do it (it uses the same Windows keyboard hook underneath), but it takes more code for the same result. |
 | **Speed in general** | **No** | Asked before (a "low-level" language): the waits for other programs take the time, not Watchlog's own thinking. Still true. |
 
@@ -81,13 +97,14 @@ So the honest picture: the move is worth it for the face, the memory, testing an
 
 The rule for every stage: **your working Watchlog is never switched off to make room for an untested piece.** Both live side by side, in separate folders, and only one of them ever owns a given job. Watchlog already has module switches ([Modules] in settings, added in v3.37.0). When the new app takes over a job, the old one's switch for that job is turned off, and turning it back on is the way back.
 
-**Stage 0: Settle the AutoHotkey version (no new program yet).**
+**Stage 0: Settle the AutoHotkey version (runs alongside Stage 1).**
 - Confirm v3.38.0 to v3.40.4 on your bay, so the old version is a known good base to fall back on.
+- The full feature list (every hotkey, code word, window, setting and file) is written down as the checklist the new app must meet: "Watchlog - Feature list for the new app.md".
 - Write down exactly how templates.txt and the settings files work (a "file rule book"), because the new app will read the same files. Your templates don't get retyped.
 - You: install Visual Studio Community at home if you want to follow along and learn.
 
-**Stage 1: The companion app, read only. (Roughly 1 to 2 weeks of work.)**
-- A new "Watchlog" window app that shows time saved, the shift dashboard and the journal, reading the files the AutoHotkey version already writes.
+**Stage 1: The companion app, read only, built to show the new look. (Roughly 1 to 2 weeks of work.)**
+- A new "Watchlog" window app that shows time saved, the shift dashboard and the journal, reading the files the AutoHotkey version already writes. Its job is also to be the thing you show your manager: the professional look, with your real numbers.
 - It never types, clicks or changes a file. Zero risk to logging.
 - The real point: we learn how to build, sign, install and get IT's okay for the new exe on something harmless.
 
@@ -124,7 +141,10 @@ The rule for every stage: **your working Watchlog is never switched off to make 
 ## 7. IT, AppLocker, antivirus and signing
 
 - **A new exe is a new conversation with IT.** Today Watchlog runs from %LOCALAPPDATA%\Programs\Watchlog and nothing blocks it. A new exe may be treated the same, or Defender, SmartScreen or AppLocker may stop it. Stage 1 exists partly to find this out on something harmless.
-- **Signing.** A signed exe shows your name as the publisher instead of "unknown publisher", and builds trust with SmartScreen and antivirus over time. Microsoft's Azure Artifact Signing was about US$10 a month when we looked at it for Round; who can sign up and the price change, so check before buying. Signing is worth it for the new app.
+- **Signing, without a subscription (your choice).** A signed exe shows a publisher name instead of "unknown publisher". Paid signing (for example Azure Artifact Signing, about US$10 a month) is not needed. The plan instead:
+  - **While it's your personal tool:** unsigned, exactly like Watchlog.exe today, which runs fine on your bay. Installed to your own app folder so Windows doesn't ask "run this file?" at sign-in (the fix from v3.35.4 carries over).
+  - **Once IT approves it for the team:** IT either signs it with the company's own code-signing certificate, or adds it to their allow list. Both are normal for in-house tools and cost you nothing. This is a question for IT at pitch time.
+  - A free "self-signed" certificate only works on PCs where IT installs it, so it's the same conversation with IT; not worth doing alone.
 - **No admin rights needed.** Like today, the new app installs just for your Windows account.
 - **No network, no server.** The new app works on files and the screen, like today. No log data leaves the PC except through the team folder you already use.
 - **The script inside today's exe is plain text** (anyone with 7-Zip can read it). A C# exe is compiled, which is harder to read, though not impossible.
@@ -155,17 +175,17 @@ C# is a good first "real" language and fits this plan.
 | Good for learning to code | Only AutoHotkey | Yes, a widely used language | Yes, easiest to read |
 | Faster logs | No | No | No |
 
-**Recommendation: B**, starting with Stage 0 and the read-only companion app in Stage 1. If, after Stage 1, IT won't allow a new exe or it feels like too much, fall back to A with nothing lost.
+**Recommendation: B**, starting with Stage 0 and the read-only companion app in Stage 1. If, after Stage 1, IT won't allow a new exe or it feels like too much, fall back to A with nothing lost. **Jakob's answers (section 0) fit B: start Nov 29.**
 
 ---
 
-## 10. Questions only you can answer
+## 10. Questions only you can answer (answered Nov 28, see section 0)
 
 1. **What does "more substantial" mean most to you?** A more professional look for your manager and IT, something sturdier and easier to grow, something you can learn to work on yourself, or all of these?
 2. **Who is it for in the end?** Your casino's surveillance team only, or something you'd want to take further one day? This changes how general the new app should be.
 3. **Do you have a Windows PC at home** where Visual Studio could go, and would you like to follow along and learn, or just test?
 4. **Who at work approves a new program on the bays,** and is it worth asking them now, before Stage 1, whether a new signed exe would be allowed?
-5. **Are you willing to pay for code signing** (around US$10 a month, price to be checked)?
+5. **Are you willing to pay for code signing** (around US$10 a month, price to be checked)? (No: see section 7.)
 6. **Should the move wait** until v3.38.0 to v3.40.4 are confirmed on your bay? (Recommended: yes, so the fallback is known good.)
 7. **Is anything in today's Watchlog something you'd rather drop than move?** (For example the taskbar clock or hiding taskbar previews.) Fewer features to move means a faster move.
 8. **The team pilot with Michael:** go ahead on the AutoHotkey version as planned, or wait for the new app?
