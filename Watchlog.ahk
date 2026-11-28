@@ -32,7 +32,7 @@ KeyHistory 0
 
 ; The version shows on the tray icon (hover over it), at the top of the
 ; tray menu, in a note in the corner every time it loads, and on the cheat sheet.
-VERSION := "3.40.3"
+VERSION := "3.40.4"
 VERSION_DATE := "Nov 28, 2026"
 ; Colours of the dark look (see LOOK at the end of the file)
 global LOOK_BG := "1B1F24", LOOK_FIELD := "2A3038", LOOK_FG := "E6EAEE", LOOK_MUTED := "9AA5B1", LOOK_ACCENT := "4C9AFF"
@@ -1846,9 +1846,9 @@ ParseField(spec, last := Map()) {
             if copied != "" {
                 f.def := copied
                 if lastA != "" && copied = lastA
-                    hint := "  (SAME as the last one logged: " lastA ")"
+                    hint := "  (SAME as the last one logged: " lastA ")", f.warn := true
                 else if lastA != "" && copied < lastA
-                    hint := "  (LOWER than the last one logged: " lastA ")"
+                    hint := "  (LOWER than the last one logged: " lastA ")", f.warn := true
                 else
                     hint := "  (copied)"
             } else {
@@ -1869,6 +1869,8 @@ ParseField(spec, last := Map()) {
             ; (20), "after From +15" = From + 15. Hidden on the form.
             f.kind := "time", f.ph := "XX:XX", f.after := Trim(am[1])
             f.afterMins := am[2] != "" ? Integer(am[2]) : AuditMinutes()
+        } else if low = "auto" {
+            f.autoGo := true            ; no form when every box is already filled (v3.40.4)
         } else if RegExMatch(opt, "i)^only\s+(.+?)\s*=\s*(.+)$", &om) {
             ; shown only while the box named starts with the text (v3.40.2):
             ; "only Reason=showing signs" or "only Down/Up=Up". Hidden = empty.
@@ -2300,6 +2302,28 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
         Submit()
     else if Cfg["QuickInsert"] && !repeat && QuickReady()
         Submit()        ; every box already filled in, nothing to pick (v3.33.0)
+    else if AutoReady()
+        Submit()        ; an "auto" form with every box filled: no input needed (v3.40.4)
+
+    ; "auto" (v3.40.4, ;face): goes in by itself when every shown box has
+    ; something, a list box has one choice or a picked one, and no copied
+    ; alert # was flagged SAME or LOWER than the last one. Otherwise the
+    ; form stays open as usual.
+    AutoReady() {
+        auI := 0
+        for auJ, auF in fields
+            if auF.HasOwnProp("autoGo")
+                auI := auJ
+        if !auI || restored != ""
+            return false
+        for auJ, auC in ctrls {
+            if !OnlyOn(auJ) || fields[auJ].HasOwnProp("after")
+                continue
+            if Trim(auC.Text) = "" || fields[auJ].HasOwnProp("warn")
+                return false
+        }
+        return true
+    }
 
     QuickReady() {
         for i, c in ctrls {
@@ -13980,7 +14004,7 @@ BoxParse(spec) {
             b.caps := true
         else if low = "upper"
             b.upper := true
-        else if low = "tidy" || low = "several" || low = "saved" || low = "under10k" || low = "openfirst" || low = "closedfirst" || RegExMatch(low, "^recall\s") || RegExMatch(low, "^after\s") || RegExMatch(low, "^only\s")
+        else if low = "tidy" || low = "several" || low = "saved" || low = "under10k" || low = "openfirst" || low = "closedfirst" || RegExMatch(low, "^recall\s") || RegExMatch(low, "^after\s") || RegExMatch(low, "^only\s") || low = "auto"
             b.keep.Push(opt)       ; bvs -> BVs, several (no tick box for them): kept as they are
         else if SubStr(opt, 1, 1) = "@" && b.list = ""
             b.list := SubStr(opt, 2)

@@ -1,5 +1,5 @@
 =======================================================================
-  WATCHLOG  v3.40.3  -  README
+  WATCHLOG  v3.40.4  -  README
   Shortcuts for surveillance log entries, logins and shift start/end
 =======================================================================
 Copyright (c) 2026 Jakob Blair Vanness. All rights reserved.
@@ -1495,6 +1495,16 @@ Something else broke
 -----------------------------------------------------------------------
  19. NEWER FEATURES  (v3.12 to v3.40, newest first)
 -----------------------------------------------------------------------
+FACE WITH NO FORM  (v3.40.4)
+  - ;face goes straight in when the alert # and match % were both copied in the last
+    two minutes: new daily log, everything filled, End Time Now clicked, no form.
+  - The form still opens when something is missing, or when the copied alert # is the
+    SAME as or LOWER than the last one logged (so a stale copy can't go in by mistake).
+  - For template writers: the box option  auto  makes a form go in by itself when
+    every box is already filled.
+  - New templates.txt (wording Nov 28, 2026 (5)).
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
 FACE OPENS A NEW DAILY LOG  (v3.40.3)
   - ;face always opens a new daily log in iTrak, fills Location, Topic, Reference (NA)
     and the Synopsis, then clicks End Time's Now. A daily log already open is left alone.
