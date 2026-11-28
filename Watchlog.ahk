@@ -32,7 +32,7 @@ KeyHistory 0
 
 ; The version shows on the tray icon (hover over it), at the top of the
 ; tray menu, in a note in the corner every time it loads, and on the cheat sheet.
-VERSION := "3.40.2"
+VERSION := "3.40.3"
 VERSION_DATE := "Nov 28, 2026"
 ; Colours of the dark look (see LOOK at the end of the file)
 global LOOK_BG := "1B1F24", LOOK_FIELD := "2A3038", LOOK_FG := "E6EAEE", LOOK_MUTED := "9AA5B1", LOOK_ACCENT := "4C9AFF"
@@ -1577,15 +1577,18 @@ TemplateFill(out, title) {
         return AuditFill(title, syn, Trim(parts[2]), Trim(parts[3]), parts.Length >= 4 ? Trim(parts[4]) : "", parts.Length >= 5 ? Trim(parts[5]) : "")
     ; after the three boxes: "end" (click End Time Now). A leftover "from ..." part
     ; (the Info From search, removed in v3.31.0) is ignored so old templates still work.
-    isEnd := false
+    ; "new" (v3.40.3): always open a new daily log, even when one is open
+    isEnd := false, isNew := false
     loop parts.Length - 3 {
         extra := Trim(parts[A_Index + 3])
         if StrLower(extra) = "end"
             isEnd := true
+        else if StrLower(extra) = "new"
+            isNew := true
     }
     RunEntry({name: title, loc: FillDerive(Trim(parts[1]), syn), topic: FillDerive(Trim(parts[2]), syn)
         , ref: FillDerive(Trim(parts[3]), syn), syn: syn
-        , end: isEnd, src: "code"}, true)
+        , end: isEnd, src: "code"}, !isNew)
     return true
 }
 

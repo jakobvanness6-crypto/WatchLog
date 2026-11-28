@@ -1,5 +1,5 @@
 =======================================================================
-  WATCHLOG  v3.40.2  -  README
+  WATCHLOG  v3.40.3  -  README
   Shortcuts for surveillance log entries, logins and shift start/end
 =======================================================================
 Copyright (c) 2026 Jakob Blair Vanness. All rights reserved.
@@ -1495,6 +1495,14 @@ Something else broke
 -----------------------------------------------------------------------
  19. NEWER FEATURES  (v3.12 to v3.40, newest first)
 -----------------------------------------------------------------------
+FACE OPENS A NEW DAILY LOG  (v3.40.3)
+  - ;face always opens a new daily log in iTrak, fills Location, Topic, Reference (NA)
+    and the Synopsis, then clicks End Time's Now. A daily log already open is left alone.
+  - For template writers: add  | new  after the three boxes of a >> line to always open
+    a new daily log ( >> Location | Topic | Reference | end | new ).
+  - New templates.txt (wording Nov 28, 2026 (4)): copy it with the new Watchlog.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
 SMARTER FORMS  (v3.40.2)
   - ;jack: Time paid starts at the time now + 10 minutes (paying is the end of the
     jackpot procedure). Type over it if it was different.
