@@ -32,8 +32,8 @@ KeyHistory 0
 
 ; The version shows on the tray icon (hover over it), at the top of the
 ; tray menu, in a note in the corner every time it loads, and on the cheat sheet.
-VERSION := "3.40.0"
-VERSION_DATE := "Nov 15, 2026"
+VERSION := "3.40.4"
+VERSION_DATE := "Nov 28, 2026"
 ; Colours of the dark look (see LOOK at the end of the file)
 global LOOK_BG := "1B1F24", LOOK_FIELD := "2A3038", LOOK_FG := "E6EAEE", LOOK_MUTED := "9AA5B1", LOOK_ACCENT := "4C9AFF"
 ; Who owns Watchlog: shown in About Watchlog, the tutorial, the cheat sheet and Security and status
@@ -1577,15 +1577,18 @@ TemplateFill(out, title) {
         return AuditFill(title, syn, Trim(parts[2]), Trim(parts[3]), parts.Length >= 4 ? Trim(parts[4]) : "", parts.Length >= 5 ? Trim(parts[5]) : "")
     ; after the three boxes: "end" (click End Time Now). A leftover "from ..." part
     ; (the Info From search, removed in v3.31.0) is ignored so old templates still work.
-    isEnd := false
+    ; "new" (v3.40.3): always open a new daily log, even when one is open
+    isEnd := false, isNew := false
     loop parts.Length - 3 {
         extra := Trim(parts[A_Index + 3])
         if StrLower(extra) = "end"
             isEnd := true
+        else if StrLower(extra) = "new"
+            isNew := true
     }
     RunEntry({name: title, loc: FillDerive(Trim(parts[1]), syn), topic: FillDerive(Trim(parts[2]), syn)
         , ref: FillDerive(Trim(parts[3]), syn), syn: syn
-        , end: isEnd, src: "code"}, true)
+        , end: isEnd, src: "code"}, !isNew)
     return true
 }
 
@@ -1843,9 +1846,9 @@ ParseField(spec, last := Map()) {
             if copied != "" {
                 f.def := copied
                 if lastA != "" && copied = lastA
-                    hint := "  (SAME as the last one logged: " lastA ")"
+                    hint := "  (SAME as the last one logged: " lastA ")", f.warn := true
                 else if lastA != "" && copied < lastA
-                    hint := "  (LOWER than the last one logged: " lastA ")"
+                    hint := "  (LOWER than the last one logged: " lastA ")", f.warn := true
                 else
                     hint := "  (copied)"
             } else {
@@ -1860,6 +1863,18 @@ ParseField(spec, last := Map()) {
         } else if low = "fromcopy" {
             f.fromCopy := true
 
+        } else if RegExMatch(opt, "i)^after\s+(.+?)(?:\s*\+\s*(\d+))?$", &am) {
+            ; worked out, never asked (v3.40.1): the time in the box named after
+            ; it plus some minutes. "after From" = From + [ITrak] AuditMinutes
+            ; (20), "after From +15" = From + 15. Hidden on the form.
+            f.kind := "time", f.ph := "XX:XX", f.after := Trim(am[1])
+            f.afterMins := am[2] != "" ? Integer(am[2]) : AuditMinutes()
+        } else if low = "auto" {
+            f.autoGo := true            ; no form when every box is already filled (v3.40.4)
+        } else if RegExMatch(opt, "i)^only\s+(.+?)\s*=\s*(.+)$", &om) {
+            ; shown only while the box named starts with the text (v3.40.2):
+            ; "only Reason=showing signs" or "only Down/Up=Up". Hidden = empty.
+            f.onlyBox := Trim(om[1]), f.onlyVal := Trim(om[2])
         } else if RegExMatch(opt, "i)^recall\s+(.+)$", &rm) {
             ; remembers its answer for each value of the box named after it (v3.40.0)
             f.recall := Trim(rm[1]), hint := "  (remembered for each " Trim(rm[1]) ")"
@@ -2137,6 +2152,16 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
     g.MarginX := 14, g.MarginY := 12
     ctrls := [], starts := [], labs := []
     for f in fields {
+        ; a worked-out box ("after From", v3.40.1) is hidden, on top of the box
+        ; before it, so it takes no room on the form
+        if f.HasOwnProp("after") {
+            hid := A_Index > 1 ? "xp yp wp hp Hidden" : "w420 Hidden"
+            labs.Push(g.AddText(hid, f.label))
+            c := g.AddEdit(hid " -TabStop", "")
+            ctrls.Push(c)
+            starts.Push({text: "", choose: 1})
+            continue
+        }
         labs.Push(g.AddText(A_Index > 1 ? "y+10 w420" : "w420", f.label))
         kind := f.HasOwnProp("kind") ? f.kind : ""
         n := f.HasOwnProp("choose") ? f.choose : 1
@@ -2234,6 +2259,8 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
     ; to pick from (skips boxes already filled with a time or copied number)
     first := ctrls[1]
     for i, c in ctrls {
+        if fields[i].HasOwnProp("after")
+            continue
         if c.Text = "" || fields[i].HasOwnProp("items") {
             first := c
             break
@@ -2275,9 +2302,33 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
         Submit()
     else if Cfg["QuickInsert"] && !repeat && QuickReady()
         Submit()        ; every box already filled in, nothing to pick (v3.33.0)
+    else if AutoReady()
+        Submit()        ; an "auto" form with every box filled: no input needed (v3.40.4)
+
+    ; "auto" (v3.40.4, ;face): goes in by itself when every shown box has
+    ; something, a list box has one choice or a picked one, and no copied
+    ; alert # was flagged SAME or LOWER than the last one. Otherwise the
+    ; form stays open as usual.
+    AutoReady() {
+        auI := 0
+        for auJ, auF in fields
+            if auF.HasOwnProp("autoGo")
+                auI := auJ
+        if !auI || restored != ""
+            return false
+        for auJ, auC in ctrls {
+            if !OnlyOn(auJ) || fields[auJ].HasOwnProp("after")
+                continue
+            if Trim(auC.Text) = "" || fields[auJ].HasOwnProp("warn")
+                return false
+        }
+        return true
+    }
 
     QuickReady() {
         for i, c in ctrls {
+            if !OnlyOn(i)
+                continue        ; a hidden "only" box isn't needed (v3.40.2)
             if c.Text = ""
                 return false
             if fields[i].HasOwnProp("items") && !(padMarks.Has(i) && padMarks[i])
@@ -2304,10 +2355,52 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
     }
 
     Changed(*) {
+        AfterFill()
         AutoFill()
+        OnlyShow()
         RecallFill()
         TableNotes()
         ShowPreview()
+    }
+
+    ; "only" boxes (v3.40.2): shown while the other box starts with the text
+    OnlyOn(onI) {
+        onF := fields[onI]
+        if !onF.HasOwnProp("onlyBox")
+            return true
+        for onJ, onG in fields
+            if onJ != onI && onG.key = onF.onlyBox
+                return InStr(Trim(ctrls[onJ].Text), onF.onlyVal) = 1
+        return true
+    }
+    OnlyShow() {
+        for onI, onF in fields {
+            if !onF.HasOwnProp("onlyBox")
+                continue
+            onWant := OnlyOn(onI)
+            if ctrls[onI].Visible != onWant
+                ctrls[onI].Visible := labs[onI].Visible := onWant
+        }
+    }
+
+    ; "after From" boxes (v3.40.1): the From time plus the minutes, worked
+    ; out every time From changes, so a time that crosses midnight wraps
+    ; (23:50 + 20 = 00:10). Empty while From isn't a time.
+    ; (Own variable names on purpose: Collect uses i, f, c and v.)
+    AfterFill() {
+        for afI, afF in fields {
+            if !afF.HasOwnProp("after")
+                continue
+            afWant := ""
+            for afJ, afSrc in fields {
+                if afJ != afI && afSrc.key = afF.after {
+                    afWant := TimePlus(Trim(ctrls[afJ].Text), afF.afterMins)
+                    break
+                }
+            }
+            if ctrls[afI].Text != afWant
+                ctrls[afI].Value := afWant
+        }
     }
 
     ; Which box a recall box goes by (0 = none, or a "several" box)
@@ -2448,6 +2541,8 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
             f := fields[i]
             kind := f.HasOwnProp("kind") ? f.kind : ""
             v := Trim(c.Text)
+            if f.HasOwnProp("onlyBox") && !OnlyOn(i)
+                v := ""         ; hidden "only" box: left out (v3.40.2)
             ; "All open (BJ205, RO204)" in a box that closes tables = all of them (v3.40.0)
             if f.HasOwnProp("allOpen") && v = f.allOpen.text
                 v := JoinList(f.allOpen.list)
@@ -2531,7 +2626,7 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
     ; (lists don't count, since they always have something picked)
     Untouched() {
         for i, c in ctrls {
-            if fields[i].HasOwnProp("items")
+            if fields[i].HasOwnProp("items") || fields[i].HasOwnProp("after")
                 continue
             if Trim(c.Text) != "" && c.Text != starts[i].text
                 return false
@@ -2545,8 +2640,8 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
         n := 0
         for i, c in ctrls {
             ; a box the call pad filled costs nothing here: its keys are counted from the pad
-            if padMarks.Has(i)
-                continue
+            if padMarks.Has(i) || fields[i].HasOwnProp("after")
+                continue        ; nor a worked-out box: nothing is typed in it (v3.40.1)
             v := Trim(c.Text)
             n += 1
             ; a box left blank keeps its placeholder (XXXXX), which saves nothing
@@ -2716,6 +2811,23 @@ FixTime(s) {
         s := SubStr(s, 1, 2) ":" SubStr(s, 3)
     }
     return s
+}
+
+; A time plus some minutes, past midnight too (v3.40.1):
+; TimePlus("2130", 20) = "21:50", TimePlus("23:50", 20) = "00:10".
+; "" when the text isn't a time.
+TimePlus(s, mins) {
+    if !RegExMatch(FixTime(s), "^(\d{1,2}):(\d{2})$", &m) || m[1] > 23 || m[2] > 59
+        return ""
+    t := Mod(Mod(m[1] * 60 + m[2] + mins, 1440) + 1440, 1440)
+    return Format("{:02}:{:02}", t // 60, Mod(t, 60))
+}
+
+; How long an audit lasts, in minutes (v3.40.1): settings.ini [ITrak]
+; AuditMinutes= (20). Audit End is always this long after Audit Start.
+AuditMinutes() {
+    n := Trim(CfgRead("ITrak", "AuditMinutes", "20"))
+    return RegExMatch(n, "^\d+$") && n > 0 ? Integer(n) : 20
 }
 
 ; Supervisor jackpots are always 10,000 or more (v3.33.1): an amount
@@ -3575,6 +3687,8 @@ PadFill(fields, ctrls, labs, hints, marks) {
     jack := hints.Has("jack") && hasWindow ? hints["jack"] : ""
     for i, f in fields {
         kind := f.HasOwnProp("kind") ? f.kind : ""
+        if f.HasOwnProp("after")
+            continue        ; worked out from its own box (v3.40.1)
         if kind = "time" && hints.Has("time") {
             ctrls[i].Value := hints["time"]
             labs[i].Text := f.label "  (from your call pad)"
@@ -3708,6 +3822,10 @@ PadWords(fields, ctrls, labs, words, marks) {
 ; a time that is "now", a copied alert # or match %, a "next"/"saved"/"last"
 ; box with a value, a list with one item or one found in the copied text.
 PadSkipBox(f, c) {
+    if f.HasOwnProp("onlyBox") && !c.Visible
+        return true         ; hidden "only" box (v3.40.2)
+    if f.HasOwnProp("after")
+        return true         ; worked out from another box, never typed (v3.40.1)
     if f.HasOwnProp("recall")
         return true         ; filled from memory, or left for you: never a shorthand word (v3.40.0)
     kind := f.HasOwnProp("kind") ? f.kind : ""
@@ -11400,6 +11518,8 @@ TeachIncidentRun() {
 ;  taught route to put yourself in Requested By. Audit Start (iTrak sets
 ;  it to Now), Review Method, Section and Save are left to you.
 ;  The templates.txt line ends with  >> audit | Area | Console # | End time
+;  v3.40.1: the form has no To box. {To: after From} is From + AuditMinutes
+;  (20), and Audit End is typed as Start's date and time + 20 minutes.
 ;  Teach the spots once per PC: tray > iTrak > Teach the audit spots.
 ;  Spots are kept in itrak.ini [Audit] (numbers only, this PC only).
 ; =====================================================================
@@ -11542,6 +11662,11 @@ AuditFill(title, syn, area, console, endTime, startTime := "") {
     ; templates.txt line without {From} types End only, from now.
     endTs := AuditStamp(endTime)
     startTs := AuditStamp(startTime)
+    ; v3.40.1: End is always AuditMinutes (20) after Start, worked out from
+    ; Start's full date and time, so an audit that starts before midnight
+    ; ends on the next day
+    if startTs != ""
+        endTs := DateAdd(startTs, AuditMinutes(), "Minutes")
     vals := Map("Detail", "tab", "Console", console, "Area", area, "Start", startTs, "End", endTs, "Remarks", syn)
     ; v3.35.2: a PC taught before v3.35.0 has no Start spot. The 6-second tip
     ; was easy to miss while the fill ran (Jakob, Nov 6: "doesn't set the
@@ -13879,7 +14004,7 @@ BoxParse(spec) {
             b.caps := true
         else if low = "upper"
             b.upper := true
-        else if low = "tidy" || low = "several" || low = "saved" || low = "under10k" || low = "openfirst" || low = "closedfirst" || RegExMatch(low, "^recall\s")
+        else if low = "tidy" || low = "several" || low = "saved" || low = "under10k" || low = "openfirst" || low = "closedfirst" || RegExMatch(low, "^recall\s") || RegExMatch(low, "^after\s") || RegExMatch(low, "^only\s") || low = "auto"
             b.keep.Push(opt)       ; bvs -> BVs, several (no tick box for them): kept as they are
         else if SubStr(opt, 1, 1) = "@" && b.list = ""
             b.list := SubStr(opt, 2)

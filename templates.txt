@@ -14,8 +14,8 @@
 #    be running. When you hand out a new Watchlog.ahk, change it
 #    here too: any PC on an older one gets told to update.
 #
-# Wording version: Nov 15, 2026
-# Program version: 3.40.0
+# Wording version: Nov 28, 2026 (5)
+# Program version: 3.40.4
 #
 #  EASIER: the template editor (Ctrl+Alt+E, or click the tray icon >
 #  Template editor) changes all of this for you, boxes included.
@@ -41,6 +41,10 @@
 #      {Outcome: pick | A | B}        list you must pick from
 #      {From: now}                    time box, filled with the time now
 #      {To: now+20}                   time box, filled with now + 20 min
+#      {To: after From}               not asked: From + 20 min, worked out
+#                                     (20 = settings.ini [ITrak] AuditMinutes;
+#                                     {To: after From +15} = From + 15)
+#      {Notes: only Reason=intox}     shown only while Reason starts with intox
 #      {Time paid: time}              time box (2130 becomes 21:30)
 #      {Amount: money}                10000 becomes 10,000
 #      {Buy-in: money | thousands}    3.3 becomes 3,300 (a decimal point
@@ -107,15 +111,15 @@
 
 # ----- FORMS ---------------------------------------------------------
 
-;jack (Jackpot) = Operations Supervisor advised of a ${Amount: money | under10k} Supervisor Jackpot @{Machine: caps | blank=AXXXX}. Review confirmed winner. Patron requested to be paid {Paid: all cash | by cheque} at window #{Window #: blank=X}. Slot Attendant was observed paying patron @{Time paid: time}. >> %slots% | Jackpot | {Reference: recall Machine | blank=}
+;jack (Jackpot) = Operations Supervisor advised of a ${Amount: money | under10k} Supervisor Jackpot @{Machine: caps | blank=AXXXX}. Review confirmed winner. Patron requested to be paid {Paid: all cash | by cheque} at window #{Window #: blank=X}. Slot Attendant was observed paying patron @{Time paid: now+10}. >> %slots% | Jackpot | {Reference: recall Machine | blank=}
 
-;audit (Audit) = Surveillance observed {Employee type: fromcopy | Dealer | Security Officer | Security Supervisor | Operations Supervisor | Operations Manager | Pit Supervisor | Pit Manager | Cage Cashier | F&B Server | F&B Bartender | F&B Dishwasher | F&B Commis Chef | F&B Sous Chef | F&B Chef de Partie | F&B Supervisor | F&B Manager | General Manager | Count Team Attendant | Count Team Supervisor | Audit Supervisor | Auditor | Slot Attendant | Slot Technician | Main Banker | EVS Attendant | General Maintenance | Facilities Manager} {Employee #: clip | prefix=# | blank=#XXXXXXX} from {From: now} - {To: now+20} on {Location: caps | blank=MX}. Nothing suspicious observed. >> audit | {Area audited: @areas | if Dealer=Pit 2 | if Pit=Pit 2 | if Security=Security | if Operations=Operations Management | if General Manager=Operations Management | if Cage=Cage | if Main Bank=Main Bank | if F&B=Food & Beverage | if Count Team=Count Room | if Slot=Slots | if EVS=Housekeeping | if General Maintenance=Maintenance | if Facilities=Maintenance} | {Location} | {To} | {From}
+;audit (Audit) = Surveillance observed {Employee type: fromcopy | Dealer | Security Officer | Security Supervisor | Operations Supervisor | Operations Manager | Pit Supervisor | Pit Manager | Cage Cashier | F&B Server | F&B Bartender | F&B Dishwasher | F&B Commis Chef | F&B Sous Chef | F&B Chef de Partie | F&B Supervisor | F&B Manager | General Manager | Count Team Attendant | Count Team Supervisor | Audit Supervisor | Auditor | Slot Attendant | Slot Technician | Main Banker | EVS Attendant | General Maintenance | Facilities Manager} {Employee #: clip | prefix=# | blank=#XXXXXXX} from {From: now} - {To: after From} on {Location: caps | blank=MX}. Nothing suspicious observed. >> audit | {Area audited: @areas | if Dealer=Pit 2 | if Pit=Pit 2 | if Security=Security | if Operations=Operations Management | if General Manager=Operations Management | if Cage=Cage | if Main Bank=Main Bank | if F&B=Food & Beverage | if Count Team=Count Room | if Slot=Slots | if EVS=Housekeeping | if General Maintenance=Maintenance | if Facilities=Maintenance} | {Location} | {To} | {From}
 
 ;medical (Medical) = Security Supervisor notified Surveillance of a/an {Who: employee | guest} medical at {Location: Kitchen | Main Entrance}. A review was conducted and observed {What the review showed}. Security administered first aid and contacted EMS. {Outcome: pick | EMS arrived on site and took the individual off-site via ambulance. | EMS arrived on site and the individual returned to the gaming floor, no further action taken.} Security Supervisor notified of the review results. >> {Daily log Location: recall Location | blank=} | Medical | {Reference: recall Location | blank=}
 
-;evict (Trespass) = Report opened on behalf of Security. The Security Supervisor approached a guest at {Location: Main Entrance} for {Reason: showing signs of intoxication | being verbally abusive towards staff | being in violation of their trespass}. The guest was escorted off the gaming floor and given a/an {Length: 24 hour | indefinite} Trespass. The guest left without further incident. >> Security Desk - Main Lobby | Trespass |
+;evict (Trespass) = Report opened on behalf of Security. The Security Supervisor approached a guest at {Location: Main Entrance} for {Reason: showing signs of intoxication | being verbally abusive towards staff | being in violation of their trespass}. The guest was escorted off the gaming floor and given a/an {Length: 24 hour | indefinite | if showing signs=24 hour | if being verbally=24 hour | if being in violation=indefinite} Trespass. The guest left without further incident. >> Security Desk - Main Lobby | Trespass |
 
-;face (Facial recognition) = Facial Recognition Alert #{Alert #: alertcopy}\n{Result: Rejected} ({Match: matchcopy}) {repeat}\n >> Security Desk - Main Lobby | Facial Recognition Alert Rejected | NA
+;face (Facial recognition) = Facial Recognition Alert #{Alert #: alertcopy | auto}\n{Result: Rejected} ({Match: matchcopy}) {repeat}\n >> Security Desk - Main Lobby | Facial Recognition Alert Rejected | NA | end | new
 
 
 # ----- START / END OF SHIFT (asks which bay, remembers the last one) -
@@ -130,7 +134,7 @@
 ;exterior (Exterior door check) = Security {Rank: pick | Officer | Supervisor} performed exterior door check >> Parking Lot | Call - Radio | NA
 ;parking (Parking lot patrol) = Security {Rank: pick | Officer | Supervisor} performed parking lot patrol >> Parking Lot | Call - Radio | NA
 
-;refuse (Refused entry) = Security Officer refused entry to {Patrons: one patron | 2 patrons | 3 patrons | 4 patrons | 5 patrons} due to {Reason: no ID | insufficient ID | expired ID | showing signs of intox} {Signs observed: prefix=( | suffix=) | blank=}. >> Security Desk - Main Lobby | Call / Phone | NA
+;refuse (Refused entry) = Security Officer refused entry to {Patrons: one patron | 2 patrons | 3 patrons | 4 patrons | 5 patrons} due to {Reason: no ID | insufficient ID | expired ID | showing signs of intox} {Signs observed: only Reason=showing signs | prefix=( | suffix=) | blank=}. >> Security Desk - Main Lobby | Call / Phone | NA
 ;selfex (Self-exclusion) = Security Supervisor advised taking patron into PlaySmart to perform a self exclusion. >> Security Office | Self-Exclusion |
 
 ;inventory (Inventory transfer) = Security Officer performed inventory transfer from Delta Podium to Main Bank. >> Cash Cage | Security Escort |
@@ -180,7 +184,7 @@
 ;break (Break) = Break >> Surveillance | Duty | NA
 ;fill (Table fill) = {Table: @tables | openfirst} ${Amount: money} {repeat} >> %pit% | Table Fill | {Reference: recall Table | blank=}
 ;mfill (Machine fill) = {Machine: pick | NRT1 | NRT2 | NRT3 | NRT4 | ATM1 | ATM2 | ATM3 | ATM4 | ATM5} ${Amount: money | if ATM=100000} {Note: tidy | prefix=( | suffix=) | blank=} {repeat} >> ABM/NRT | ATM/NRT/CTR fill | {Reference: recall Machine | blank=}
-;player (Player log) = {Player #: numberprefix=Player # | upper | blank=Player #XXXXXX} playing Spot {Spot: blank=X}, {Table: @tables | openfirst | blank=TableX}, In ${Buy-in: money | thousands}, {Down/Up: Down | Up} ${Amount: money | thousands}. {Reason (only if up): blank=} >> %pit% | Player Update | NA
+;player (Player log) = {Player #: numberprefix=Player # | upper | blank=Player #XXXXXX} playing Spot {Spot: blank=X}, {Table: @tables | openfirst | blank=TableX}, In ${Buy-in: money | thousands}, {Down/Up: Down | Up} ${Amount: money | thousands}. {Reason (only if up): only Down/Up=Up | blank=} >> %pit% | Player Update | NA
 
 
 # ----- SLOTS ---------------------------------------------------------
@@ -208,4 +212,4 @@
 # ----- OTHER ---------------------------------------------------------
 
 ;destroy (Card destruction) = Security Officers entered Card Destruction Room for Card Destruction. >> Card Destruction Room | Card Destruction | M6 (750,751,749)
-;badge (Contractor pass) = Pass #17-0{Pass # (1-9): pick | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9} issued {Issued: to XXXXX employee | for interview}. >> Security Main entrance | Visitor Pass | NA
+;badge (Contractor pass) = Pass #17-0{Pass # (1-9): pick | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9} issued {Issued: to XXXXX employee | for interview}. {repeat} >> Security Main entrance | Visitor Pass | NA
