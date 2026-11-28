@@ -32,7 +32,7 @@ KeyHistory 0
 
 ; The version shows on the tray icon (hover over it), at the top of the
 ; tray menu, in a note in the corner every time it loads, and on the cheat sheet.
-VERSION := "3.40.1"
+VERSION := "3.40.2"
 VERSION_DATE := "Nov 28, 2026"
 ; Colours of the dark look (see LOOK at the end of the file)
 global LOOK_BG := "1B1F24", LOOK_FIELD := "2A3038", LOOK_FG := "E6EAEE", LOOK_MUTED := "9AA5B1", LOOK_ACCENT := "4C9AFF"
@@ -1866,6 +1866,10 @@ ParseField(spec, last := Map()) {
             ; (20), "after From +15" = From + 15. Hidden on the form.
             f.kind := "time", f.ph := "XX:XX", f.after := Trim(am[1])
             f.afterMins := am[2] != "" ? Integer(am[2]) : AuditMinutes()
+        } else if RegExMatch(opt, "i)^only\s+(.+?)\s*=\s*(.+)$", &om) {
+            ; shown only while the box named starts with the text (v3.40.2):
+            ; "only Reason=showing signs" or "only Down/Up=Up". Hidden = empty.
+            f.onlyBox := Trim(om[1]), f.onlyVal := Trim(om[2])
         } else if RegExMatch(opt, "i)^recall\s+(.+)$", &rm) {
             ; remembers its answer for each value of the box named after it (v3.40.0)
             f.recall := Trim(rm[1]), hint := "  (remembered for each " Trim(rm[1]) ")"
@@ -2296,6 +2300,8 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
 
     QuickReady() {
         for i, c in ctrls {
+            if !OnlyOn(i)
+                continue        ; a hidden "only" box isn't needed (v3.40.2)
             if c.Text = ""
                 return false
             if fields[i].HasOwnProp("items") && !(padMarks.Has(i) && padMarks[i])
@@ -2324,9 +2330,30 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
     Changed(*) {
         AfterFill()
         AutoFill()
+        OnlyShow()
         RecallFill()
         TableNotes()
         ShowPreview()
+    }
+
+    ; "only" boxes (v3.40.2): shown while the other box starts with the text
+    OnlyOn(onI) {
+        onF := fields[onI]
+        if !onF.HasOwnProp("onlyBox")
+            return true
+        for onJ, onG in fields
+            if onJ != onI && onG.key = onF.onlyBox
+                return InStr(Trim(ctrls[onJ].Text), onF.onlyVal) = 1
+        return true
+    }
+    OnlyShow() {
+        for onI, onF in fields {
+            if !onF.HasOwnProp("onlyBox")
+                continue
+            onWant := OnlyOn(onI)
+            if ctrls[onI].Visible != onWant
+                ctrls[onI].Visible := labs[onI].Visible := onWant
+        }
     }
 
     ; "after From" boxes (v3.40.1): the From time plus the minutes, worked
@@ -2487,6 +2514,8 @@ FormPaste(title, fields, build, repeat := false, trigLen := 0, fill := false) {
             f := fields[i]
             kind := f.HasOwnProp("kind") ? f.kind : ""
             v := Trim(c.Text)
+            if f.HasOwnProp("onlyBox") && !OnlyOn(i)
+                v := ""         ; hidden "only" box: left out (v3.40.2)
             ; "All open (BJ205, RO204)" in a box that closes tables = all of them (v3.40.0)
             if f.HasOwnProp("allOpen") && v = f.allOpen.text
                 v := JoinList(f.allOpen.list)
@@ -3766,6 +3795,8 @@ PadWords(fields, ctrls, labs, words, marks) {
 ; a time that is "now", a copied alert # or match %, a "next"/"saved"/"last"
 ; box with a value, a list with one item or one found in the copied text.
 PadSkipBox(f, c) {
+    if f.HasOwnProp("onlyBox") && !c.Visible
+        return true         ; hidden "only" box (v3.40.2)
     if f.HasOwnProp("after")
         return true         ; worked out from another box, never typed (v3.40.1)
     if f.HasOwnProp("recall")
@@ -13946,7 +13977,7 @@ BoxParse(spec) {
             b.caps := true
         else if low = "upper"
             b.upper := true
-        else if low = "tidy" || low = "several" || low = "saved" || low = "under10k" || low = "openfirst" || low = "closedfirst" || RegExMatch(low, "^recall\s") || RegExMatch(low, "^after\s")
+        else if low = "tidy" || low = "several" || low = "saved" || low = "under10k" || low = "openfirst" || low = "closedfirst" || RegExMatch(low, "^recall\s") || RegExMatch(low, "^after\s") || RegExMatch(low, "^only\s")
             b.keep.Push(opt)       ; bvs -> BVs, several (no tick box for them): kept as they are
         else if SubStr(opt, 1, 1) = "@" && b.list = ""
             b.list := SubStr(opt, 2)

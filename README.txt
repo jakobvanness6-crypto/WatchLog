@@ -1,5 +1,5 @@
 =======================================================================
-  WATCHLOG  v3.40.1  -  README
+  WATCHLOG  v3.40.2  -  README
   Shortcuts for surveillance log entries, logins and shift start/end
 =======================================================================
 Copyright (c) 2026 Jakob Blair Vanness. All rights reserved.
@@ -1495,6 +1495,20 @@ Something else broke
 -----------------------------------------------------------------------
  19. NEWER FEATURES  (v3.12 to v3.40, newest first)
 -----------------------------------------------------------------------
+SMARTER FORMS  (v3.40.2)
+  - ;jack: Time paid starts at the time now + 10 minutes (paying is the end of the
+    jackpot procedure). Type over it if it was different.
+  - ;evict: Length picks itself from the Reason: intoxication or verbally abusive =
+    24 hour, violation of their trespass = indefinite. Change it if needed.
+  - ;refuse: the Signs observed box only shows when the Reason is showing signs of intox.
+  - ;player: the Reason box only shows when you pick Up.
+  - ;badge: Add another (Ctrl+Enter), for several passes called up at once. One line each.
+  - For template writers: a box option  only <box>=<start>  shows the box only while
+    that other box starts with the text ({Signs observed: only Reason=showing signs}).
+    A hidden box is left empty.
+  - New templates.txt (wording Nov 28, 2026 (2)): copy it with the new Watchlog.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
 AUDIT END TIME WORKED OUT FOR YOU  (v3.40.1)
   - The ;audit form no longer has a To box. The end is always 20 minutes after
     the start, so Watchlog works it out from From: From 21:30 = To 21:50, in the
