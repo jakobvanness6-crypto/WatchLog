@@ -1,5 +1,5 @@
 =======================================================================
-  WATCHLOG  v3.40.0  -  README
+  WATCHLOG  v3.40.1  -  README
   Shortcuts for surveillance log entries, logins and shift start/end
 =======================================================================
 Copyright (c) 2026 Jakob Blair Vanness. All rights reserved.
@@ -434,9 +434,10 @@ were typing.
 -----------------------------------------------------------------------
 Forms (open a form):
   ;jack         Supervisor jackpot: amount, machine, window #, time paid
-  ;audit        Employee audit: type, employee # (clip), from now to
-                now+20, location, area audited (v3.34.0: fills the
-                iTrak Audit window, see section 19)
+  ;audit        Employee audit: type, employee # (clip), from now,
+                location, area audited. The end time isn't asked: it is
+                always 20 minutes after From (v3.40.1). Fills the
+                iTrak Audit window (v3.34.0, see section 19)
   ;medical      Medical: employee/guest, location, what the review
                 showed, outcome (pick one)
   ;evict        Trespass: location, reason, length
@@ -962,6 +963,8 @@ Blanks (any of these makes the template a form):
   {Outcome: pick | A | B}      list you must pick from
   {From: now}                  time box filled with the time now
   {To: now+20}                 time box filled with now + 20 minutes
+  {To: after From}             not asked: From + 20 minutes (settings.ini
+                               [ITrak] AuditMinutes), past midnight too (v3.40.1)
   {Time paid: time}            time box (2130 becomes 21:30)
   {Amount: money}              10000 becomes 10,000
   {Match: percent}             67 becomes 67%
@@ -1492,6 +1495,22 @@ Something else broke
 -----------------------------------------------------------------------
  19. NEWER FEATURES  (v3.12 to v3.40, newest first)
 -----------------------------------------------------------------------
+AUDIT END TIME WORKED OUT FOR YOU  (v3.40.1)
+  - The ;audit form no longer has a To box. The end is always 20 minutes after
+    the start, so Watchlog works it out from From: From 21:30 = To 21:50, in the
+    wording and in iTrak's Audit End. Change From and the end follows.
+  - Past midnight works: From 23:50 ends at 00:10, and in iTrak Audit End is the
+    next day's date (it is worked out from Audit Start's full date and time).
+  - Audits a different length one day? settings.ini [ITrak] AuditMinutes=20
+    (the number of minutes). Start time typing, Area Audited, Console # and the
+    Requested By route are the same as before.
+  - For template writers: a box option  after <box>  is never asked; it is the
+    time in that box plus AuditMinutes ({To: after From}), or plus a number of
+    your own ({To: after From +15}).
+  - New templates.txt (wording Nov 28, 2026): copy it with the new Watchlog,
+    or the form still shows the old To box.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
 BOXES FILLED FROM WHAT WATCHLOG ALREADY KNOWS  (v3.40.0)
   Three of the Nov 15 automation ideas (docs: Automation ideas - Nov 15, 2026).
 
