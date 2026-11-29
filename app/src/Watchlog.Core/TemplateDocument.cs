@@ -65,7 +65,7 @@ public sealed class EditableTemplate
         {
             var parts = new List<string> { Location.Trim(), Topic.Trim(), Reference.Trim() };
             parts.AddRange(After.Select(a => a.Trim()).Where(a => a != ""));
-            sb.Append(" >> ").Append(string.Join(" | ", parts).TrimEnd());
+            sb.Append(" >> ").Append(string.Join(" | ", parts).Trim());
         }
         if (Repeat)
             sb.Append(" {repeat}");
@@ -92,8 +92,8 @@ public sealed class EditableFullLog
     public bool ClickEnd { get; set; }
 
     public string ToLine() =>
-        "+" + Name.Trim() + " = " + string.Join(" | ", Location.Trim(), Topic.Trim(), Reference.Trim(), Synopsis.Trim().Replace("\r\n", " ").Replace("\n", " "))
-        + (ClickEnd ? " | end" : "");
+        "+" + Name.Trim() + " = " + (string.Join(" | ", Location.Trim(), Topic.Trim(), Reference.Trim(), Synopsis.Trim().Replace("\r\n", " ").Replace("\n", " "))
+        + (ClickEnd ? " | end" : "")).Trim();
 }
 
 /// <summary>
