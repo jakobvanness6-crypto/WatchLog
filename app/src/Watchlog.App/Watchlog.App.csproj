@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The new Watchlog's windows (Stage 1: read only). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Watchlog.App</RootNamespace>
+    <AssemblyName>WatchlogPreview</AssemblyName>
+    <ApplicationIcon>..\..\..\Watchlog.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>4.0.0</Version>
+    <InformationalVersion>4.0 preview 1</InformationalVersion>
+    <Product>Watchlog</Product>
+    <Description>Watchlog (new app preview)</Description>
+    <Copyright>Jakob Blair Vanness</Copyright>
+    <!-- Lets the windows part build on any computer (the zip is still Windows only) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\..\Watchlog.ico" Link="Assets\Watchlog.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Watchlog.Core\Watchlog.Core.csproj" />
+  </ItemGroup>
+</Project>

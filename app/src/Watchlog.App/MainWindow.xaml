@@ -1,0 +1,86 @@
+<Window x:Class="Watchlog.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Watchlog" Width="1160" Height="760" MinWidth="880" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/Watchlog.ico"
+        Background="{DynamicResource Bg}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left-hand menu -->
+        <Border Background="{DynamicResource Sidebar}">
+            <DockPanel Margin="16,22,16,18">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,30">
+                    <Image Source="pack://application:,,,/Assets/Watchlog.ico" Width="34" Height="34"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Watchlog" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
+                        <TextBlock x:Name="VersionText" Text="4.0 preview" FontSize="11.5" Foreground="{DynamicResource SidebarDim}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Background="{DynamicResource SidebarHover}" CornerRadius="10" Padding="12,10" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="LiveDot" Width="8" Height="8" Fill="{DynamicResource Amber}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="LiveText" Text="Reading Watchlog" Margin="8,0,0,0" FontSize="12.5"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
+                            </StackPanel>
+                            <TextBlock Text="Read only. Your Watchlog keeps doing the logs; this window never types, clicks or changes a file."
+                                       TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="UpdatedText" FontSize="11.5" Foreground="{DynamicResource SidebarDim}" Margin="4,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel x:Name="Nav">
+                    <RadioButton Style="{StaticResource NavButton}" Tag="home" Checked="OnNav" IsChecked="True">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;"/>
+                            <TextBlock Text="Home"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="saved" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE916;"/>
+                            <TextBlock Text="Time saved"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="dashboard" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE9D2;"/>
+                            <TextBlock Text="Shift dashboard"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="journal" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE736;"/>
+                            <TextBlock Text="Shift journal"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="about" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE946;"/>
+                            <TextBlock Text="About"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- The page -->
+        <Grid Grid.Column="1">
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ContentControl x:Name="ScrollPage" Margin="36,30,36,24" Focusable="False"/>
+            </ScrollViewer>
+            <ContentControl x:Name="FixedPage" Margin="36,30,36,24" Visibility="Collapsed" Focusable="False"/>
+        </Grid>
+    </Grid>
+</Window>
