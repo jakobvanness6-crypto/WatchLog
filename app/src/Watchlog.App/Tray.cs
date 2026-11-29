@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 14") { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 15") { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -128,6 +128,13 @@ internal static class Tray
         Add(a, "Activity log", () => Process.Start(new ProcessStartInfo("notepad.exe", "\"" + Path.Combine(Hands.Data.Paths.Data, "activity.log") + "\"") { UseShellExecute = true }));
         Add(a, "Open Watchlog folder", () => Process.Start(new ProcessStartInfo(Hands.Data.Paths.Home) { UseShellExecute = true }));
         Add(a, "Check start with Windows", Startup.Check);
+        Add(a, "Check for an update now", () => Updater.CheckOnStart(manual: true));
+        a.Add(new WF.ToolStripSeparator());
+        Add(a, "Back up my settings and templates now", Backups.Now);
+        Add(a, "Restore from a backup...", Backups.Restore);
+        Add(a, "Go back to the previous version...", Updater.GoBack);
+        if (Updater.Skipped > 0)
+            Add(a, "Offer the skipped update again (preview " + Updater.Skipped + ")", Updater.ClearSkipped);
         a.Add(new WF.ToolStripSeparator());
         Add(a, _paused ? "Resume shortcuts" : "Pause all shortcuts", TogglePause, _paused);
 

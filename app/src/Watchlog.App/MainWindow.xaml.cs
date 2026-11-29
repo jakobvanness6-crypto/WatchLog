@@ -56,6 +56,11 @@ public partial class MainWindow : Window
                 KeyHook.TakeOver();
             ShowMode();
             Tray.Start(this);
+            // a daily backup, and an offer when the team folder has a newer exe (a few seconds after start)
+            Task.Run(Backups.Daily);
+            var upd = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+            upd.Tick += (_, _) => { upd.Stop(); Updater.CheckOnStart(); };
+            upd.Start();
         };
         SourceInitialized += (_, _) => RegisterPicker();
         Closed += (_, _) =>
