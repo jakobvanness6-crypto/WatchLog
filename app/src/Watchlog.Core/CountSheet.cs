@@ -50,7 +50,8 @@ public sealed class CountSheet
     {
         if (n % 100 is >= 11 and <= 13)
             return n + "th";
-        return n + (n % 10 switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });
+        int last = n % 10;
+        return n + (last == 1 ? "st" : last == 2 ? "nd" : last == 3 ? "rd" : "th");
     }
 
     public static string FillIn(string text, int firstPod, DateTime now) =>
