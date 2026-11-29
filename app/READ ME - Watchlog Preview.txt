@@ -1,4 +1,4 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 4)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 5)
 =======================================================
 
 What it is
@@ -7,14 +7,21 @@ What it is
 
   It shows your time saved, the shift dashboard, your templates and the
   shift journal, read from the files your current Watchlog already saves.
-  It never clicks or opens iTrak.
 
-  New in preview 4: the quick picker. Press Ctrl+Alt+Space (or
+  New in preview 5: the new app makes the logs itself. Pick a code word in
+  the quick picker and the new app opens its own form (same boxes, same
+  keys: Tab, Shift+Tab, Enter, Shift+Enter, Ctrl+Enter, Esc), then pastes
+  the log where you were or fills the iTrak daily log using the spots you
+  already taught Watchlog. Full daily logs fill iTrak the same way. Time
+  saved and the shift journal are written to the same files as before.
+  Typing a code word yourself still goes through your current Watchlog
+  for now. Not moved yet: the call pad, the Audit window fill (still done
+  by your Watchlog) and the break timer.
+
+  Preview 4: the quick picker. Press Ctrl+Alt+Space (or
   Ctrl+Alt+Shift+Space if your current Watchlog still holds Ctrl+Alt+Space;
   the left side of the window shows which one). Type a few letters, then
-  Enter or numpad 1-9. A code word is typed into the window you were in, so
-  your Watchlog opens its form exactly as when you type it. A full daily log
-  runs through Watchlog's Ctrl+Alt+F list. Ctrl+P pins or unpins (same pins
+  Enter or numpad 1-9. Ctrl+P pins or unpins (same pins
   file as Watchlog). Esc closes it. Keep this app open for the shortcut to
   work; it can be minimized.
 

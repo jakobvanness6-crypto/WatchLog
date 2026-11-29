@@ -71,9 +71,10 @@ internal static class ITrak
                 return null;
             c[k] = v;
         }
+        int x2 = 0, y2 = 0;
         bool two = Ini.Read(file, sec, "Clicks").Trim() == "2"
-            && int.TryParse(Ini.Read(file, sec, "X2").Trim(), out var x2)
-            && int.TryParse(Ini.Read(file, sec, "Y2").Trim(), out var y2);
+            && int.TryParse(Ini.Read(file, sec, "X2").Trim(), out x2)
+            && int.TryParse(Ini.Read(file, sec, "Y2").Trim(), out y2);
         if (two)
         {
             c["X2"] = x2;

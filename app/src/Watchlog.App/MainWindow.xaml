@@ -33,7 +33,7 @@
                                 <TextBlock x:Name="LiveText" Text="Reading Watchlog" Margin="8,0,0,0" FontSize="12.5"
                                            FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
                             </StackPanel>
-                            <TextBlock Text="Your Watchlog keeps doing the logs. This window only types when you pick something in the quick picker, and only changes your templates when you press Save."
+                            <TextBlock Text="Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type still go through your Watchlog for now."
                                        TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
                         </StackPanel>
                     </Border>
