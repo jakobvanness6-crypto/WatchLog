@@ -1,4 +1,4 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 5)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 6)
 =======================================================
 
 What it is
@@ -8,14 +8,21 @@ What it is
   It shows your time saved, the shift dashboard, your templates and the
   shift journal, read from the files your current Watchlog already saves.
 
-  New in preview 5: the new app makes the logs itself. Pick a code word in
+  New in preview 6: the call pad (Ctrl+Alt+N or the + key on the number
+  pad, or the button on the left). Type while you talk; Ctrl+Enter makes
+  the log. A code word first on the pad (fill 205 5.5, jack c2102 12 w3
+  cash, open 202 closing 204, cc ry301...) runs it right away; otherwise
+  pick the log in the quick picker and the form is filled from the pad.
+  If your current Watchlog still holds those keys, use the button.
+
+  Preview 5: the new app makes the logs itself. Pick a code word in
   the quick picker and the new app opens its own form (same boxes, same
   keys: Tab, Shift+Tab, Enter, Shift+Enter, Ctrl+Enter, Esc), then pastes
   the log where you were or fills the iTrak daily log using the spots you
   already taught Watchlog. Full daily logs fill iTrak the same way. Time
   saved and the shift journal are written to the same files as before.
   Typing a code word yourself still goes through your current Watchlog
-  for now. Not moved yet: the call pad, the Audit window fill (still done
+  for now. Not moved yet: the Audit window fill (still done
   by your Watchlog) and the break timer.
 
   Preview 4: the quick picker. Press Ctrl+Alt+Space (or

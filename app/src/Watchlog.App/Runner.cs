@@ -109,7 +109,7 @@ internal static class Runner
     public static bool CanRun(Template t) => !(t.DailyLog.Count >= 3 && t.DailyLog[0].Trim().Equals("audit", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>A code word, picked or typed: its form, or straight in when it has no boxes to ask.</summary>
-    public static void RunTemplate(TemplateSet set, Template t, IntPtr target, int trigLen, long startedAt)
+    public static void RunTemplate(TemplateSet set, Template t, IntPtr target, int trigLen, long startedAt, PadHints? padHints = null, bool fromPad = false)
     {
         Hands.Data = AppData.Load();
         var text = Forms.RunText(t);
@@ -135,7 +135,8 @@ internal static class Runner
             Finish(set, build(Array.Empty<string>()), t.Title, trigLen, 0, fill, target, startedAt, null);
             return;
         }
-        var form = new FormWindow(set, ctx, t.Title, shown, build, t.Repeat, fill, target, trigLen, startedAt);
+        var hints = padHints ?? (fromPad ? null : PadState.HintsNow(Tables(set)));
+        var form = new FormWindow(set, ctx, t.Title, shown, build, t.Repeat, fill, target, trigLen, startedAt, hints);
         form.Show();
         form.Activate();
     }

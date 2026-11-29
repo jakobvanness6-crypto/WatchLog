@@ -39,6 +39,7 @@
                     </Border>
                     <TextBlock x:Name="UpdatedText" FontSize="11.5" Foreground="{DynamicResource SidebarDim}" Margin="4,0,0,0"/>
                     <TextBlock x:Name="PickerText" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource SidebarDim}" Margin="4,4,0,0"/>
+                    <Button Content="Open the call pad" Style="{StaticResource PlainButton}" Margin="4,8,0,0" HorizontalAlignment="Left" Click="OnPad"/>
                 </StackPanel>
 
                 <StackPanel x:Name="Nav">

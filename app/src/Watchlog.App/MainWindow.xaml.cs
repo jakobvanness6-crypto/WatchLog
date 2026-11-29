@@ -24,7 +24,8 @@ public partial class MainWindow : Window
     private HwndSource? _hwnd;
     private Hotkey? _pickerKey;
     private PickerWindow? _picker;
-    private const int PickerHotkeyId = 1;
+    private const int PickerHotkeyId = 1, PadHotkeyId = 2, PlusHotkeyId = 3;
+    private string _padKeyText = "";
 
     public MainWindow()
     {
@@ -51,7 +52,12 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             if (_hwnd is not null)
+            {
                 Native.UnregisterHotKey(_hwnd.Handle, PickerHotkeyId);
+                Native.UnregisterHotKey(_hwnd.Handle, PadHotkeyId);
+                Native.UnregisterHotKey(_hwnd.Handle, PlusHotkeyId);
+            }
+            Application.Current.Shutdown();
         };
     }
 
@@ -78,9 +84,17 @@ public partial class MainWindow : Window
                 break;
             }
         }
+        // The call pad: Ctrl+Alt+N, and the + key on the number pad unless [CallPad] Key=off
+        _padKeyText = "";
+        if (Native.RegisterHotKey(_hwnd.Handle, PadHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, 0x4E))
+            _padKeyText = "Ctrl+Alt+N";
+        var padKey = (_data ?? AppData.Load()).Cfg("CallPad", "Key", "NumpadAdd").Trim().ToLowerInvariant();
+        if (padKey is not ("off" or "no" or "0" or "false" or "none") && Native.RegisterHotKey(_hwnd.Handle, PlusHotkeyId, 0, 0x6B))
+            _padKeyText += (_padKeyText == "" ? "" : " or ") + "Numpad +";
         PickerText.Text = _pickerKey is { } k
             ? "Quick picker: " + k.Text + " (keep this window open, it can be minimized)"
             : "Quick picker shortcut is taken by another program";
+        PickerText.Text += _padKeyText != "" ? "\nCall pad: " + _padKeyText : "\nCall pad: its keys are taken (use the button)";
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -97,6 +111,21 @@ public partial class MainWindow : Window
         {
             handled = true;
             OpenPicker(Native.GetForegroundWindow());
+        }
+        else if (msg == Native.WM_HOTKEY && (wParam.ToInt32() == PadHotkeyId || wParam.ToInt32() == PlusHotkeyId))
+        {
+            handled = true;
+            var fore = Native.GetForegroundWindow();
+            bool ours = Hands.ExeOf(fore).Equals(System.Diagnostics.Process.GetCurrentProcess().ProcessName + ".exe", StringComparison.OrdinalIgnoreCase);
+            if (wParam.ToInt32() == PlusHotkeyId && ours && CallPadWindow.Instance is not { IsActive: true })
+            {
+                // in the app's own boxes the + key still types a +
+                Native.UnregisterHotKey(hwnd, PlusHotkeyId);
+                Native.PressKey(0x6B);
+                Dispatcher.BeginInvoke(() => Native.RegisterHotKey(hwnd, PlusHotkeyId, 0, 0x6B), DispatcherPriority.Background);
+            }
+            else
+                CallPadWindow.Toggle(ours ? IntPtr.Zero : fore);
         }
         return IntPtr.Zero;
     }
@@ -129,6 +158,8 @@ public partial class MainWindow : Window
             ShowPage(tag, keepData: false);
         }
     }
+
+    private void OnPad(object sender, RoutedEventArgs e) => CallPadWindow.Toggle(IntPtr.Zero);
 
     public void Refresh() => ShowPage(_current, keepData: false);
 

@@ -42,10 +42,15 @@ public sealed class FormWindow : Window
     private long _typed;
     private bool _busy;
     private bool _finished;
+    private readonly PadHints? _hints;
+    private int _padUsed;
+    private List<PadRow> _padRows = new();
+    private readonly HashSet<int> _padMarks = new();
 
     public FormWindow(TemplateSet set, FormContext ctx, string title, List<FormField> fields, Func<IReadOnlyList<string>, string> build,
-        bool repeat, bool fill, IntPtr target, int trigLen, long startedAt)
+        bool repeat, bool fill, IntPtr target, int trigLen, long startedAt, PadHints? hints = null)
     {
+        _hints = hints;
         _set = set;
         _closedTables = ctx.Tables.Closed;
         _title = title;
@@ -140,8 +145,15 @@ public sealed class FormWindow : Window
             ClearBox(i);
             _starts[i] = ("", 0);
         }
+        // boxes the call pad can fill (machine, table, amount, alert #...)
+        if (hints is not null && hints.Any)
+        {
+            (_padUsed, _padRows) = PadFill(hints);
+            if (hints.Generic)
+                _padUsed = Math.Max(_padUsed, 1);
+        }
         // the same form closed with Esc in the last 10 minutes: what was typed comes back
-        if (Runner.Cancelled is { } cx && cx.Title == title && Environment.TickCount64 - cx.At < 600000 && cx.Vals.Count == fields.Count)
+        if (_padUsed == 0 && Runner.Cancelled is { } cx && cx.Title == title && Environment.TickCount64 - cx.At < 600000 && cx.Vals.Count == fields.Count)
         {
             for (int i = 0; i < fields.Count; i++)
                 SetText(i, cx.Vals[i]);
@@ -201,7 +213,10 @@ public sealed class FormWindow : Window
         {
             Changed();
             FirstBox()?.Focus();
-            if (Hands.Data.Cfg("Forms", "QuickInsert", "no").Trim().ToLowerInvariant() is "yes" or "on" or "1" or "true" && !_repeat && QuickReady())
+            PadAfterShow();
+            if (_padUsed > 0 && _hints is { Go: true } && (_hints.Expect is null || _padUsed >= _hints.Expect))
+                Dispatcher.BeginInvoke(Submit);
+            else if (Hands.Data.Cfg("Forms", "QuickInsert", "no").Trim().ToLowerInvariant() is "yes" or "on" or "1" or "true" && !_repeat && QuickReady())
                 Dispatcher.BeginInvoke(Submit);
             else if (AutoReady())
                 Dispatcher.BeginInvoke(Submit);
@@ -510,7 +525,7 @@ public sealed class FormWindow : Window
         for (int i = 0; i < _fields.Count; i++)
         {
             var f = _fields[i];
-            if (f.Hidden)
+            if (f.Hidden || _padMarks.Contains(i))
                 continue;
             var v = GetText(i).Trim();
             n += 1;
@@ -532,7 +547,7 @@ public sealed class FormWindow : Window
         {
             if (!OnlyOn(i) || _fields[i].Hidden)
                 continue;
-            if (GetText(i) == "" || _fields[i].HasItems)
+            if (GetText(i) == "" || (_fields[i].HasItems && !_padMarks.Contains(i)))
                 return false;
         }
         return _fields.Count > 0;
@@ -551,6 +566,247 @@ public sealed class FormWindow : Window
                 return false;
         }
         return true;
+    }
+
+    // ---- call pad ----
+    private void MarkFromPad(int i)
+    {
+        _padMarks.Add(i);
+        var f = _fields[i];
+        _labels[i].Inlines.Clear();
+        _labels[i].Inlines.Add(new System.Windows.Documents.Run(f.Key));
+        _labels[i].Inlines.Add(new System.Windows.Documents.Run(f.Hint + "  (from your call pad)") { FontWeight = FontWeights.Normal, Foreground = Ui.Brush("Accent") });
+    }
+
+    /// <summary>Puts a value in one box. A list you must pick from only takes an item it has. (PadPut)</summary>
+    private bool PadPut(int i, string val)
+    {
+        var f = _fields[i];
+        if (f.IsPickOnly)
+        {
+            int hit = f.Items!.FindLastIndex(it => it.Equals(val, StringComparison.OrdinalIgnoreCase));
+            if (hit < 0)
+                return false;
+            ((ComboBox)_ctrls[i]!).SelectedIndex = hit;
+        }
+        else if (f.HasItems)
+            SetText(i, val);
+        else
+        {
+            if (GetText(i).Trim() != "")
+                return false;
+            SetText(i, val);
+        }
+        return true;
+    }
+
+    /// <summary>Fills the boxes the pad has an answer for. For a machine fill or table form: the rows to enter. (PadFill)</summary>
+    private (int, List<PadRow>) PadFill(PadHints h)
+    {
+        int n = 0;
+        bool hasBuyIn = _fields.Any(f => f.Key == "Buy-in");
+        bool hasWindow = _fields.Any(f => f.Key.StartsWith("window", StringComparison.OrdinalIgnoreCase));
+        if (h.Fills.Count > 0 && _fields.Any(f => f.Key.Equals("machine", StringComparison.OrdinalIgnoreCase) && f.HasItems && f.Items!.Contains(h.Fills[0].Machine!, StringComparer.OrdinalIgnoreCase)))
+            return (0, h.Fills);
+        if (h.Rows.Count > 0 && _fields.Any(f => f.Key.StartsWith("table", StringComparison.OrdinalIgnoreCase)))
+            return (0, h.Rows);
+        var jack = hasWindow ? h.Jack : null;
+        for (int i = 0; i < _fields.Count; i++)
+        {
+            var f = _fields[i];
+            if (f.Hidden || _ctrls[i] is null)
+                continue;
+            if (f.Kind == "time" && h.Time is not null)
+            {
+                SetText(i, h.Time);
+                MarkFromPad(i);
+                n++;
+                continue;
+            }
+            if (f.AlertCopy || f.MatchCopy || f.Kind == "time")
+                continue;
+            var k = f.Key.ToLowerInvariant();
+            string? val = null;
+            if (k.Contains("machine"))
+                val = jack?.Machine ?? h.Machine;
+            else if (k.StartsWith("table"))
+                val = h.Table;
+            else if ((k == "amount" && !hasBuyIn) || k == "tito value")
+                val = jack?.Amount ?? h.Money;
+            else if (k.StartsWith("alert #"))
+                val = h.Alert;
+            else if (k.StartsWith("asset #"))
+                val = h.Asset;
+            else if (k == "reason")
+                val = h.Reason;
+            else if (k.StartsWith("account #"))
+                val = h.Account;
+            else if (k.StartsWith("window") && jack is not null)
+                val = jack.Window;
+            else if (k == "paid")
+                val = h.Paid;
+            if (string.IsNullOrEmpty(val))
+                continue;
+            if (PadPut(i, val))
+            {
+                MarkFromPad(i);
+                n++;
+            }
+        }
+        return (n, new List<PadRow>());
+    }
+
+    /// <summary>One shorthand row (machine, table, amount, note) into the boxes. (PadSetRow)</summary>
+    private void PadSetRow(PadRow row)
+    {
+        for (int i = 0; i < _fields.Count; i++)
+        {
+            var f = _fields[i];
+            if (_ctrls[i] is null)
+                continue;
+            var k = f.Key.ToLowerInvariant();
+            string? val = null;
+            if (k == "machine") val = row.Machine;
+            else if (k.StartsWith("table")) val = row.Table;
+            else if (k == "amount") val = row.Amount;
+            else if (k == "note") val = row.Note;
+            if (string.IsNullOrEmpty(val))
+                continue;
+            if (f.HasItems)
+            {
+                if (PadPut(i, val))
+                    MarkFromPad(i);
+            }
+            else
+            {
+                SetText(i, val);
+                MarkFromPad(i);
+            }
+        }
+    }
+
+    /// <summary>A box that already has what it needs, so a shorthand word is not for it. (PadSkipBox)</summary>
+    private bool PadSkip(int i)
+    {
+        var f = _fields[i];
+        if (f.OnlyBox is not null && _rows[i].Visibility != Visibility.Visible)
+            return true;
+        if (f.Hidden || f.Recall is not null || _ctrls[i] is null)
+            return true;
+        if (f.HasItems)
+            return f.Items!.Count == 1 || f.NextStep || f.SavedValue is not null || (f.FromCopy && f.Choose is > 0);
+        if (f.Kind == "time" && !string.IsNullOrEmpty(f.Default))
+            return true;
+        return GetText(i).Trim() != "";
+    }
+
+    /// <summary>The words after a code word on the pad fill the boxes in order; the last plain box takes the rest. (PadWords)</summary>
+    private (int N, bool Complete) PadWords(List<string> words)
+    {
+        int n = 0, wi = 0;
+        int lastPlain = -1;
+        for (int i = 0; i < _fields.Count; i++)
+            if (!_padMarks.Contains(i) && !PadSkip(i) && !_fields[i].HasItems && _fields[i].Kind == "")
+                lastPlain = i;
+        for (int i = 0; i < _fields.Count && wi < words.Count; i++)
+        {
+            if (_padMarks.Contains(i) || PadSkip(i))
+                continue;
+            var f = _fields[i];
+            var w = words[wi];
+            string val;
+            if (f.HasItems)
+            {
+                int hit = CallPad.MatchItem(f.Items!, w);
+                if (hit > 0)
+                    val = f.Items![hit - 1];
+                else if (f.IsPickOnly)
+                    break;
+                else
+                    val = w;
+            }
+            else if (f.Kind == "money")
+            {
+                val = CallPad.PadAmount(w);
+                if (val == "")
+                    break;
+            }
+            else if (f.Kind == "time")
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(w, @"^(\d{3,4}|\d{1,2}:\d\d)$"))
+                    break;
+                val = w;
+            }
+            else if (f.Kind == "percent")
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(w, @"^\d{1,3}(\.\d+)?%?$"))
+                    break;
+                val = w.TrimEnd('%');
+            }
+            else if (i == lastPlain)
+            {
+                val = string.Join(" ", words.Skip(wi));
+                wi = words.Count - 1;
+            }
+            else
+                val = w;
+            if (!PadPut(i, val))
+                break;
+            MarkFromPad(i);
+            n++;
+            wi++;
+        }
+        bool complete = wi >= words.Count;
+        if (complete)
+            for (int i = 0; i < _fields.Count; i++)
+                if (!_padMarks.Contains(i) && !PadSkip(i))
+                {
+                    complete = false;
+                    break;
+                }
+        return (n, complete);
+    }
+
+    /// <summary>After the form shows: one set of boxes per fill row, the open/closed tables, the words for the boxes.</summary>
+    private void PadAfterShow()
+    {
+        if (_hints is null)
+            return;
+        if (_padRows.Count > 0)
+        {
+            for (int r = 0; r < _padRows.Count; r++)
+            {
+                PadSetRow(_padRows[r]);
+                if (r < _padRows.Count - 1)
+                    AddAnother();
+            }
+            _padUsed = _padRows.Count;
+            Changed();
+        }
+        if (_hints.Opened is not null)
+        {
+            foreach (var (i, list) in _multi)
+            {
+                var k = _fields[i].Key.ToLowerInvariant();
+                var src = k == "opened" ? _hints.Opened : k == "closed" ? _hints.Closed : null;
+                if (src is null)
+                    continue;
+                list.AddRange(src);
+                _padUsed += src.Count;
+            }
+            Changed();
+        }
+        if (_hints.Generic && _hints.Words is { Count: > 0 } words)
+        {
+            var (n, complete) = PadWords(words);
+            _padUsed += n;
+            if (complete)
+            {
+                _hints.Go = true;
+                _hints.Expect = 0;
+            }
+            Changed();
+        }
     }
 
     // ---- keys and buttons ----
@@ -671,6 +927,8 @@ public sealed class FormWindow : Window
         }
         _finished = true;
         Close();
-        Runner.Finish(_set, output, _title, _trigLen, _typed, _fill, _target, _startedAt, null);
+        if (_padUsed > 0)
+            _typed += PadState.Current.Keys + 2;
+        Runner.Finish(_set, output, _title, _trigLen, _typed, _fill, _target, _startedAt, _padUsed > 0 ? PadState.CallUsed : null);
     }
 }
