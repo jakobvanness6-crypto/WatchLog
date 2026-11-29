@@ -108,7 +108,7 @@ internal static partial class ITrak
                 if (v != "")
                     Ini.Write(f, TeamSection, k, v);
                 else
-                    Ini.DeleteKey(f, TeamSection, k);
+                    WinIniStore.Instance.DeleteKey(f, TeamSection, k);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
