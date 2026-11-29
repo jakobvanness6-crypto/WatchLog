@@ -122,7 +122,7 @@ public static partial class Forms
 
     /// <summary>The text Watchlog runs for a code word: the wording, then " >> " and the daily log parts.</summary>
     public static string RunText(Template t) =>
-        t.DailyLog.Count >= 3 ? t.Wording + " >> " + string.Join("|", t.DailyLog) : t.Wording;
+        t.DailyLog.Count >= 3 ? t.Wording + " >> " + string.Join(" | ", t.DailyLog.Select(p => p.Trim())) : t.Wording;
 
     /// <summary>Every {box} in the text, once per name.</summary>
     public static List<FormField> ParseFields(string text, FormContext ctx)
