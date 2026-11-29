@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         ["journal"] = new JournalPage(),
         ["logins"] = new LoginsPage(),
         ["security"] = new SecurityPage(),
+        ["team"] = new TeamPage(),
         ["settings"] = new SettingsPage(),
         ["about"] = new AboutPage(),
     };
