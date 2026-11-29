@@ -1,4 +1,4 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 3)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 4)
 =======================================================
 
 What it is
@@ -7,9 +7,18 @@ What it is
 
   It shows your time saved, the shift dashboard, your templates and the
   shift journal, read from the files your current Watchlog already saves.
-  It never types, clicks or opens iTrak.
+  It never clicks or opens iTrak.
 
-  New in preview 3: the Templates page can edit, add and delete code words,
+  New in preview 4: the quick picker. Press Ctrl+Alt+Space (or
+  Ctrl+Alt+Shift+Space if your current Watchlog still holds Ctrl+Alt+Space;
+  the left side of the window shows which one). Type a few letters, then
+  Enter or numpad 1-9. A code word is typed into the window you were in, so
+  your Watchlog opens its form exactly as when you type it. A full daily log
+  runs through Watchlog's Ctrl+Alt+F list. Ctrl+P pins or unpins (same pins
+  file as Watchlog). Esc closes it. Keep this app open for the shortcut to
+  work; it can be minimized.
+
+  Preview 3: the Templates page can edit, add and delete code words,
   full daily logs and lists. Only the lines you change are rewritten, a
   copy of the file is kept first (%LOCALAPPDATA%\Watchlog\template backups,
   the last 20), and your Watchlog picks up the change by itself.

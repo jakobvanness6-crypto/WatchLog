@@ -33,11 +33,12 @@
                                 <TextBlock x:Name="LiveText" Text="Reading Watchlog" Margin="8,0,0,0" FontSize="12.5"
                                            FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
                             </StackPanel>
-                            <TextBlock Text="Your Watchlog keeps doing the logs. This window never types or clicks, and only changes your templates when you press Save."
+                            <TextBlock Text="Your Watchlog keeps doing the logs. This window only types when you pick something in the quick picker, and only changes your templates when you press Save."
                                        TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
                         </StackPanel>
                     </Border>
                     <TextBlock x:Name="UpdatedText" FontSize="11.5" Foreground="{DynamicResource SidebarDim}" Margin="4,0,0,0"/>
+                    <TextBlock x:Name="PickerText" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource SidebarDim}" Margin="4,4,0,0"/>
                 </StackPanel>
 
                 <StackPanel x:Name="Nav">
