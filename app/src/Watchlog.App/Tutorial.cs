@@ -44,9 +44,10 @@ internal static class Tutorial
         var ok = Ui.Text("", 13.5, brush: "Accent");
         var start = Ui.Check("Start Watchlog preview when Windows starts", Startup.IsOn());
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
-        var back = Ui.MakeButton("Back", (_, _) => Go(-1));
-        var next = Ui.MakeButton("Next", (_, _) => Go(1), on: true);
-        var logins = Ui.MakeButton("Add logins...", (_, _) => { Finish(false); main.GoTo("logins"); });
+        Button back = null!, next = null!, logins = null!;
+        back = Ui.MakeButton("Back", (_, _) => Go(-1));
+        next = Ui.MakeButton("Next", (_, _) => Go(1), on: true);
+        logins = Ui.MakeButton("Add logins...", (_, _) => { Finish(false); main.GoTo("logins"); });
         var close = Ui.MakeButton("Close", (_, _) => Finish(true));
         foreach (var b in new[] { back, next, logins, close })
             bar.Children.Add(b);
