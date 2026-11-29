@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 13") { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 14") { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -119,6 +119,7 @@ internal static class Tray
         m.Add(new WF.ToolStripSeparator());
         Key(m, "editor", "Template editor");
         Add(m, "Settings", () => _main?.GoTo("settings"));
+        Add(m, "Logins and shared templates", () => _main?.GoTo("logins"));
         Add(m, "Dark look", () => SetDark(!Theme.IsDark), Theme.IsDark);
         Add(m, "Start with Windows", () => SetStartup(!Startup.IsOn()), Startup.IsOn());
 

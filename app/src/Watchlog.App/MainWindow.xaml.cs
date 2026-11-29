@@ -17,6 +17,7 @@ public partial class MainWindow : Window
         ["dashboard"] = new DashboardPage(),
         ["templates"] = new TemplatesPage(),
         ["journal"] = new JournalPage(),
+        ["logins"] = new LoginsPage(),
         ["settings"] = new SettingsPage(),
         ["about"] = new AboutPage(),
     };

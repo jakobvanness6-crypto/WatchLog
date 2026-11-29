@@ -226,6 +226,14 @@ internal static class Logins
         return All().FirstOrDefault(l => l.Win != "" && l.Trig.StartsWith(';') && WindowOk(l.Win, fore));
     }
 
+    /// <summary>True when a password is saved on this PC for the username.</summary>
+    public static bool HasPassword(string user) => Password(user) != "";
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool CredDeleteW(string target, uint type, uint flags);
+
+    /// <summary>Deletes the password saved on this PC for the username (CredRemove).</summary>
+    public static bool Remove(string user) => CredDeleteW("Watchlog: " + user, 1, 0);
+
     public static string Password(string user)
     {
         var pw = Read("Watchlog: " + user);
