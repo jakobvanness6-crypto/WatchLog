@@ -55,7 +55,7 @@ internal static class Incidents
                 + "\n\nEach report is one line:\nName = Incident Type | Specific | Category | Risk | Executive Brief", "Incident report");
             return;
         }
-        Ui.Invoke(() => Picker(list, dl, incWin, problem));
+        System.Windows.Application.Current.Dispatcher.Invoke(() => Picker(list, dl, incWin, problem));
     }
 
     /// <summary>The Incident File windows (ahk_exe wfica32.exe by default).</summary>
