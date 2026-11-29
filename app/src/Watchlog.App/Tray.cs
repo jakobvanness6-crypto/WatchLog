@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 20") { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 21") { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -109,6 +109,14 @@ internal static class Tray
         Key(it.DropDownItems, "repeatlog", "Repeat the last log");
         Key(it.DropDownItems, "endnow", "End Time Now");
         Key(it.DropDownItems, "incident", "Incident report");
+        it.DropDownItems.Add(new WF.ToolStripSeparator());
+        Key(it.DropDownItems, "itrakteach", "Teach the click");
+        Key(it.DropDownItems, "entryteach", "Teach the daily log fields");
+        Add(it.DropDownItems, "Teach the Save button", ITrak.TeachSave);
+        Add(it.DropDownItems, "Teach the incident report spots", ITrak.TeachIncident);
+        Add(it.DropDownItems, "Teach the audit spots", ITrak.TeachAudit);
+        Add(it.DropDownItems, "Teach the audit Start spot", ITrak.TeachAuditStart);
+        Add(it.DropDownItems, "Share my setup with the team", ITrak.ShareSetup);
         if (it.DropDownItems.Count == 0)
             m.Remove(it);
 

@@ -15,7 +15,7 @@ public sealed record EntryJob(string Name, string Location, string Topic, string
 /// (%LOCALAPPDATA%\Watchlog\itrak.ini, or the team's copy for your screen
 /// scaling), so nothing has to be taught again.
 /// </summary>
-internal static class ITrak
+internal static partial class ITrak
 {
     private static AppData D => Hands.Data;
     private static string ITrakFile => Path.Combine(D.Paths.Data, "itrak.ini");

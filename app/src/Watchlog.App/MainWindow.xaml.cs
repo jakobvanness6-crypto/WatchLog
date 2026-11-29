@@ -147,6 +147,8 @@ public partial class MainWindow : Window
         On("editor", () => GoTo("templates"));
         On("dashboard", () => GoTo("dashboard"));
         On("alertteach", AlertGrid.TeachClicks);
+        On("itrakteach", ITrak.TeachClick);
+        On("entryteach", ITrak.TeachFields);
         On("pause", Tray.TogglePause);
         On("reload", Updater.Restart);
         Extras.Setup(this);
