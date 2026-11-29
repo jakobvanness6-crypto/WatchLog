@@ -117,7 +117,7 @@ internal static class Logins
 
     public static bool IsSdsLogin(string user) => Registry.CurrentUser.OpenSubKey(RegPath)?.GetValue("SdsLogin " + user) is int v && v == 1;
 
-    private static bool Sds(string win, string user) => win.Contains("SDS", StringComparison.Ordinal) || IsSdsLogin(user);
+    private static bool IsSdsWindow(string win, string user) => win.Contains("SDS", StringComparison.Ordinal) || IsSdsLogin(user);
 
     private static void StartReminder(string trig, string user, int minutes)
     {
