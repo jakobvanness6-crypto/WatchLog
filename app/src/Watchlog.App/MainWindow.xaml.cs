@@ -56,19 +56,17 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Takes the quick picker shortcut. Uses Watchlog's own picker key
-    /// ([Hotkeys] find=, Ctrl+Alt+Space) when it is free, otherwise
-    /// Ctrl+Alt+Shift+Space while the old Watchlog still holds it.
+    /// Takes the quick picker shortcut: Ctrl+Alt+Space when it is free,
+    /// otherwise Ctrl+Alt+Shift+Space while the old Watchlog still holds it.
     /// </summary>
     private void RegisterPicker()
     {
         _hwnd = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         _hwnd.AddHook(WndProc);
-        var wanted = new List<string>();
-        var own = (_data ?? AppData.Load()).Cfg("Hotkeys", "find", "^!Space").Trim();
-        if (own.Length > 0)
-            wanted.Add(own);
-        wanted.Add("^!+Space");
+        // Always the standard picker key first. The old Watchlog's own key is
+        // its [Hotkeys] find= setting, so moving that one in Customize frees
+        // Ctrl+Alt+Space for this app.
+        var wanted = new List<string> { "^!Space", "^!+Space" };
         foreach (var text in wanted)
         {
             if (Hotkey.Parse(text) is not { } key)
