@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 16") { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 17") { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -113,8 +113,9 @@ internal static class Tray
         var win = Sub(m, "Windows");
         Key(win.DropDownItems, "savelayout", "Save window layout");
         Key(win.DropDownItems, "restorelayout", "Put windows back");
-        if (win.DropDownItems.Count == 0)
-            m.Remove(win);
+        Add(win.DropDownItems, "Clock at the bottom left of the taskbar", () => Taskbar.SetClock(!Taskbar.ClockWanted), Taskbar.ClockWanted);
+        Add(win.DropDownItems, "Hide taskbar window previews", () => Taskbar.SetPreviews(!Taskbar.PreviewsWanted), Taskbar.PreviewsWanted);
+        Add(win.DropDownItems, "Caps Lock guard", () => CapsGuard.Set(!CapsGuard.On), CapsGuard.On);
 
         m.Add(new WF.ToolStripSeparator());
         Key(m, "editor", "Template editor");
