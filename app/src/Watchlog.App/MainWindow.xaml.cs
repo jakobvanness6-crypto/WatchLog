@@ -64,6 +64,27 @@ public partial class MainWindow : Window
             var upd = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
             upd.Tick += (_, _) => { upd.Stop(); Updater.CheckOnStart(); };
             upd.Start();
+            // first run on this PC: offer a team folder found in OneDrive; after an update say which version this is
+            var first = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            first.Tick += (_, _) =>
+            {
+                first.Stop();
+                var ini = WinIniStore.Instance;
+                var lu = System.IO.Path.Combine(Hands.Data.Paths.Data, "last used.ini");
+                if (ini.Read(lu, "Team", "Offered", "") != "1")
+                {
+                    ini.Write(lu, "Team", "Offered", "1");
+                    Pages.TeamPage.OfferOnFirstRun(Hands.Data, this);
+                }
+                var seen = ini.Read(lu, "Version", "Seen", "");
+                if (seen != Updater.Mine.ToString())
+                {
+                    ini.Write(lu, "Version", "Seen", Updater.Mine.ToString());
+                    if (seen != "")
+                        Toast.Show("Watchlog preview is now 4.0 preview " + Updater.Mine, 4000);
+                }
+            };
+            first.Start();
         };
         SourceInitialized += (_, _) => RegisterPicker();
         Closed += (_, _) =>
