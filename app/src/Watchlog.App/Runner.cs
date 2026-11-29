@@ -108,6 +108,23 @@ internal static class Runner
     /// <summary>Whether the new app can run this code word itself (the Audit window fill still goes through your Watchlog).</summary>
     public static bool CanRun(Template t) => true;
 
+    /// <summary>[User] NewOperator=yes (own settings.ini; a missing file counts as new).</summary>
+    public static bool NewOperator()
+    {
+        if (!File.Exists(D.Paths.Settings))
+            return true;
+        return Ini.Read(D.Paths.Settings, "User", "NewOperator", "").Trim().ToLowerInvariant() is "yes" or "1" or "true" or "on";
+    }
+
+    /// <summary>Is an extra on when the person hasn't chosen? The team's [Modules] line wins, else on unless a new operator.</summary>
+    public static bool ModuleDefault(string name)
+    {
+        var t = D.TeamSettings.Get("Modules", name, "").Trim().ToLowerInvariant();
+        if (t != "")
+            return t is not ("no" or "off" or "0" or "false");
+        return !NewOperator();
+    }
+
     /// <summary>A code word, picked or typed: its form, or straight in when it has no boxes to ask.</summary>
     public static void RunTemplate(TemplateSet set, Template t, IntPtr target, int trigLen, long startedAt, PadHints? padHints = null, bool fromPad = false)
     {

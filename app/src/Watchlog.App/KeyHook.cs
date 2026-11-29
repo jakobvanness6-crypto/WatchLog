@@ -43,7 +43,7 @@ internal static class KeyHook
     private const string None = "\u0001";
 
     private enum Kind { Template, Stamp, HandOff, Login }
-    private sealed record Code(string Typed, Kind Kind, Template? Template, string Original, bool AnyCase, string User = "", string Win = "", string Pw = "");
+    private sealed record Code(string Typed, Kind Kind, Template? Template, string Original, bool AnyCase, string User = "", string Win = "", string Pw = "", int Remind = 0);
 
     private static IntPtr _kb, _mouse;
     private static readonly HookProc KbProc = OnKey, MouseProc = OnMouse;
@@ -104,16 +104,21 @@ internal static class KeyHook
     {
         var raw = Ini.Read(SettingsFile, "Triggers", "Prefix", None);
         if (raw.Trim() == Parked)
+        {
+            Hotkeys.Park();
             return;
+        }
         Ini.Write(OwnFile, "Triggers", "Prefix", Valid(Hands.Data.Cfg("Triggers", "Prefix", ";").Trim()));
         Ini.Write(OwnFile, "Triggers", "WasInSettings", raw == None ? "(none)" : raw);
         Ini.Write(SettingsFile, "Triggers", "Prefix", Parked);
+        Hotkeys.Park();
         Hands.Activity("New app: Watchlog's code word prefix parked (" + Parked + ")");
     }
 
     /// <summary>Puts your Watchlog's prefix back the way it was.</summary>
     public static void Unpark()
     {
+        Hotkeys.Unpark();
         if (Ini.Read(SettingsFile, "Triggers", "Prefix", None).Trim() != Parked)
             return;
         var was = Ini.Read(OwnFile, "Triggers", "WasInSettings", "(none)");
@@ -139,7 +144,7 @@ internal static class KeyHook
             var pfx = Prefix();
             var list = new List<Code>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            void Add(string trig, Kind kind, Template? t, bool anyCase = false, string user = "", string win = "", string pw = "")
+            void Add(string trig, Kind kind, Template? t, bool anyCase = false, string user = "", string win = "", string pw = "", int remind = 0)
             {
                 // Code words that don't start with ; are untouched by the prefix,
                 // so your Watchlog still runs them: leave those to it.
@@ -148,7 +153,7 @@ internal static class KeyHook
                     return;
                 var typed = Picker.Typed(trig, pfx);
                 if (seen.Add(anyCase ? typed.ToLowerInvariant() : typed))
-                    list.Add(new Code(typed, kind, t, trig, anyCase, user, win, pw));
+                    list.Add(new Code(typed, kind, t, trig, anyCase, user, win, pw, remind));
             }
             foreach (var s in new[] { ";dt", ";dd", ";t" })
                 Add(s, Kind.Stamp, null, anyCase: true);
@@ -162,7 +167,8 @@ internal static class KeyHook
                 var u = Ini.Read(s0, "Login" + i, "User", "").Trim();
                 if (u != "")
                     Add(Ini.Read(s0, "Login" + i, "Trigger", ""), Kind.Login, null, user: u,
-                        win: Ini.Read(s0, "Login" + i, "Window", "").Trim(), pw: Ini.Read(s0, "Login" + i, "Password", ""));
+                        win: Ini.Read(s0, "Login" + i, "Window", "").Trim(), pw: Ini.Read(s0, "Login" + i, "Password", ""),
+                        remind: int.TryParse(Ini.Read(s0, "Login" + i, "Remind", "").Trim(), out var rm) ? rm : 0);
             }
             foreach (var t in set.Templates)
                 Add(t.Trigger, Runner.CanRun(t) ? Kind.Template : Kind.HandOff, t);
@@ -172,6 +178,13 @@ internal static class KeyHook
             list.Sort((a, b) => b.Typed.Length.CompareTo(a.Typed.Length));
             _set = set;
             _codes = list;
+            if (!_remindersResumed)
+            {
+                _remindersResumed = true;
+                Logins.ResumeReminders(list.Where(c => c.Kind == Kind.Login && c.Remind > 0).Select(c => (c.Typed, c.User, c.Remind)));
+            }
+            _autoOn = Autocorrect.EverywhereOn() && Autocorrect.Enabled();
+            _auto = _autoOn ? Autocorrect.Map().Where(kv => !kv.Key.Contains(':') && !kv.Key.Contains('`')).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase) : new(StringComparer.OrdinalIgnoreCase);
         }
         catch (Exception ex)
         {
@@ -259,6 +272,8 @@ internal static class KeyHook
             return CallNextHookEx(_kb, code, wParam, lParam);
         }
         var typed = sb.ToString(0, n);
+        if (typed.Length == 1 && (EndChars.Contains(typed[0]) || typed[0] == '\r') && !IsOurs(fore) && TryAutocorrect(typed[0], fore))
+            return (IntPtr)1;   // the key is typed again after the fixed word
         if (typed is "\r" or "\n" or "\t" or "\u001b")
         {
             Buffer.Clear();
@@ -286,6 +301,49 @@ internal static class KeyHook
             return (IntPtr)1;   // the last letter never reaches the program
         }
         return CallNextHookEx(_kb, code, wParam, lParam);
+    }
+
+    private static bool _remindersResumed;
+    private static bool _autoOn;
+    private static Dictionary<string, string> _auto = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A word from autocorrect.txt finished with a space or punctuation: it is retyped as the fix (nothing goes on the clipboard).</summary>
+    private static bool TryAutocorrect(char end, IntPtr fore)
+    {
+        if (!_autoOn || _auto.Count == 0)
+            return false;
+        var text = Buffer.ToString();
+        int i = text.Length;
+        while (i > 0 && (char.IsLetterOrDigit(text[i - 1])))
+            i--;
+        var word = text[i..];
+        if (word.Length == 0 || (i == 0 && Buffer.Length >= 60))
+            return false;
+        // a code word's own letters (;jack) are never fixed
+        if (i > 0 && Prefix().Contains(text[i - 1]))
+            return false;
+        if (i > 0 && !EndChars.Contains(text[i - 1]))
+            return false;
+        if (!_auto.TryGetValue(word, out var rep) || rep == word)
+            return false;
+        rep = Autocorrect.HotstringCase(word, rep);
+        Buffer.Clear();
+        Autocorrect.Count(word, rep);
+        int len = word.Length;
+        Runner.OnHands(() =>
+        {
+            Native.WaitForModifiersUp();
+            for (int k = 0; k < len; k++)
+                Native.PressKey(0x08);
+            Native.TypeText(rep);
+            if (end is '\r' or '\n')
+                Native.PressKey(0x0D);
+            else if (end == '\t')
+                Native.PressKey(0x09);
+            else
+                Native.TypeText(end.ToString());
+        });
+        return true;
     }
 
     private static readonly int OwnPid = Environment.ProcessId;
@@ -320,11 +378,11 @@ internal static class KeyHook
                     Runner.Count("stamp", stamp.Length - key.Length, "Stamp " + key);
                 }
                 else if (c.Kind == Kind.Login)
-                    Logins.Type(c.Typed, c.User, c.Win, c.Pw);
+                    Logins.Type(c.Typed, c.User, c.Win, c.Pw, c.Remind);
                 else
                 {
-                    // the count sheet hasn't moved yet
-                    Toast.Show("The count sheet is still in your Watchlog: click Give code words back to use " + c.Typed + ", or use Ctrl+Alt+T.", 5000);
+                    // ;count opens the count sheet
+                    Application.Current.Dispatcher.BeginInvoke(() => CountSheetWindow.ShowSheet());
                 }
             });
             return;

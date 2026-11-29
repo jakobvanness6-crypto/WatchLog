@@ -123,6 +123,7 @@ public sealed class FormWindow : Window
             else
             {
                 var tb = Ui.Input(f.Default ?? "");
+                Autocorrect.Attach(tb);
                 c = tb;
                 _starts.Add((tb.Text, 1));
             }

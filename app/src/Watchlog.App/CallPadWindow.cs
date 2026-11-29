@@ -143,6 +143,7 @@ public sealed class CallPadWindow : Window
         _pad.Height = 240;
         _pad.AcceptsReturn = true;
         _pad.AcceptsTab = false;
+        Autocorrect.Attach(_pad);
         root.Children.Add(_pad);
 
         var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
@@ -312,7 +313,7 @@ public sealed class CallPadWindow : Window
         var target = _target;
         if (System.Text.RegularExpressions.Regex.IsMatch(text.Trim(), "^count$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
         {
-            Toast.Show("The count sheet hasn't moved to the new app yet: use your Watchlog's call pad or Ctrl+Alt+T for it.", 4000);
+            CountSheetWindow.ShowSheet();
             return;
         }
         Hands.Data = AppData.Load();

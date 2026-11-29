@@ -22,10 +22,7 @@ public partial class MainWindow : Window
     private string _current = "home";
     private AppData? _data;
     private HwndSource? _hwnd;
-    private Hotkey? _pickerKey;
     private PickerWindow? _picker;
-    private const int PickerHotkeyId = 1, PadHotkeyId = 2, PlusHotkeyId = 3;
-    private string _padKeyText = "";
 
     public MainWindow()
     {
@@ -66,51 +63,60 @@ public partial class MainWindow : Window
                 KeyHook.Stop();
                 KeyHook.Unpark();
             }
-            if (_hwnd is not null)
-            {
-                Native.UnregisterHotKey(_hwnd.Handle, PickerHotkeyId);
-                Native.UnregisterHotKey(_hwnd.Handle, PadHotkeyId);
-                Native.UnregisterHotKey(_hwnd.Handle, PlusHotkeyId);
-            }
+            Hotkeys.UnregisterAll();
             Application.Current.Shutdown();
         };
     }
 
-    /// <summary>
-    /// Takes the quick picker shortcut: Ctrl+Alt+Space when it is free,
-    /// otherwise Ctrl+Alt+Shift+Space while the old Watchlog still holds it.
-    /// </summary>
+    /// <summary>Takes Watchlog's shortcut keys (the ones the new app does), and keeps trying the ones still held.</summary>
     private void RegisterPicker()
     {
         _hwnd = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         _hwnd.AddHook(WndProc);
         AddClipboardFormatListener(_hwnd.Handle);
-        // Always the standard picker key first. The old Watchlog's own key is
-        // its [Hotkeys] find= setting, so moving that one in Customize frees
-        // Ctrl+Alt+Space for this app.
-        var wanted = new List<string> { "^!Space", "^!+Space" };
-        foreach (var text in wanted)
+        SetupHotkeys();
+        Hotkeys.RegisterAll(_hwnd.Handle);
+        PickerText.Text = Hotkeys.Summary();
+        _keyRetry.Tick += (_, _) =>
         {
-            if (Hotkey.Parse(text) is not { } key)
-                continue;
-            if (Native.RegisterHotKey(_hwnd.Handle, PickerHotkeyId, key.Modifiers | Native.MOD_NOREPEAT, key.Vk))
+            if (Hotkeys.Defs.Any(d => d.Run is not null && !d.Registered))
             {
-                _pickerKey = key;
-                break;
+                Hotkeys.RegisterAll(_hwnd.Handle);
+                PickerText.Text = Hotkeys.Summary();
             }
-        }
-        // The call pad: Ctrl+Alt+N, and the + key on the number pad unless [CallPad] Key=off
-        _padKeyText = "";
-        if (Native.RegisterHotKey(_hwnd.Handle, PadHotkeyId, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, 0x4E))
-            _padKeyText = "Ctrl+Alt+N";
-        var padKey = (_data ?? AppData.Load()).Cfg("CallPad", "Key", "NumpadAdd").Trim().ToLowerInvariant();
-        if (padKey is not ("off" or "no" or "0" or "false" or "none") && Native.RegisterHotKey(_hwnd.Handle, PlusHotkeyId, 0, 0x6B))
-            _padKeyText += (_padKeyText == "" ? "" : " or ") + "Numpad +";
-        PickerText.Text = _pickerKey is { } k
-            ? "Quick picker: " + k.Text + " (keep this window open, it can be minimized)"
-            : "Quick picker shortcut is taken by another program";
-        PickerText.Text += _padKeyText != "" ? "\nCall pad: " + _padKeyText : "\nCall pad: its keys are taken (use the button)";
+        };
+        _keyRetry.Start();
     }
+
+    private readonly DispatcherTimer _keyRetry = new() { Interval = TimeSpan.FromSeconds(3) };
+
+    public void GoTo(string page)
+    {
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Show();
+        Activate();
+        foreach (var rb in Nav.Children.OfType<RadioButton>())
+            if (rb.Tag as string == page)
+                rb.IsChecked = true;
+    }
+
+    /// <summary>What each shortcut does in the new app (the rest stay with your Watchlog for now).</summary>
+    private void SetupHotkeys()
+    {
+        void On(string id, Action a) => Hotkeys.Get(id)!.Run = a;
+        On("find", () => OpenPicker(Native.GetForegroundWindow()));
+        On("callpad", () => CallPadWindow.Toggle(OwnFront() ? IntPtr.Zero : Native.GetForegroundWindow()));
+        Hotkeys.PlusRun = () => { };
+        On("home", () => GoTo("home"));
+        On("journal", () => GoTo("journal"));
+        On("editor", () => GoTo("templates"));
+        On("dashboard", () => GoTo("dashboard"));
+        Extras.Setup(this);
+    }
+
+    private static bool OwnFront() =>
+        Hands.ExeOf(Native.GetForegroundWindow()).Equals(System.Diagnostics.Process.GetCurrentProcess().ProcessName + ".exe", StringComparison.OrdinalIgnoreCase);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool AddClipboardFormatListener(IntPtr hwnd);
@@ -122,30 +128,20 @@ public partial class MainWindow : Window
             try { Copies.ClipboardChanged(); } catch (Exception) { }
             return IntPtr.Zero;
         }
-        if (msg == Native.WM_HOTKEY && wParam.ToInt32() == PickerHotkeyId)
+        if (msg == Native.WM_HOTKEY && Hotkeys.IsPlus(wParam.ToInt32()))
         {
             handled = true;
-            OpenPicker(Native.GetForegroundWindow());
-        }
-        else if (msg == Native.WM_HOTKEY && (wParam.ToInt32() == PadHotkeyId || wParam.ToInt32() == PlusHotkeyId))
-        {
-            handled = true;
-            var fore = Native.GetForegroundWindow();
-            bool ours = Hands.ExeOf(fore).Equals(System.Diagnostics.Process.GetCurrentProcess().ProcessName + ".exe", StringComparison.OrdinalIgnoreCase);
-            if (wParam.ToInt32() == PlusHotkeyId && ours && CallPadWindow.Instance is not { IsActive: true })
-            {
-                // in the app's own boxes the + key still types a +
-                Native.UnregisterHotKey(hwnd, PlusHotkeyId);
-                Native.PressKey(0x6B);
-                Dispatcher.BeginInvoke(() => Native.RegisterHotKey(hwnd, PlusHotkeyId, 0, 0x6B), DispatcherPriority.Background);
-            }
+            if (OwnFront() && CallPadWindow.Instance is not { IsActive: true })
+                Hotkeys.TypePlus();     // in the app's own boxes the + key still types a +
             else
-                CallPadWindow.Toggle(ours ? IntPtr.Zero : fore);
+                CallPadWindow.Toggle(OwnFront() ? IntPtr.Zero : Native.GetForegroundWindow());
         }
+        else if (msg == Native.WM_HOTKEY && Hotkeys.Handle(wParam.ToInt32()))
+            handled = true;
         return IntPtr.Zero;
     }
 
-    private void OpenPicker(IntPtr target)
+    public void OpenPicker(IntPtr target)
     {
         if (_picker is { IsVisible: true })
         {
@@ -195,6 +191,7 @@ public partial class MainWindow : Window
             if (MessageBox.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
             KeyHook.TakeOver();
+            _keyRetry.Interval = TimeSpan.FromSeconds(2);
             Toast.Show(KeyHook.On
                 ? "Typed code words are now made by the new app (" + KeyHook.Count + " code words). Give your Watchlog a couple of seconds to reload."
                 : "Windows wouldn't let the new app watch typing. Your Watchlog keeps its code words.", 4500);
@@ -206,6 +203,11 @@ public partial class MainWindow : Window
 
     private void ShowMode()
     {
+        if (_hwnd is not null)
+        {
+            Hotkeys.RegisterAll(_hwnd.Handle);
+            PickerText.Text = Hotkeys.Summary();
+        }
         TakeOverButton.Content = KeyHook.On ? "Give code words back" : "Take over typed code words";
         ModeText.Text = KeyHook.On
             ? "Logs are made here: the quick picker, the call pad and code words you type. The count sheet is still in your Watchlog."

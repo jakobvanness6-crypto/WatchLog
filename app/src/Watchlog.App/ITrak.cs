@@ -307,6 +307,8 @@ internal static class ITrak
             }
         }
         Hands.MoveMouse(ox, oy);
+        if (Break.IsBreakLog(e.Name))
+            Break.Begin(win);
         Toast.Show(saved ? "Filled in and saved: " + e.Name : "Filled in: " + e.Name, 1500);
         Hands.Activity($"Full-entry log {e.Name}: filled in ({keys} keystrokes and {clicks} clicks counted as saved; "
             + $"{(Environment.TickCount64 - t0) / 1000.0:0.0} s, of which {tWin / 1000.0:0.0} s for the new log window; speed {Hands.SpeedLevel()}) (new app)");

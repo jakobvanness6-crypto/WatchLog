@@ -1,4 +1,4 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 8)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 9)
 =======================================================
 
 What it is
@@ -8,7 +8,17 @@ What it is
   It shows your time saved, the shift dashboard, your templates and the
   shift journal, read from the files your current Watchlog already saves.
 
-  New in preview 8: the Audit window fill and logins are done by the new
+  New in preview 9 (batch 1 of moving everything): the count sheet
+  (Ctrl+Alt+T stamps the next line, Ctrl+Alt+Shift+T shows it, ;count and
+  "count" on the call pad open it), the break timer (a Break log starts
+  it), quick notes (Ctrl+Alt+Q add, Ctrl+Alt+O show), the cheat sheet
+  (Ctrl+Alt+H), repeat last log (Ctrl+Alt+Shift+R), new daily log
+  (Ctrl+Alt+D), End Time Now (Ctrl+Alt+Shift+E), autocorrect in every
+  program, login reminders and asking for a password the first time.
+  When you take over, your Watchlog's shortcut keys for these are parked
+  too (shown on the left) and put back when you give code words back.
+
+  Preview 8: the Audit window fill and logins are done by the new
   app too (using the audit spots you taught and the passwords already
   saved on this PC), so they work while it has your code words. Only
   ;count still needs your Watchlog (or Ctrl+Alt+T).
