@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 19") { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 20") { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -98,6 +98,8 @@ internal static class Tray
 
         var ag = Sub(m, "Alert Grid");
         Key(ag.DropDownItems, "alertclear", "Clear all alerts");
+        Key(ag.DropDownItems, "alertteach", "Teach the clicks");
+        Add(ag.DropDownItems, "Share my setup with the team", AlertGrid.ShareSetup);
         if (ag.DropDownItems.Count == 0)
             m.Remove(ag);
 

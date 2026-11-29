@@ -12,7 +12,7 @@ namespace Watchlog.App;
 /// spots taught in alertgrid.ini (this PC, else the team copy for this screen
 /// scaling). Fast on purpose: a dozen alerts can arrive in a second.
 /// </summary>
-internal static class AlertGrid
+internal static partial class AlertGrid
 {
     [DllImport("user32.dll")] private static extern void mouse_event(uint flags, int dx, int dy, uint data, IntPtr extra);
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);

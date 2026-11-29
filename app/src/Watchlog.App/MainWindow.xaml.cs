@@ -146,6 +146,7 @@ public partial class MainWindow : Window
         On("journal", () => GoTo("journal"));
         On("editor", () => GoTo("templates"));
         On("dashboard", () => GoTo("dashboard"));
+        On("alertteach", AlertGrid.TeachClicks);
         On("pause", Tray.TogglePause);
         On("reload", Updater.Restart);
         Extras.Setup(this);
