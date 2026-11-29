@@ -246,7 +246,8 @@ internal static class ITrak
                 Hands.Activity($"Full-entry log {e.Name}: stopped before {k} (spot outside the window) (new app)");
                 return;
             }
-            if (Native.GetForegroundWindow() != win)
+            // ;face closes its form just before this runs, so focus can still be on the form or Edge: take it back once more
+            if (Native.GetForegroundWindow() != win && !Hands.Activate(win, 1500))
             {
                 Toast.Show($"iTrak lost the front. Stopped before {k}.", 3000);
                 Hands.Activity($"Full-entry log {e.Name}: stopped before {k} (iTrak lost the front) (new app)");
