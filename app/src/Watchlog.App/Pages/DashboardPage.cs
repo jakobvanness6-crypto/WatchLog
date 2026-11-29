@@ -18,13 +18,10 @@ public sealed class DashboardPage : IPage
         var s = d.Saved;
         var page = new StackPanel();
 
-        var head = new DockPanel();
-        var pills = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) };
+        var pills = new WrapPanel { Margin = new Thickness(0, -8, 0, 16) };
         pills.Children.Add(Pill("This shift", Span.Shift));
         pills.Children.Add(Pill("Last 7 days", Span.Week));
         pills.Children.Add(Pill("Last 30 days", Span.Month));
-        DockPanel.SetDock(pills, Dock.Right);
-        head.Children.Add(pills);
 
         IReadOnlyList<ItemCount> items;
         Counts totals;
@@ -49,8 +46,8 @@ public sealed class DashboardPage : IPage
                     : "No shift going right now";
                 break;
         }
-        head.Children.Add(Ui.Header("Shift dashboard", subtitle));
-        page.Children.Add(head);
+        page.Children.Add(Ui.Header("Shift dashboard", subtitle));
+        page.Children.Add(pills);
 
         var logs = items.Where(i => i.Kind == ItemKind.Log).ToList();
         var alerts = items.Where(i => i.Kind == ItemKind.Alert).Sum(i => i.Times);

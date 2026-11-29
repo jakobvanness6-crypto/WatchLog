@@ -42,8 +42,8 @@ public sealed class TimeSavedPage : IPage
         var month = s.Total(d.Today.AddDays(-29), d.Today);
         page.Children.Add(Ui.Row(
             Ui.Tile("", "This shift", TimeMath.Short(d.Minutes(shift)), TimeMath.Commas(shift.Keys) + " keystrokes", "Amber"),
-            Ui.Tile("", "Today", TimeMath.Short(d.Minutes(today)), TimeMath.Commas(today.Keys) + " keystrokes"),
-            Ui.Tile("", "Last 7 days", TimeMath.Short(d.Minutes(week)), TimeMath.Commas(week.Keys) + " keystrokes"),
+            Ui.Tile("\uE8BF", "Today", TimeMath.Short(d.Minutes(today)), TimeMath.Commas(today.Keys) + " keystrokes"),
+            Ui.Tile("\uE8C0", "Last 7 days", TimeMath.Short(d.Minutes(week)), TimeMath.Commas(week.Keys) + " keystrokes"),
             Ui.Tile("", "Last 30 days", TimeMath.Short(d.Minutes(month)), TimeMath.Commas(month.Keys) + " keystrokes")));
 
         page.Children.Add(Ui.Section("The last 14 days", Chart(d), "minutes saved each day"));

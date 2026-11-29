@@ -31,17 +31,14 @@ public sealed partial class TemplatesPage : IPage
         var set = TemplateParser.Load(d.Paths, d.Settings);
         var page = new StackPanel();
 
-        var head = new DockPanel();
-        var pills = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 0, 0) };
+        var pills = new WrapPanel { Margin = new Thickness(0, -8, 0, 14) };
         pills.Children.Add(Pill("All", Show.All));
         pills.Children.Add(Pill($"Code words ({set.Templates.Count})", Show.CodeWords));
         pills.Children.Add(Pill($"Full daily logs ({set.FullLogs.Count})", Show.FullLogs));
         pills.Children.Add(Pill($"Lists ({set.Lists.Count})", Show.Lists));
-        DockPanel.SetDock(pills, Dock.Right);
-        head.Children.Add(pills);
         var sub = set.WordingVersion != "" ? $"Wording version {set.WordingVersion}  ·  from {Path.GetFileName(set.MainFile)}" : "From " + set.MainFile;
-        head.Children.Add(Ui.Header("Templates", sub));
-        page.Children.Add(head);
+        page.Children.Add(Ui.Header("Templates", sub));
+        page.Children.Add(pills);
 
         // Search
         var box = new TextBox { Text = _search, FontSize = 14, Padding = new Thickness(36, 8, 10, 8), BorderThickness = new Thickness(1) };

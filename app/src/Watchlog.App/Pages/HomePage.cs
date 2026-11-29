@@ -48,8 +48,8 @@ public sealed class HomePage : IPage
         var gap = new Border { Height = 12 };
         page.Children.Add(gap);
         page.Children.Add(Ui.Row(
-            Ui.Tile("", "Today", TimeMath.Short(d.Minutes(today)), TimeMath.Commas(today.Logs) + " logs"),
-            Ui.Tile("", "Last 7 days", TimeMath.Short(d.Minutes(week)), TimeMath.Commas(week.Logs) + " logs"),
+            Ui.Tile("\uE8BF", "Today", TimeMath.Short(d.Minutes(today)), TimeMath.Commas(today.Logs) + " logs"),
+            Ui.Tile("\uE8C0", "Last 7 days", TimeMath.Short(d.Minutes(week)), TimeMath.Commas(week.Logs) + " logs"),
             Ui.Tile("", "All time", TimeMath.Short(d.Minutes(all)),
                 saved.First is { } f ? "since " + f.ToString("MMM d, yyyy") : "nothing counted yet", "Amber")));
 
