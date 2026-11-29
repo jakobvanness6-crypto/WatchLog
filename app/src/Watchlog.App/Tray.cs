@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 15") { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 16") { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -125,6 +125,7 @@ internal static class Tray
 
         var adv = Sub(m, "Advanced");
         var a = adv.DropDownItems;
+        Add(a, "Security and status", () => _main?.GoTo("security"));
         Add(a, "Activity log", () => Process.Start(new ProcessStartInfo("notepad.exe", "\"" + Path.Combine(Hands.Data.Paths.Data, "activity.log") + "\"") { UseShellExecute = true }));
         Add(a, "Open Watchlog folder", () => Process.Start(new ProcessStartInfo(Hands.Data.Paths.Home) { UseShellExecute = true }));
         Add(a, "Check start with Windows", Startup.Check);

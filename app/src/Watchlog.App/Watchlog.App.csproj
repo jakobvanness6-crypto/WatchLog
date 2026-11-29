@@ -13,7 +13,7 @@
     <ApplicationIcon>..\..\..\Watchlog.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>4.0.0</Version>
-    <InformationalVersion>4.0 preview 15</InformationalVersion>
+    <InformationalVersion>4.0 preview 16</InformationalVersion>
     <Product>Watchlog</Product>
     <Description>Watchlog (new app preview)</Description>
     <Copyright>Jakob Blair Vanness</Copyright>
