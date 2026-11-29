@@ -223,7 +223,7 @@ public partial class MainWindow : Window
         {
             var msg = "The new app will catch your code words as you type them, in every program, and make the logs itself.\n\n"
                 + "Your Watchlog keeps running, but its code words are parked so they don't fire twice. "
-                + "Stamps, logins (with the passwords saved on this PC) and the Audit window fill are done here too. The count sheet stays in your Watchlog for now (Ctrl+Alt+T).\n\n"
+                + "Stamps, logins (with the passwords saved on this PC) and the Audit window fill are done here too. The count sheet (Ctrl+Alt+T) is here too.\n\n"
                 + "Code words that don't start with ; stay with your Watchlog. "
                 + "If you close the new app, your Watchlog gets its code words back until you open it again. "
                 + "Give code words back (the same button) undoes this any time.\n\nTake over now?";
@@ -249,8 +249,8 @@ public partial class MainWindow : Window
         }
         TakeOverButton.Content = KeyHook.On ? "Give code words back" : "Take over typed code words";
         ModeText.Text = KeyHook.On
-            ? "Logs are made here: the quick picker, the call pad and code words you type. The count sheet is still in your Watchlog."
-            : "Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type still go through your Watchlog for now.";
+            ? "Logs are made here: the quick picker, the call pad and code words you type. The count sheet (Ctrl+Alt+T) is here too."
+            : "Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type are not caught until you take them over.";
     }
 
     public void Refresh() => ShowPage(_current, keepData: false);
