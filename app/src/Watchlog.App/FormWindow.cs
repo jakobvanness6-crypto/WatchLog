@@ -16,6 +16,7 @@ namespace Watchlog.App;
 public sealed class FormWindow : Window
 {
     private readonly TemplateSet _set;
+    private readonly Dictionary<string, string> _closedTables;
     private readonly string _title;
     private readonly List<FormField> _fields;
     private readonly Func<IReadOnlyList<string>, string> _build;
@@ -46,6 +47,7 @@ public sealed class FormWindow : Window
         bool repeat, bool fill, IntPtr target, int trigLen, long startedAt)
     {
         _set = set;
+        _closedTables = ctx.Tables.Closed;
         _title = title;
         _fields = fields;
         _build = build;
@@ -390,7 +392,7 @@ public sealed class FormWindow : Window
     /// <summary>A table you logged closed this shift, picked in a fill or card change: a note, not a block.</summary>
     private void TableNotes()
     {
-        var closed = Runner.Context(_set).Tables.Closed;
+        var closed = _closedTables;
         if (closed.Count == 0)
             return;
         var vals = Collect(false);
