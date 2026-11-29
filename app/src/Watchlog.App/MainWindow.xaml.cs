@@ -17,6 +17,7 @@ public partial class MainWindow : Window
         ["dashboard"] = new DashboardPage(),
         ["templates"] = new TemplatesPage(),
         ["journal"] = new JournalPage(),
+        ["settings"] = new SettingsPage(),
         ["about"] = new AboutPage(),
     };
     private string _current = "home";

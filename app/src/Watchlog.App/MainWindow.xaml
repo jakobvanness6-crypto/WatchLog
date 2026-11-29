@@ -74,6 +74,12 @@
                             <TextBlock Text="Shift journal"/>
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="settings" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE713;"/>
+                            <TextBlock Text="Settings"/>
+                        </StackPanel>
+                    </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" Tag="about" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource NavIcon}" Text="&#xE946;"/>
