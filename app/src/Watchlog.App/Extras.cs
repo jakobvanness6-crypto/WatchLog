@@ -22,6 +22,7 @@ internal static class Extras
         On("itraknew", () => Runner.OnHands(() => ITrak.NewLog(true)));
         On("endnow", () => Runner.OnHands(EndNow));
         On("repeatlog", RepeatLast);
+        On("incident", Incidents.Show);
         On("start", () => Runner.OnHands(Shift.Start));
         On("end", () => Runner.OnHands(Shift.End));
         On("savelayout", () => Runner.OnHands(Shift.SaveLayout));
