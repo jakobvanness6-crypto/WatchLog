@@ -116,7 +116,7 @@ internal static class Updater
         Restart();
     }
 
-    private static void Restart()
+    public static void Restart()
     {
         Process.Start(new ProcessStartInfo(Me) { UseShellExecute = true });
         Application.Current.Shutdown();

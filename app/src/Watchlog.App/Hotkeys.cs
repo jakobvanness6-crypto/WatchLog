@@ -47,6 +47,8 @@ internal static class Hotkeys
         new("countsheet", "^!+t", "count sheet: show it"),
         new("dashboard", "^!+d", "shift dashboard"),
         new("cheat", "^!h", "cheat sheet"),
+        new("pause", "^!p", "pause all shortcuts"),
+        new("reload", "^!r", "restart the app"),
     };
 
     private const int BaseId = 100, PlusId = 99, AppId = 300;
@@ -212,6 +214,23 @@ internal static class Hotkeys
         {
             Native.UnregisterHotKey(hwnd, PlusId);
             PlusRegistered = false;
+        }
+    }
+
+    /// <summary>While paused: only Pause and Restart stay on (SCRIPT CONTROLS in Watchlog.ahk keep working when paused).</summary>
+    public static void RegisterControls(IntPtr hwnd)
+    {
+        _hwnd = hwnd;
+        for (int i = 0; i < Defs.Count; i++)
+        {
+            var d = Defs[i];
+            if (d.Id is not ("pause" or "reload") || d.Run is null || d.Registered)
+                continue;
+            if (Hotkey.Parse(KeyOf(d)) is { } key && Native.RegisterHotKey(hwnd, BaseId + i, key.Modifiers | Native.MOD_NOREPEAT, key.Vk))
+            {
+                d.Registered = true;
+                d.Used = KeyOf(d).TrimStart('$', '~', '*').ToLowerInvariant();
+            }
         }
     }
 

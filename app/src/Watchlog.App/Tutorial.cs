@@ -1,0 +1,111 @@
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Watchlog.App;
+
+/// <summary>
+/// The two-minute tutorial (ShowTutorial in Watchlog.ahk): welcome, logins, a quick entry, a form,
+/// finding a code, handy keys. Nothing done here goes in the shift journal or time saved.
+/// The typing steps need typed code words taken over by this app (the button on the left).
+/// </summary>
+internal static class Tutorial
+{
+    public static bool Open { get; private set; }
+
+    private sealed record Step(string Head, string Body, bool Practice = false, bool Logins = false, bool Start = false, string Check = "", string Done = "");
+
+    public static void Show(MainWindow main, bool first = false)
+    {
+        if (Open)
+            return;
+        var steps = new[]
+        {
+            new Step("Welcome to Watchlog", "Watchlog types your standard log entries for you.\n\nYou type a short code that starts with a semicolon, like ;interior, and the whole entry appears. Codes that need details open a small form first.\n\nThis takes about two minutes. Nothing you do here is saved to your shift journal."),
+            new Step("Your logins", "Watchlog can also type your usernames and passwords. Each login has its own code, like ;me, and can be locked to the program it belongs to, so it never types a password anywhere else.\n\nPasswords are kept in Windows Credential Manager on this PC, never in a file.\n\nAdd your logins now, or skip this and do it later: Logins on the left.", Logins: true),
+            new Step("Try a quick entry", "Click in the box below and type:   ;interior\n\nThe whole line appears the moment you finish typing the code. There's no Enter to press.", Practice: true, Check: "interior door check", Done: "That's a quick entry. Most codes work like that."),
+            new Step("Try a form", "Some entries need details. Click in the box and type:   ;evict\n\nA form opens. Tab moves between the boxes, Enter inserts the entry, Esc cancels. The preview at the bottom shows how it will look.", Practice: true, Check: "Trespass", Done: "That's a form. The log is ready to paste into iTrak."),
+            new Step("Finding a code", "Can't remember a code? Press the find key (Ctrl+Alt+Space), type any word (like jackpot or audit) and pick the template from the list. Enter inserts it.\n\nTry it in the box below.\n\nCtrl+Alt+H shows every code on one page.", Practice: true),
+            new Step("Handy keys, and you're set", "Ctrl+Alt+M   the Watchlog home window\nCtrl+Alt+Space   find a template\nCtrl+Alt+H   cheat sheet of every code\nCtrl+Alt+L   start of shift (opens your work programs)\nCtrl+Alt+J   this shift's journal\n\nOr click the Watchlog icon by the clock: it opens the home window. Right-click it for the menu.", Start: true),
+        };
+        int i = 0;
+        var win = new Window
+        {
+            Title = "Watchlog tutorial", Width = 640, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen, FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+        };
+        win.SetResourceReference(Window.BackgroundProperty, "Surface");
+        var p = new StackPanel { Margin = new Thickness(22) };
+        var head = Ui.Text("", 20, FontWeights.SemiBold);
+        var body = Ui.Text("", 14);
+        body.Margin = new Thickness(0, 8, 0, 10);
+        body.MinHeight = 130;
+        var note = Ui.Text(KeyHook.On ? "" : "The typing steps need typed code words taken over: click Take over typed code words on the left first, then try again.", 12.5, brush: "Amber");
+        var practice = Ui.Input("", multiLine: true);
+        var ok = Ui.Text("", 13.5, brush: "Accent");
+        var start = Ui.Check("Start Watchlog preview when Windows starts", Startup.IsOn());
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        var back = Ui.MakeButton("Back", (_, _) => Go(-1));
+        var next = Ui.MakeButton("Next", (_, _) => Go(1), on: true);
+        var logins = Ui.MakeButton("Add logins...", (_, _) => { Finish(false); main.GoTo("logins"); });
+        var close = Ui.MakeButton("Close", (_, _) => Finish(true));
+        foreach (var b in new[] { back, next, logins, close })
+            bar.Children.Add(b);
+        foreach (var el in new UIElement[] { head, body, note, practice, ok, start, bar })
+            p.Children.Add(el);
+        win.Content = p;
+
+        void Render()
+        {
+            var s = steps[i];
+            head.Text = s.Head;
+            body.Text = s.Body;
+            ok.Text = "";
+            practice.Visibility = s.Practice ? Visibility.Visible : Visibility.Collapsed;
+            note.Visibility = s.Practice && !KeyHook.On ? Visibility.Visible : Visibility.Collapsed;
+            start.Visibility = s.Start ? Visibility.Visible : Visibility.Collapsed;
+            logins.Visibility = s.Logins ? Visibility.Visible : Visibility.Collapsed;
+            back.IsEnabled = i > 0;
+            next.Content = i == steps.Length - 1 ? "Finish" : "Next";
+            win.Title = $"Watchlog tutorial  ({i + 1} of {steps.Length})";
+            if (s.Practice)
+            {
+                practice.Text = "";
+                practice.Focus();
+            }
+        }
+
+        void Go(int d)
+        {
+            if (d > 0 && i == steps.Length - 1)
+            {
+                Finish(true);
+                return;
+            }
+            if (i + d < 0)
+                return;
+            i += d;
+            Render();
+        }
+
+        void Finish(bool setStartup)
+        {
+            if (setStartup && start.Visibility == Visibility.Visible && (start.IsChecked == true) != Startup.IsOn())
+                Startup.Set(start.IsChecked == true);
+            Open = false;
+            win.Close();
+            if (first)
+                Hands.Activity("Tutorial finished on this PC (new app)");
+        }
+
+        practice.TextChanged += (_, _) =>
+        {
+            var s = steps[i];
+            if (s.Check != "" && practice.Text.Contains(s.Check, StringComparison.OrdinalIgnoreCase))
+                ok.Text = "✓  " + s.Done;
+        };
+        win.Closed += (_, _) => Open = false;
+        Open = true;
+        Render();
+        win.Show();
+    }
+}

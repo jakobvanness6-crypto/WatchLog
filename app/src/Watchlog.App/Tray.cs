@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 18") { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 19") { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -120,6 +120,7 @@ internal static class Tray
         m.Add(new WF.ToolStripSeparator());
         Key(m, "editor", "Template editor");
         Add(m, "Settings", () => _main?.GoTo("settings"));
+        Add(m, "Tutorial", () => Tutorial.Show(_main!));
         Add(m, "Logins and shared templates", () => _main?.GoTo("logins"));
         Add(m, "Dark look", () => SetDark(!Theme.IsDark), Theme.IsDark);
         Add(m, "Start with Windows", () => SetStartup(!Startup.IsOn()), Startup.IsOn());
@@ -129,6 +130,7 @@ internal static class Tray
         Add(a, "Team setup...", () => _main?.GoTo("team"));
         Add(a, "Security and status", () => _main?.GoTo("security"));
         Add(a, "Activity log", () => Process.Start(new ProcessStartInfo("notepad.exe", "\"" + Path.Combine(Hands.Data.Paths.Data, "activity.log") + "\"") { UseShellExecute = true }));
+        Add(a, "Make a copy to share", Share.Make);
         Add(a, "Open Watchlog folder", () => Process.Start(new ProcessStartInfo(Hands.Data.Paths.Home) { UseShellExecute = true }));
         Add(a, "Check start with Windows", Startup.Check);
         Add(a, "Check for an update now", () => Updater.CheckOnStart(manual: true));
@@ -139,7 +141,8 @@ internal static class Tray
         if (Updater.Skipped > 0)
             Add(a, "Offer the skipped update again (preview " + Updater.Skipped + ")", Updater.ClearSkipped);
         a.Add(new WF.ToolStripSeparator());
-        Add(a, _paused ? "Resume shortcuts" : "Pause all shortcuts", TogglePause, _paused);
+        Add(a, (_paused ? "Resume shortcuts" : "Pause all shortcuts") + "  (" + Hotkeys.LabelOf("pause") + ")", TogglePause, _paused);
+        Add(a, "Restart the app  (" + Hotkeys.LabelOf("reload") + ")", Updater.Restart);
 
         m.Add(new WF.ToolStripSeparator());
         Add(m, "Exit Watchlog preview", () => _main?.Close());
@@ -159,13 +162,16 @@ internal static class Tray
     }
 
     /// <summary>Pause all shortcut keys (the typed code words keep working until the app is closed).</summary>
-    private static void TogglePause()
+    public static void TogglePause()
     {
         if (_main is null)
             return;
         _paused = !_paused;
         if (_paused)
+        {
             Hotkeys.UnregisterAll();
+            Hotkeys.RegisterControls(new WindowInteropHelper(_main).Handle);
+        }
         else
             Hotkeys.RegisterAll(new WindowInteropHelper(_main).Handle);
         Hands.Activity("Shortcuts " + (_paused ? "paused" : "resumed") + " (new app)");
