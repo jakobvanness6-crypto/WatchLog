@@ -181,6 +181,7 @@ internal static class KeyHook
             if (!_remindersResumed)
             {
                 _remindersResumed = true;
+                Sds.ResumeResign();
                 Logins.ResumeReminders(list.Where(c => c.Kind == Kind.Login && c.Remind > 0).Select(c => (c.Typed, c.User, c.Remind)));
             }
             _autoOn = Autocorrect.EverywhereOn() && Autocorrect.Enabled();
@@ -243,6 +244,8 @@ internal static class KeyHook
             Buffer.Clear();
             _lastWin = fore;
         }
+        if (vk == 0x14 && CapsGuard.Handle())
+            return (IntPtr)1;
         if (vk is 0x10 or 0xA0 or 0xA1 or 0x11 or 0xA2 or 0xA3 or 0x12 or 0xA4 or 0xA5 or 0x14 or 0x5B or 0x5C)
             return CallNextHookEx(_kb, code, wParam, lParam);
         if (vk == 0x08)

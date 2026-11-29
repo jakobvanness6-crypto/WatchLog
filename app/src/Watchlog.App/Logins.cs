@@ -195,6 +195,37 @@ internal static class Logins
             Console.Beep(750, 250);
     }
 
+    public sealed record Login(string Trig, string User, string Win, string Pw, int Remind);
+
+    /// <summary>The saved logins: [User] LoginTrigger/LoginUser, then [Login1] to [Login9].</summary>
+    public static List<Login> All()
+    {
+        var ini = WinIniStore.Instance;
+        var f = Hands.Data.Paths.Settings;
+        var list = new List<Login>();
+        var lu = ini.Read(f, "User", "LoginUser", "").Trim();
+        var lt = ini.Read(f, "User", "LoginTrigger", "").Trim();
+        if (lu != "" && lt != "")
+            list.Add(new Login(lt, lu, "", ini.Read(f, "User", "LoginPassword", ""), 0));
+        for (int i = 1; i <= 9; i++)
+        {
+            var u = ini.Read(f, "Login" + i, "User", "").Trim();
+            var tr = ini.Read(f, "Login" + i, "Trigger", "").Trim();
+            if (u == "" || tr == "")
+                continue;
+            list.Add(new Login(tr, u, ini.Read(f, "Login" + i, "Window", "").Trim(), ini.Read(f, "Login" + i, "Password", ""),
+                int.TryParse(ini.Read(f, "Login" + i, "Remind", "").Trim(), out var rm) ? rm : 0));
+        }
+        return list;
+    }
+
+    /// <summary>The saved login locked to the program in front (Window= in settings.ini), or null.</summary>
+    public static Login? ForFront()
+    {
+        var fore = Native.GetForegroundWindow();
+        return All().FirstOrDefault(l => l.Win != "" && l.Trig.StartsWith(';') && WindowOk(l.Win, fore));
+    }
+
     public static string Password(string user)
     {
         var pw = Read("Watchlog: " + user);
@@ -215,7 +246,7 @@ internal static class Logins
     }
 
     /// <summary>Window= can name several windows, separated by |.</summary>
-    private static bool WindowOk(string win, IntPtr fore) =>
+    internal static bool WindowOk(string win, IntPtr fore) =>
         win.Split('|').Select(p => p.Trim()).Where(p => p != "").Any(p => Hands.Windows(p).Contains(fore));
 
     /// <summary>Runs on the hands thread, after the typed code word was taken back out.</summary>
@@ -262,6 +293,8 @@ internal static class Logins
         {
             try { Registry.CurrentUser.CreateSubKey(RegPath).SetValue("SdsLogin " + user, 1, RegistryValueKind.DWord); } catch (Exception) { }
         }
+        if (sds && Hands.Data.Cfg("SDS", "ResignMinutes", "62").Trim() != "0")
+            Sds.StartResign();
         if (!(sds && Hands.Data.Cfg("SDS", "ResignMinutes", "62").Trim() != "0"))
             StartReminder(trig, user, remind);
         else

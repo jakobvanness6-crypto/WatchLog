@@ -1,4 +1,4 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 9)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 10)
 =======================================================
 
 What it is
@@ -8,7 +8,17 @@ What it is
   It shows your time saved, the shift dashboard, your templates and the
   shift journal, read from the files your current Watchlog already saves.
 
-  New in preview 9 (batch 1 of moving everything): the count sheet
+  New in preview 10 (batch 2): Alert Grid clear (Ctrl+Alt+A and the Caps
+  Lock key), start of shift (Ctrl+Alt+L, with the sign-ins), end of shift
+  (Ctrl+Alt+Shift+L), SDS log out (Ctrl+Alt+K), SDS signing back in by
+  itself and kept out of the Alert Grid's spot, window layout
+  (Ctrl+Alt+Shift+S saves, Ctrl+Alt+W puts back), window info (Ctrl+Alt+I),
+  the Caps Lock guard with its red tag, and the app keys (Teams, Outlook,
+  Spotify, the browser and your [AppN] keys). Teaching Alert Grid is
+  still done in your Watchlog until batch 3. The app keys are taken
+  once your Watchlog lets go of them.
+
+  Preview 9 (batch 1 of moving everything): the count sheet
   (Ctrl+Alt+T stamps the next line, Ctrl+Alt+Shift+T shows it, ;count and
   "count" on the call pad open it), the break timer (a Break log starts
   it), quick notes (Ctrl+Alt+Q add, Ctrl+Alt+O show), the cheat sheet

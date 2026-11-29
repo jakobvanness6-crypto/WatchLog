@@ -49,7 +49,11 @@ internal static class Hotkeys
         new("cheat", "^!h", "cheat sheet"),
     };
 
-    private const int BaseId = 100, PlusId = 99;
+    private const int BaseId = 100, PlusId = 99, AppId = 300;
+
+    /// <summary>The app switching keys (Ctrl+Alt+letter): Teams, Outlook... from [AppN] and the built-in four.</summary>
+    public sealed record AppKey(string Letter, string Name, string Win, string Path, Action Run) { public bool Registered { get; set; } }
+    public static List<AppKey> Apps = new();
     private static WinIniStore Ini => WinIniStore.Instance;
     private static string Own => KeyHook.OwnFile;
     private static string Settings => Hands.Data.Paths.Settings;
@@ -192,6 +196,14 @@ internal static class Hotkeys
                 d.Used = "^!+space";
             }
         }
+        for (int i = 0; i < Apps.Count; i++)
+        {
+            var a = Apps[i];
+            if (a.Registered || used.Contains("^!" + a.Letter.ToLowerInvariant()))
+                continue;
+            if (Native.RegisterHotKey(hwnd, AppId + i, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, (uint)char.ToUpperInvariant(a.Letter[0])))
+                a.Registered = true;
+        }
         var plus = PlusSetting().ToLowerInvariant();
         bool want = PlusRun is not null && plus is not ("off" or "no" or "0" or "false" or "none");
         if (want && !PlusRegistered)
@@ -210,6 +222,12 @@ internal static class Hotkeys
             {
                 Native.UnregisterHotKey(_hwnd, BaseId + i);
                 Defs[i].Registered = false;
+            }
+        for (int i = 0; i < Apps.Count; i++)
+            if (Apps[i].Registered)
+            {
+                Native.UnregisterHotKey(_hwnd, AppId + i);
+                Apps[i].Registered = false;
             }
         if (PlusRegistered)
             Native.UnregisterHotKey(_hwnd, PlusId);
@@ -230,6 +248,12 @@ internal static class Hotkeys
     {
         if (id == PlusId)
             return false;
+        if (id >= AppId && id - AppId < Apps.Count)
+        {
+            var a = Apps[id - AppId];
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(() => Runner.OnHands(() => a.Run()));
+            return true;
+        }
         int i = id - BaseId;
         if (i < 0 || i >= Defs.Count || Defs[i].Run is not { } run)
             return false;

@@ -182,6 +182,12 @@ internal static class Native
         Send(inputs);
     }
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLongW(IntPtr h, int i);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongW")] private static extern int SetWindowLongW(IntPtr h, int i, int v);
+
+    /// <summary>Mouse clicks pass through the window (WS_EX_TRANSPARENT, layered, tool window).</summary>
+    public static void SetClickThrough(IntPtr h) => SetWindowLongW(h, -20, GetWindowLongW(h, -20) | 0x20 | 0x80000 | 0x80);
+
     public static void PressKey(ushort vk)
     {
         Send(new List<INPUT> { Key(vk, false), Key(vk, true) });

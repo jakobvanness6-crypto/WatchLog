@@ -257,6 +257,19 @@ internal static class Hands
         mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);
     }
 
+    [StructLayout(LayoutKind.Sequential)] private struct LASTINPUTINFO { public uint Size; public uint Time; }
+    [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LASTINPUTINFO i);
+
+    /// <summary>How long since the keyboard or mouse was last used (A_TimeIdlePhysical).</summary>
+    public static long IdleMs()
+    {
+        var i = new LASTINPUTINFO { Size = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
+        return GetLastInputInfo(ref i) ? (uint)Environment.TickCount - i.Time : 0;
+    }
+
+    [DllImport("user32.dll")] private static extern short GetKeyState(int vk);
+    public static short CapsState() => GetKeyState(0x14);
+
     public static void LeftDown() => mouse_event(0x0002, 0, 0, 0, IntPtr.Zero);
     public static void LeftUp() => mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);
 

@@ -22,7 +22,16 @@ internal static class Extras
         On("itraknew", () => Runner.OnHands(() => ITrak.NewLog(true)));
         On("endnow", () => Runner.OnHands(EndNow));
         On("repeatlog", RepeatLast);
+        On("start", () => Runner.OnHands(Shift.Start));
+        On("end", () => Runner.OnHands(Shift.End));
+        On("savelayout", () => Runner.OnHands(Shift.SaveLayout));
+        On("restorelayout", () => Runner.OnHands(() => Shift.RestoreLayout()));
+        On("sdslogout", () => Runner.OnHands(Sds.Logout));
+        On("alertclear", () => Runner.OnHands(AlertGrid.Clear));
+        On("wininfo", () => Runner.OnHands(Shift.WindowInfo));
+        Apps.Load();
         Break.Watch();
+        CapsGuard.Sync();
     }
 
     /// <summary>Ctrl+Alt+Shift+E: End Time Now in the open daily log.</summary>
@@ -263,5 +272,206 @@ internal static class CheatSheet
         win.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) win.Close(); };
         win.Show();
         win.Activate();
+    }
+}
+
+/// <summary>App switching (Ctrl+Alt+letter): switch to the app, minimize it if it's already in front, or open it.</summary>
+internal static class Apps
+{
+    private static AppData D => Hands.Data;
+
+    public static void Load()
+    {
+        var ini = WinIniStore.Instance;
+        var taken = "PXR";
+        foreach (var d in Hotkeys.Defs)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(Hotkeys.KeyOf(d).TrimStart('$', '~', '*').ToLowerInvariant(), @"^\^!([a-z])$");
+            if (m.Success)
+                taken += m.Groups[1].Value.ToUpperInvariant();
+        }
+        // your own [AppN]; none of your own = the team's list
+        var file = D.Paths.Settings;
+        bool own = false;
+        for (int i = 1; i <= 9; i++)
+            if (ini.Read(file, "App" + i, "Name", "").Trim() != "")
+                own = true;
+        var team = D.Paths.TeamSettings(D.Settings);
+        if (!own && team != "" && System.IO.File.Exists(team))
+            file = team;
+        var list = new List<Hotkeys.AppKey>();
+        var named = "|";
+        for (int i = 1; i <= 9; i++)
+        {
+            var sec = "App" + i;
+            var name = ini.Read(file, sec, "Name", "").Trim();
+            if (name == "")
+                continue;
+            named += name + "|";
+            var key = ini.Read(file, sec, "Key", "").Trim();
+            if (key == "" || key.Equals("none", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (key.Length != 1 || taken.Contains(key, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var win = ini.Read(file, sec, "Window", "").Trim();
+            var path = ini.Read(file, sec, "Path", "").Trim();
+            list.Add(new Hotkeys.AppKey(key, name, win, path, () => SwitchTo(name, win, path)));
+            taken += key.ToUpperInvariant();
+        }
+        var exe = Shift.BrowserExe();
+        foreach (var (name, key, win, path) in new[]
+        {
+            ("Teams", "T", "ahk_exe ms-teams.exe", "msteams:"),
+            ("Outlook", "U", "ahk_exe olk.exe", @"shell:AppsFolder\Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows"),
+            ("Spotify", "Y", "ahk_exe Spotify.exe", "spotify:"),
+            (Shift.BrowserName(), "G", "ahk_exe " + exe, exe),
+        })
+        {
+            if (named.Contains("|" + name + "|") || taken.Contains(key))
+                continue;
+            list.Add(new Hotkeys.AppKey(key, name, win, path, () => SwitchTo(name, win, path)));
+            taken += key;
+        }
+        Hotkeys.Apps = list;
+    }
+
+    private static void OfferLogin(string name)
+    {
+        if (Logins.ForFront() is not { } rec)
+            return;
+        if (Shift.Ask("Log in to " + name + " as " + rec.User + "?\n\nOnly say yes on the login screen.", "Watchlog"))
+            Logins.Type(Picker.Typed(rec.Trig, KeyHook.Prefix()), rec.User, rec.Win, rec.Pw, rec.Remind);
+    }
+
+    public static void SwitchTo(string name, string match, string runTarget)
+    {
+        Runner.Count("", 0, "Switch to " + name, 1);
+        var wins = match != "" ? Hands.Windows(match) : new List<IntPtr>();
+        if (wins.Count > 0)
+        {
+            var fore = Native.GetForegroundWindow();
+            if (wins.Contains(fore))
+                Win.Minimize(fore);
+            else
+            {
+                if (Win.Minimized(wins[0]))
+                    Win.Restore(wins[0]);
+                Hands.Activate(wins[0], 2000);
+                if (Shift.IsBally(runTarget) && Native.GetForegroundWindow() == wins[0])
+                    OfferLogin(name);
+            }
+            return;
+        }
+        if (runTarget == "")
+            return;
+        if (System.Text.RegularExpressions.Regex.IsMatch(runTarget, @"^[a-zA-Z][a-zA-Z0-9+.-]+:(?!\\)"))
+        {
+            try { Process.Start(new ProcessStartInfo(runTarget) { UseShellExecute = true }); }
+            catch (Exception) { Toast.Box("Couldn't open " + name + " with:\n" + runTarget + "\n\nCheck its Path in settings.ini", "Watchlog"); }
+            return;
+        }
+        var path = Shift.Resolve(runTarget);
+        if (runTarget.Contains('\\') && (path == "" || !System.IO.File.Exists(path)))
+        {
+            Toast.Box(name + " wasn't found here:\n" + runTarget + "\n\nCheck its Path in settings.ini", "Watchlog");
+            return;
+        }
+        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(path) ?? "" }); }
+        catch (Exception) { return; }
+        if (Shift.IsBally(runTarget))
+        {
+            var w = match != "" ? match : Shift.DefaultStartWindow(path);
+            var h = w != "" ? Win.Wait(() => Hands.Windows(w).FirstOrDefault(), 30000, 250) : IntPtr.Zero;
+            if (h != IntPtr.Zero)
+            {
+                Thread.Sleep(2000);
+                Hands.Activate(h, 3000);
+                if (Native.GetForegroundWindow() == h)
+                    OfferLogin(name);
+            }
+        }
+    }
+}
+
+/// <summary>Caps Lock guard: plain Caps Lock can't turn it on by accident (Shift+Caps Lock does) and clears Alert Grid when it would do nothing. A red tag shows while it's on.</summary>
+internal static class CapsGuard
+{
+    private static Window? _tag;
+    private static System.Windows.Threading.DispatcherTimer? _timer;
+    private static bool _was;
+
+    public static bool On => WinIniStore.Instance.Read(Path.Combine(Hands.Data.Paths.Data, "last used.ini"), "Caps", "Guard", "1").Trim() != "0";
+    public static void Set(bool on) { WinIniStore.Instance.Write(Path.Combine(Hands.Data.Paths.Data, "last used.ini"), "Caps", "Guard", on ? "1" : "0"); Sync(); }
+    private static bool Clears() => !System.Text.RegularExpressions.Regex.IsMatch(
+        Hands.Data.Cfg("AlertGrid", "CapsLockClears", Runner.ModuleDefault("CapsLockClears") ? "yes" : "no").Trim().ToLowerInvariant(), "^(no|off|0|false)$");
+
+    /// <summary>True when the key press was dealt with here (swallow it).</summary>
+    public static bool Handle()
+    {
+        if (!On)
+            return false;
+        bool capsOn = (Hands.CapsState() & 1) != 0;
+        if (Hands.KeyDown(0x10))
+            return capsOn;          // Shift+Caps Lock turns it on (and keeps it on)
+        if (capsOn)
+            return false;           // plain Caps Lock turns it off
+        if (Clears() && AlertGrid.Taught() != "" && AlertGrid.Window() != IntPtr.Zero)
+            Runner.OnHands(AlertGrid.Clear);
+        else
+            Toast.Show("Hold Shift and press Caps Lock to turn it on", 1500);
+        return true;
+    }
+
+    /// <summary>Starts or stops the red tag check (every 150 ms, only while the guard is on).</summary>
+    public static void Sync()
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            if (On)
+            {
+                _timer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+                _timer.Tick -= Check;
+                _timer.Tick += Check;
+                _timer.Start();
+            }
+            else
+            {
+                _timer?.Stop();
+                Check(null, EventArgs.Empty);
+            }
+        });
+    }
+
+    private static void Check(object? s, EventArgs e)
+    {
+        bool on = On && (Hands.CapsState() & 1) != 0;
+        if (on && !_was)
+        {
+            _tag ??= BuildTag();
+            var wa = SystemParameters.WorkArea;
+            _tag.Left = SystemParameters.PrimaryScreenWidth - 220;
+            _tag.Top = 8;
+            _tag.Show();
+        }
+        else if (!on && _was)
+            _tag?.Hide();
+        _was = on;
+    }
+
+    private static Window BuildTag()
+    {
+        var w = new Window
+        {
+            WindowStyle = WindowStyle.None, AllowsTransparency = false, ShowInTaskbar = false, Topmost = true, ShowActivated = false,
+            ResizeMode = ResizeMode.NoResize, Width = 200, Height = 40, Background = new SolidColorBrush(Color.FromRgb(0xC0, 0, 0)),
+            Content = new TextBlock { Text = "CAPS LOCK ON", Foreground = Brushes.White, FontSize = 18, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            WindowStartupLocation = WindowStartupLocation.Manual,
+        };
+        w.SourceInitialized += (_, _) =>
+        {
+            var h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+            Native.SetClickThrough(h);
+        };
+        return w;
     }
 }
