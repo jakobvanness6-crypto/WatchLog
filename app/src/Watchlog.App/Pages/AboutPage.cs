@@ -24,7 +24,8 @@ public sealed class AboutPage : IPage
         foreach (var line in new[]
         {
             "This is the first piece of the new Watchlog: a proper Windows app that will take over from the AutoHotkey version one part at a time.",
-            "For now it only reads what your current Watchlog saves: time saved, the shift count, your templates and the shift journal. It never types, clicks, opens iTrak or changes a file, so it can't affect a log.",
+            "It reads what your current Watchlog saves: time saved, the shift count, your templates and the shift journal. It never types, clicks or opens iTrak, so it can't affect a log.",
+            "The Templates page can change your templates when you press Save: only the lines you changed are rewritten, a copy of the file is kept first (template backups, the last 20), and Watchlog picks up the change by itself.",
             "Your current Watchlog keeps doing everything it does today. Nothing has been switched off.",
         })
         {

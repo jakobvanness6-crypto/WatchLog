@@ -33,7 +33,7 @@
                                 <TextBlock x:Name="LiveText" Text="Reading Watchlog" Margin="8,0,0,0" FontSize="12.5"
                                            FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
                             </StackPanel>
-                            <TextBlock Text="Read only. Your Watchlog keeps doing the logs; this window never types, clicks or changes a file."
+                            <TextBlock Text="Your Watchlog keeps doing the logs. This window never types or clicks, and only changes your templates when you press Save."
                                        TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
                         </StackPanel>
                     </Border>

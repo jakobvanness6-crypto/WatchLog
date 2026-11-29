@@ -152,6 +152,73 @@ public static class Ui
         return b;
     }
 
+    /// <summary>A text box in the app's look. Multi-line ones wrap and take Enter.</summary>
+    public static TextBox Input(string text = "", bool multiLine = false, bool mono = false, double size = 14)
+    {
+        var t = new TextBox
+        {
+            Text = text,
+            FontSize = size,
+            Padding = new Thickness(9, 7, 9, 7),
+            BorderThickness = new Thickness(1),
+        };
+        if (multiLine)
+        {
+            t.AcceptsReturn = true;
+            t.TextWrapping = TextWrapping.Wrap;
+            t.MinHeight = 96;
+            t.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        }
+        if (mono)
+            t.FontFamily = new FontFamily("Cascadia Mono, Consolas");
+        t.SetResourceReference(Control.BackgroundProperty, "Surface");
+        t.SetResourceReference(Control.ForegroundProperty, "Text");
+        t.SetResourceReference(Control.BorderBrushProperty, "Border");
+        t.SetResourceReference(TextBoxBase.CaretBrushProperty, "Text");
+        return t;
+    }
+
+    /// <summary>A small label above a field, with the field under it.</summary>
+    public static StackPanel Field(string label, UIElement field, string? help = null)
+    {
+        var s = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
+        var l = Text(label, 12.5, FontWeights.SemiBold, "TextDim");
+        l.Margin = new Thickness(0, 0, 0, 5);
+        s.Children.Add(l);
+        s.Children.Add(field);
+        if (help is not null)
+        {
+            var h = Text(help, 12, brush: "TextDim");
+            h.Margin = new Thickness(0, 4, 0, 0);
+            s.Children.Add(h);
+        }
+        return s;
+    }
+
+    public static CheckBox Check(string text, bool on)
+    {
+        var c = new CheckBox { Content = text, IsChecked = on, FontSize = 13.5, Margin = new Thickness(0, 4, 0, 4), VerticalContentAlignment = VerticalAlignment.Center };
+        c.SetResourceReference(Control.ForegroundProperty, "Text");
+        return c;
+    }
+
+    /// <summary>A coloured note: "good" (accent) or "warn" (amber).</summary>
+    public static Border Note(string text, bool warn = false)
+    {
+        var t = Text(text, 13.5);
+        var b = new Border
+        {
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(14, 10, 14, 10),
+            Margin = new Thickness(0, 0, 0, 14),
+            BorderThickness = new Thickness(3, 0, 0, 0),
+            Child = t,
+        };
+        b.SetResourceReference(Border.BackgroundProperty, warn ? "SurfaceAlt" : "AccentSoft");
+        b.SetResourceReference(Border.BorderBrushProperty, warn ? "Amber" : "Accent");
+        return b;
+    }
+
     public static string GoodPart(DateTime now) =>
         now.Hour < 5 ? "Good evening" : now.Hour < 12 ? "Good morning" : now.Hour < 18 ? "Good afternoon" : "Good evening";
 

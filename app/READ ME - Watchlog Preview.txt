@@ -1,13 +1,18 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 2)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 3)
 =======================================================
 
 What it is
   The first piece of the new Watchlog: a proper Windows app that will take
   over from the AutoHotkey version one part at a time.
 
-  This preview is READ ONLY. It shows your time saved, the shift dashboard, your
-  templates and the shift journal, read from the files your current Watchlog already
-  saves. It never types, clicks, opens iTrak or changes a file.
+  It shows your time saved, the shift dashboard, your templates and the
+  shift journal, read from the files your current Watchlog already saves.
+  It never types, clicks or opens iTrak.
+
+  New in preview 3: the Templates page can edit, add and delete code words,
+  full daily logs and lists. Only the lines you change are rewritten, a
+  copy of the file is kept first (%LOCALAPPDATA%\Watchlog\template backups,
+  the last 20), and your Watchlog picks up the change by itself.
 
   Keep running your current Watchlog as normal. Nothing has been switched off.
 

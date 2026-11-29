@@ -11,14 +11,18 @@ namespace Watchlog.App.Pages;
 
 /// <summary>
 /// Templates: every code word with its wording, boxes and daily log fields,
-/// the full daily logs and the shared lists, with a search box. Read only
-/// for now (Ctrl+Alt+E in Watchlog still edits them).
+/// the full daily logs and the shared lists, with a search box. Edit opens
+/// the editor (TemplateEditor.cs); New adds one.
 /// </summary>
 public sealed partial class TemplatesPage : IPage
 {
     private enum Show { All, CodeWords, FullLogs, Lists }
     private Show _show = Show.All;
     private string _search = "";
+    private UIElement? _editor;
+    private string? _message;
+    private AppData? _data;
+    private TemplateSet? _set;
 
     public bool AutoRefresh => false;
     public event EventHandler? Changed;
@@ -28,7 +32,11 @@ public sealed partial class TemplatesPage : IPage
 
     public UIElement Build(AppData d, MainWindow window)
     {
+        if (_editor is not null)
+            return _editor;
         var set = TemplateParser.Load(d.Paths, d.Settings);
+        _data = d;
+        _set = set;
         var page = new StackPanel();
 
         var pills = new WrapPanel { Margin = new Thickness(0, -8, 0, 14) };
@@ -39,6 +47,16 @@ public sealed partial class TemplatesPage : IPage
         var sub = set.WordingVersion != "" ? $"Wording version {set.WordingVersion}  ·  from {Path.GetFileName(set.MainFile)}" : "From " + set.MainFile;
         page.Children.Add(Ui.Header("Templates", sub));
         page.Children.Add(pills);
+        var adds = new WrapPanel { Margin = new Thickness(0, 0, 0, 14) };
+        adds.Children.Add(Ui.MakeButton("+  New code word", (_, _) => Open(e => e.CodeWord(null), set.MainFile)));
+        adds.Children.Add(Ui.MakeButton("+  New full daily log", (_, _) => Open(e => e.FullLog(null), set.MainFile)));
+        adds.Children.Add(Ui.MakeButton("+  New list", (_, _) => Open(e => e.List(null), set.MainFile)));
+        page.Children.Add(adds);
+        if (_message is not null)
+        {
+            page.Children.Add(Ui.Note(_message));
+            _message = null;
+        }
 
         // Search
         var box = new TextBox { Text = _search, FontSize = 14, Padding = new Thickness(36, 8, 10, 8), BorderThickness = new Thickness(1) };
@@ -84,6 +102,38 @@ public sealed partial class TemplatesPage : IPage
         Fill();
         page.Loaded += (_, _) => Keyboard.Focus(box);
         return page;
+    }
+
+    private string FileFor(string source) =>
+        source == "my-templates.txt" && _data is not null ? Path.Combine(_data.Paths.Home, "my-templates.txt") : _set?.MainFile ?? "";
+
+    /// <summary>Opens one of the editing screens in place of the list.</summary>
+    private void Open(Func<TemplateEditor, UIElement?> screen, string file)
+    {
+        if (_data is null || file == "")
+            return;
+        var editor = new TemplateEditor
+        {
+            FilePath = file,
+            Data = _data,
+            Done = message =>
+            {
+                _editor = null;
+                _message = message;
+                Changed?.Invoke(this, EventArgs.Empty);
+            },
+        };
+        _editor = screen(editor);
+        if (_editor is not null)
+            Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static Button EditButton(Action click)
+    {
+        var b = new Button { Content = "Edit", Padding = new Thickness(12, 3, 12, 3), FontSize = 12, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        b.SetResourceReference(FrameworkElement.StyleProperty, "PlainButton");
+        b.Click += (_, _) => click();
+        return b;
     }
 
     private Button Pill(string text, Show show) =>
@@ -164,7 +214,7 @@ public sealed partial class TemplatesPage : IPage
     }
 
     /// <summary>Wording with each {box} drawn as a chip and %list% named.</summary>
-    private static TextBlock Wording(string text, double size = 14)
+    public static TextBlock WordingView(string text, double size = 14)
     {
         var tb = Ui.Text("", size);
         tb.LineHeight = size * 1.75;
@@ -197,7 +247,7 @@ public sealed partial class TemplatesPage : IPage
         return tb;
     }
 
-    private static Border TemplateCard(Template t)
+    private Border TemplateCard(Template t)
     {
         var s = new StackPanel();
 
@@ -211,6 +261,7 @@ public sealed partial class TemplatesPage : IPage
             tags.Children.Add(Chip("add another", "SurfaceAlt", "TextDim", size: 11.5));
         if (t.Source == "my-templates.txt")
             tags.Children.Add(Chip("my template", "SurfaceAlt", "Amber", size: 11.5));
+        tags.Children.Add(EditButton(() => Open(e => e.CodeWord(t.Trigger), FileFor(t.Source))));
         DockPanel.SetDock(tags, Dock.Right);
         top.Children.Add(tags);
         var trig = Chip(t.Trigger, "Accent", "AccentText", mono: true, size: 13);
@@ -223,7 +274,7 @@ public sealed partial class TemplatesPage : IPage
         top.Children.Add(title);
         s.Children.Add(top);
 
-        s.Children.Add(Wording(t.Wording));
+        s.Children.Add(WordingView(t.Wording));
 
         if (t.FillsDailyLog)
         {
@@ -235,7 +286,7 @@ public sealed partial class TemplatesPage : IPage
                 var cell = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
                 cell.Children.Add(Ui.Text(names[i], 11.5, brush: "TextDim", wrap: false));
                 var v = t.DailyLog[i];
-                cell.Children.Add(v == "" ? Ui.Text("(empty)", 13.5, brush: "TextDim") : Wording(v, 13.5));
+                cell.Children.Add(v == "" ? Ui.Text("(empty)", 13.5, brush: "TextDim") : WordingView(v, 13.5));
                 Grid.SetColumn(cell, i);
                 g.Children.Add(cell);
             }
@@ -283,29 +334,34 @@ public sealed partial class TemplatesPage : IPage
         return Ui.Card(s, 18, 12);
     }
 
-    private static Border FullLogCard(FullLog f)
+    private Border FullLogCard(FullLog f)
     {
         var s = new StackPanel();
         var top = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var right = new StackPanel { Orientation = Orientation.Horizontal };
         if (f.ClickEnd)
-        {
-            var end = Chip("clicks End Time Now", "SurfaceAlt", "TextDim", size: 11.5);
-            DockPanel.SetDock(end, Dock.Right);
-            top.Children.Add(end);
-        }
+            right.Children.Add(Chip("clicks End Time Now", "SurfaceAlt", "TextDim", size: 11.5));
+        right.Children.Add(EditButton(() => Open(e => e.FullLog(f.Name), FileFor(f.Source))));
+        DockPanel.SetDock(right, Dock.Right);
+        top.Children.Add(right);
         top.Children.Add(Ui.Text(f.Name, 15.5, FontWeights.SemiBold, wrap: false));
         s.Children.Add(top);
-        s.Children.Add(Wording(f.Synopsis));
+        s.Children.Add(WordingView(f.Synopsis));
         var meta = Ui.Text($"{f.Location}  ·  {f.Topic}  ·  {f.Reference}", 12.5, brush: "TextDim");
         meta.Margin = new Thickness(0, 6, 0, 0);
         s.Children.Add(meta);
         return Ui.Card(s, 18, 12);
     }
 
-    private static Border ListCard(TemplateList l)
+    private Border ListCard(TemplateList l)
     {
         var s = new StackPanel();
-        s.Children.Add(Ui.Text("@" + l.Name, 15, FontWeights.SemiBold, wrap: false));
+        var top = new DockPanel();
+        var edit = EditButton(() => Open(e => e.List(l.Name), FileFor(l.Source)));
+        DockPanel.SetDock(edit, Dock.Right);
+        top.Children.Add(edit);
+        top.Children.Add(Ui.Text("@" + l.Name, 15, FontWeights.SemiBold, wrap: false));
+        s.Children.Add(top);
         var wrap = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
         foreach (var item in l.Items)
         {
