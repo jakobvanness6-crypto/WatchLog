@@ -33,13 +33,14 @@
                                 <TextBlock x:Name="LiveText" Text="Reading Watchlog" Margin="8,0,0,0" FontSize="12.5"
                                            FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
                             </StackPanel>
-                            <TextBlock Text="Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type still go through your Watchlog for now."
+                            <TextBlock x:Name="ModeText" Text="Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type still go through your Watchlog for now."
                                        TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
                         </StackPanel>
                     </Border>
                     <TextBlock x:Name="UpdatedText" FontSize="11.5" Foreground="{DynamicResource SidebarDim}" Margin="4,0,0,0"/>
                     <TextBlock x:Name="PickerText" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource SidebarDim}" Margin="4,4,0,0"/>
                     <Button Content="Open the call pad" Style="{StaticResource PlainButton}" Margin="4,8,0,0" HorizontalAlignment="Left" Click="OnPad"/>
+                    <Button x:Name="TakeOverButton" Content="Take over typed code words" Style="{StaticResource PlainButton}" Margin="4,6,0,0" HorizontalAlignment="Left" Click="OnTakeOver"/>
                 </StackPanel>
 
                 <StackPanel x:Name="Nav">

@@ -40,6 +40,9 @@ public partial class MainWindow : Window
             // Pages you are reading or searching in aren't redrawn under you
             if (_pages[_current].AutoRefresh)
                 Refresh();
+            // picks up a change to templates.txt or settings.ini
+            if (KeyHook.On)
+                KeyHook.Reload();
         };
         _timer.Start();
         KeyDown += (_, e) =>
@@ -47,10 +50,22 @@ public partial class MainWindow : Window
             if (e.Key == Key.F5)
                 Refresh();
         };
-        Loaded += (_, _) => ShowPage(_current, keepData: true);
+        Loaded += (_, _) =>
+        {
+            ShowPage(_current, keepData: true);
+            if (KeyHook.TakeOverWanted())
+                KeyHook.TakeOver();
+            ShowMode();
+        };
         SourceInitialized += (_, _) => RegisterPicker();
         Closed += (_, _) =>
         {
+            // with the new app closed, your Watchlog gets its code words back
+            if (KeyHook.On)
+            {
+                KeyHook.Stop();
+                KeyHook.Unpark();
+            }
             if (_hwnd is not null)
             {
                 Native.UnregisterHotKey(_hwnd.Handle, PickerHotkeyId);
@@ -160,6 +175,42 @@ public partial class MainWindow : Window
     }
 
     private void OnPad(object sender, RoutedEventArgs e) => CallPadWindow.Toggle(IntPtr.Zero);
+
+    /// <summary>Take over typed code words / Give code words back.</summary>
+    private void OnTakeOver(object sender, RoutedEventArgs e)
+    {
+        if (KeyHook.On)
+        {
+            KeyHook.GiveBack();
+            Toast.Show("Code words are back with your Watchlog (it reloads in a couple of seconds).", 3500);
+        }
+        else
+        {
+            var msg = "The new app will catch your code words as you type them, in every program, and make the logs itself.\n\n"
+                + "Your Watchlog keeps running, but its code words are parked so they don't fire twice. "
+                + "Logins, the Audit window fill and ;count are still passed to your Watchlog for you.\n\n"
+                + "Code words that don't start with ; stay with your Watchlog. "
+                + "If you close the new app, your Watchlog gets its code words back until you open it again. "
+                + "Give code words back (the same button) undoes this any time.\n\nTake over now?";
+            if (MessageBox.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+            KeyHook.TakeOver();
+            Toast.Show(KeyHook.On
+                ? "Typed code words are now made by the new app (" + KeyHook.Count + " code words). Give your Watchlog a couple of seconds to reload."
+                : "Windows wouldn't let the new app watch typing. Your Watchlog keeps its code words.", 4500);
+            if (!KeyHook.On)
+                KeyHook.GiveBack();
+        }
+        ShowMode();
+    }
+
+    private void ShowMode()
+    {
+        TakeOverButton.Content = KeyHook.On ? "Give code words back" : "Take over typed code words";
+        ModeText.Text = KeyHook.On
+            ? "Logs are made here: the quick picker, the call pad and code words you type. Logins and the Audit window fill are passed to your Watchlog."
+            : "Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type still go through your Watchlog for now.";
+    }
 
     public void Refresh() => ShowPage(_current, keepData: false);
 

@@ -1,4 +1,4 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 6)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 7)
 =======================================================
 
 What it is
@@ -8,7 +8,16 @@ What it is
   It shows your time saved, the shift dashboard, your templates and the
   shift journal, read from the files your current Watchlog already saves.
 
-  New in preview 6: the call pad (Ctrl+Alt+N or the + key on the number
+  New in preview 7: typed code words. Click "Take over typed code words"
+  on the left and the new app catches your code words as you type them,
+  in every program, and makes the logs itself (the ;t ;dd ;dt stamps
+  too). Your Watchlog keeps running, but its code words are parked
+  (its prefix is set to ;;; in settings.ini) so nothing fires twice.
+  Logins, the Audit window fill and ;count are passed to your Watchlog
+  for you. Close the new app and your Watchlog gets its code words back
+  until you open it again. "Give code words back" undoes it any time.
+
+  Preview 6: the call pad (Ctrl+Alt+N or the + key on the number
   pad, or the button on the left). Type while you talk; Ctrl+Enter makes
   the log. A code word first on the pad (fill 205 5.5, jack c2102 12 w3
   cash, open 202 closing 204, cc ry301...) runs it right away; otherwise
@@ -37,7 +46,8 @@ What it is
   copy of the file is kept first (%LOCALAPPDATA%\Watchlog\template backups,
   the last 20), and your Watchlog picks up the change by itself.
 
-  Keep running your current Watchlog as normal. Nothing has been switched off.
+  Keep running your current Watchlog as normal. Nothing is switched off
+  unless you click "Take over typed code words".
 
 How to try it
   1. Unzip this folder anywhere (Desktop is fine).

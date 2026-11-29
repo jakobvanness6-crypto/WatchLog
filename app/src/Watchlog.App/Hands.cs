@@ -37,6 +37,13 @@ public sealed class WinIniStore : IIniStore
             Hands.Activity("Couldn't save " + section + " " + key + " in " + Path.GetFileName(file));
     }
 
+    /// <summary>Takes one key out of a file (the way Watchlog's IniDelete does).</summary>
+    public void DeleteKey(string file, string section, string key)
+    {
+        if (File.Exists(file))
+            WritePrivateProfileString(section, key, null, file);
+    }
+
     public void DeleteSection(string file, string section)
     {
         if (File.Exists(file))
