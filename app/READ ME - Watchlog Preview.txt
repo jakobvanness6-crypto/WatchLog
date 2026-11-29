@@ -1,12 +1,12 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 1)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 2)
 =======================================================
 
 What it is
   The first piece of the new Watchlog: a proper Windows app that will take
   over from the AutoHotkey version one part at a time.
 
-  This preview is READ ONLY. It shows your time saved, the shift dashboard
-  and the shift journal, read from the files your current Watchlog already
+  This preview is READ ONLY. It shows your time saved, the shift dashboard, your
+  templates and the shift journal, read from the files your current Watchlog already
   saves. It never types, clicks, opens iTrak or changes a file.
 
   Keep running your current Watchlog as normal. Nothing has been switched off.
@@ -17,7 +17,8 @@ How to try it
      Windows may say "Windows protected your PC" because the app is new and
      not signed: click "More info", then "Run anyway". (Same as when
      Watchlog.exe was new.)
-  3. Click through Home, Time saved, Shift dashboard, Shift journal, About.
+  3. Click through Home, Time saved, Shift dashboard, Templates, Shift
+     journal, About.
      The numbers refresh by themselves every 20 seconds; F5 refreshes now.
 
 It follows your Watchlog light / dark look ([Look] Dark= in settings.ini).

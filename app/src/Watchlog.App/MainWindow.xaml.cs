@@ -14,6 +14,7 @@ public partial class MainWindow : Window
         ["home"] = new HomePage(),
         ["saved"] = new TimeSavedPage(),
         ["dashboard"] = new DashboardPage(),
+        ["templates"] = new TemplatesPage(),
         ["journal"] = new JournalPage(),
         ["about"] = new AboutPage(),
     };

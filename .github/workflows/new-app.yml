@@ -9,9 +9,6 @@ on:
       - "app/**"
       - "Watchlog.ico"
       - ".github/workflows/new-app.yml"
-  pull_request:
-    paths:
-      - "app/**"
   workflow_dispatch:
 
 jobs:
