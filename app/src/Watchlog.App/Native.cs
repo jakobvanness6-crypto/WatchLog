@@ -100,10 +100,19 @@ internal static class Native
 
     /// <summary>Types text as real key presses (the way a person types it), so Watchlog's code words fire.
     /// Characters with no key on this keyboard layout are sent as Unicode.</summary>
-    public static void TypeText(string text)
+    public static void TypeText(string text) => TypeText(text, 8, 0);
+
+    /// <summary>Types text key by key: each key held for press ms, then delay ms before the next.</summary>
+    public static void TypeText(string text, int delay, int press)
     {
         foreach (var c in text)
         {
+            if (press > 0)
+            {
+                TypeOne(c, press);
+                Thread.Sleep(delay);
+                continue;
+            }
             var inputs = new List<INPUT>();
             short scan = VkKeyScan(c);
             if (scan == -1)
@@ -125,8 +134,34 @@ internal static class Native
                 if ((shift & 1) != 0) inputs.Add(Key(VK_SHIFT, true));
             }
             Send(inputs);
-            Thread.Sleep(8);
+            Thread.Sleep(delay);
         }
+    }
+
+    private static void TypeOne(char c, int press)
+    {
+        short scan = VkKeyScan(c);
+        if (scan == -1)
+        {
+            Send(new List<INPUT> { Unicode(c, false) });
+            Thread.Sleep(press);
+            Send(new List<INPUT> { Unicode(c, true) });
+            return;
+        }
+        var vk = (ushort)(scan & 0xFF);
+        int shift = (scan >> 8) & 0xFF;
+        var down = new List<INPUT>();
+        if ((shift & 1) != 0) down.Add(Key(VK_SHIFT, false));
+        if ((shift & 2) != 0) down.Add(Key(VK_CONTROL, false));
+        if ((shift & 4) != 0) down.Add(Key(VK_MENU, false));
+        down.Add(Key(vk, false));
+        Send(down);
+        Thread.Sleep(press);
+        var up = new List<INPUT> { Key(vk, true) };
+        if ((shift & 4) != 0) up.Add(Key(VK_MENU, true));
+        if ((shift & 2) != 0) up.Add(Key(VK_CONTROL, true));
+        if ((shift & 1) != 0) up.Add(Key(VK_SHIFT, true));
+        Send(up);
     }
 
     /// <summary>Presses a shortcut like Ctrl+Alt+F.</summary>

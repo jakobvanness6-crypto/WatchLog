@@ -184,7 +184,7 @@ public class FormsTests
             var output = Forms.FillTemplate(text, fields, vals);
             Assert.DoesNotContain("{", output);
             if (t.FillsDailyLog)
-                Assert.NotNull(DailyLogFills.Read(output));
+                Assert.True(DailyLogFills.Read(output) is not null, t.Trigger + " gave: " + output);
         }
     }
 
