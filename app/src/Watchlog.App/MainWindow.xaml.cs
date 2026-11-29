@@ -53,6 +53,7 @@ public partial class MainWindow : Window
             if (KeyHook.TakeOverWanted())
                 KeyHook.TakeOver();
             ShowMode();
+            Tray.Start(this);
         };
         SourceInitialized += (_, _) => RegisterPicker();
         Closed += (_, _) =>
@@ -64,6 +65,7 @@ public partial class MainWindow : Window
                 KeyHook.Unpark();
             }
             Hotkeys.UnregisterAll();
+            Tray.Stop();
             Application.Current.Shutdown();
         };
     }

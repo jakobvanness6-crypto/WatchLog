@@ -1,0 +1,162 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Interop;
+using Watchlog.Core;
+using WF = System.Windows.Forms;
+
+namespace Watchlog.App;
+
+/// <summary>
+/// The tray icon and its menu (BuildTrayMenu in Watchlog.ahk). One click opens
+/// the home window; the menu is rebuilt each time it opens, so the shortcut
+/// keys shown are the current ones. Items for things the new app does not do
+/// yet are left out rather than shown dead.
+/// </summary>
+internal static class Tray
+{
+    private static WF.NotifyIcon? _icon;
+    private static MainWindow? _main;
+    private static bool _paused;
+
+    private static IIniStore Ini => WinIniStore.Instance;
+    private static string Settings => Hands.Data.Paths.Settings;
+
+    public static void Start(MainWindow main)
+    {
+        if (_icon is not null)
+            return;
+        _main = main;
+        var menu = new WF.ContextMenuStrip();
+        menu.Opening += (_, _) => Build(menu);
+        _icon = new WF.NotifyIcon
+        {
+            Text = "Watchlog preview",
+            Visible = true,
+            ContextMenuStrip = menu,
+            Icon = Environment.ProcessPath is { } p ? System.Drawing.Icon.ExtractAssociatedIcon(p) : System.Drawing.SystemIcons.Application,
+        };
+        _icon.MouseClick += (_, e) =>
+        {
+            if (e.Button == WF.MouseButtons.Left)
+                main.GoTo("home");
+        };
+    }
+
+    public static void Stop()
+    {
+        if (_icon is null)
+            return;
+        _icon.Visible = false;
+        _icon.Dispose();
+        _icon = null;
+    }
+
+    private static void Add(WF.ToolStripItemCollection items, string text, Action act, bool check = false)
+    {
+        var it = new WF.ToolStripMenuItem(text) { Checked = check };
+        it.Click += (_, _) =>
+        {
+            try { act(); }
+            catch (Exception ex) { Hands.Activity("Tray: " + text + " failed: " + ex.Message); Toast.Show("Couldn't do that: " + ex.Message, 3000); }
+        };
+        items.Add(it);
+    }
+
+    /// <summary>A menu item for a shortcut the new app does; skipped when it doesn't.</summary>
+    private static void Key(WF.ToolStripItemCollection items, string id, string text)
+    {
+        var d = Hotkeys.Get(id);
+        if (d?.Run is null)
+            return;
+        Add(items, text + "  (" + Hotkeys.Label(Hotkeys.KeyOf(d)) + ")", () => d.Run!());
+    }
+
+    private static WF.ToolStripMenuItem Sub(WF.ToolStripItemCollection items, string text)
+    {
+        var s = new WF.ToolStripMenuItem(text);
+        items.Add(s);
+        return s;
+    }
+
+    private static void Build(WF.ContextMenuStrip menu)
+    {
+        var m = menu.Items;
+        m.Clear();
+        m.Add(new WF.ToolStripMenuItem("Watchlog preview 4.0 preview 12") { Enabled = false });
+        m.Add(new WF.ToolStripSeparator());
+        Key(m, "home", "Watchlog home");
+        Key(m, "find", "Find a template");
+        Key(m, "cheat", "Cheat sheet");
+        Key(m, "journal", "Shift journal");
+        Key(m, "callpad", "Call pad");
+        Key(m, "notes", "Quick notes");
+        Key(m, "dashboard", "Shift dashboard");
+        Key(m, "countsheet", "Count sheet");
+        m.Add(new WF.ToolStripSeparator());
+        Key(m, "start", "Start of shift");
+        Key(m, "end", "End of shift (close apps)");
+
+        var ag = Sub(m, "Alert Grid");
+        Key(ag.DropDownItems, "alertclear", "Clear all alerts");
+        if (ag.DropDownItems.Count == 0)
+            m.Remove(ag);
+
+        var it = Sub(m, "iTrak");
+        Key(it.DropDownItems, "itraknew", "New daily log");
+        Key(it.DropDownItems, "entrypick", "Full-entry log");
+        Key(it.DropDownItems, "repeatlog", "Repeat the last log");
+        Key(it.DropDownItems, "endnow", "End Time Now");
+        Key(it.DropDownItems, "incident", "Incident report");
+        if (it.DropDownItems.Count == 0)
+            m.Remove(it);
+
+        var win = Sub(m, "Windows");
+        Key(win.DropDownItems, "savelayout", "Save window layout");
+        Key(win.DropDownItems, "restorelayout", "Put windows back");
+        if (win.DropDownItems.Count == 0)
+            m.Remove(win);
+
+        m.Add(new WF.ToolStripSeparator());
+        Key(m, "editor", "Template editor");
+        Add(m, "Dark look", () => SetDark(!Theme.IsDark), Theme.IsDark);
+        Add(m, "Start with Windows", () => SetStartup(!Startup.IsOn()), Startup.IsOn());
+
+        var adv = Sub(m, "Advanced");
+        var a = adv.DropDownItems;
+        Add(a, "Activity log", () => Process.Start(new ProcessStartInfo("notepad.exe", "\"" + Path.Combine(Hands.Data.Paths.Data, "activity.log") + "\"") { UseShellExecute = true }));
+        Add(a, "Open Watchlog folder", () => Process.Start(new ProcessStartInfo(Hands.Data.Paths.Home) { UseShellExecute = true }));
+        Add(a, "Check start with Windows", Startup.Check);
+        a.Add(new WF.ToolStripSeparator());
+        Add(a, _paused ? "Resume shortcuts" : "Pause all shortcuts", TogglePause, _paused);
+
+        m.Add(new WF.ToolStripSeparator());
+        Add(m, "Exit Watchlog preview", () => _main?.Close());
+    }
+
+    private static void SetDark(bool on)
+    {
+        Ini.Write(Settings, "Look", "Dark", on ? "yes" : "no");
+        Theme.Apply(on);
+        _main?.Refresh();
+    }
+
+    private static void SetStartup(bool on)
+    {
+        Startup.Set(on);
+        Toast.Show(on ? "Watchlog preview will start with Windows" : "Start with Windows is off", 2000);
+    }
+
+    /// <summary>Pause all shortcut keys (the typed code words keep working until the app is closed).</summary>
+    private static void TogglePause()
+    {
+        if (_main is null)
+            return;
+        _paused = !_paused;
+        if (_paused)
+            Hotkeys.UnregisterAll();
+        else
+            Hotkeys.RegisterAll(new WindowInteropHelper(_main).Handle);
+        Hands.Activity("Shortcuts " + (_paused ? "paused" : "resumed") + " (new app)");
+        Toast.Show(_paused ? "Shortcut keys paused" : "Shortcut keys back on", 2000);
+    }
+}
