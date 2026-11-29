@@ -208,6 +208,20 @@ public static partial class Picker
     }
 
     /// <summary>A code word as it's typed: Watchlog's [Triggers] Prefix= swaps the leading ; (TrigKey).</summary>
+    /// <summary>Puts a run on the recent list (newest first, 10 at most) and counts it (NotePick in Watchlog).</summary>
+    public static void NotePick(IIniStore ini, string pickerFile, string key, IReadOnlyList<string> recentNow)
+    {
+        if (key is "t:" or "e:")
+            return;
+        var list = new List<string> { key };
+        for (int i = 0; i < recentNow.Count && i < 10; i++)
+            if (recentNow[i] != key && list.Count < 10)
+                list.Add(recentNow[i]);
+        ini.Write(pickerFile, "Recent", "List", string.Join("|", list));
+        int n = int.TryParse(ini.Read(pickerFile, "Uses", key, "0"), out var u) ? u : 0;
+        ini.Write(pickerFile, "Uses", key, (n + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
     public static string Typed(string trigger, string prefix) =>
         prefix != "" && prefix != ";" && trigger.StartsWith(';') ? prefix + trigger[1..] : trigger;
 }

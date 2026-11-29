@@ -63,6 +63,7 @@ public partial class MainWindow : Window
     {
         _hwnd = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         _hwnd.AddHook(WndProc);
+        AddClipboardFormatListener(_hwnd.Handle);
         // Always the standard picker key first. The old Watchlog's own key is
         // its [Hotkeys] find= setting, so moving that one in Customize frees
         // Ctrl+Alt+Space for this app.
@@ -82,8 +83,16 @@ public partial class MainWindow : Window
             : "Quick picker shortcut is taken by another program";
     }
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AddClipboardFormatListener(IntPtr hwnd);
+
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        if (msg == 0x031D)
+        {
+            try { Copies.ClipboardChanged(); } catch (Exception) { }
+            return IntPtr.Zero;
+        }
         if (msg == Native.WM_HOTKEY && wParam.ToInt32() == PickerHotkeyId)
         {
             handled = true;

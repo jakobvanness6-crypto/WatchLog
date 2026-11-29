@@ -18,6 +18,7 @@ namespace Watchlog.App;
 public sealed class PickerWindow : Window
 {
     private readonly AppData _data;
+    private readonly TemplateSet _set;
     private readonly IntPtr _target;
     private readonly List<PickItem> _all;
     private readonly List<string> _pins;
@@ -41,6 +42,7 @@ public sealed class PickerWindow : Window
         _data = data;
         _target = target;
         var set = TemplateParser.Load(data.Paths, data.Settings);
+        _set = set;
         _all = Picker.AllItems(set);
         _pinsFile = Path.Combine(Path.GetDirectoryName(set.MainFile) is { Length: > 0 } dir && set.MainFile == data.Paths.Templates ? dir : data.Paths.Home, "picker pins.txt");
         _pins = Picker.ReadPins(_pinsFile);
@@ -285,41 +287,34 @@ public sealed class PickerWindow : Window
         _running = true;
         Hide();
         var target = _target;
-        string? problem = null;
+        long started = Environment.TickCount64;
+        // The new app makes the log itself (the Audit window fill still goes through your Watchlog)
+        if (it.Kind == 'e' || Runner.CanRun(it.Template!))
+        {
+            try
+            {
+                Picker.NotePick(WinIniStore.Instance, System.IO.Path.Combine(_data.Paths.Data, "picker.ini"), it.Key, _recent);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            Close();
+            if (it.Kind == 'e')
+                Runner.RunFullLog(it.FullLog!, started);
+            else
+            {
+                if (!it.Template!.IsForm)
+                    await Task.Run(() => { Native.WaitForModifiersUp(); });
+                Runner.RunTemplate(_set, it.Template!, target, 0, started);
+            }
+            return;
+        }
         await Task.Run(() =>
         {
             if (target != IntPtr.Zero && Native.IsWindow(target))
                 Native.SetForegroundWindow(target);
             Thread.Sleep(160);
             Native.WaitForModifiersUp();
-            if (it.Kind == 't')
-            {
-                Native.TypeText(Picker.Typed(it.Trigger, _prefix));
-                return;
-            }
-            // A full daily log: Watchlog's own Ctrl+Alt+F list runs it
-            var keyText = _data.Settings.Get("Hotkeys", "entrypick", "").Trim();
-            var key = Hotkey.Parse(keyText == "" ? "^!f" : keyText) ?? Hotkey.Parse("^!f")!.Value;
-            Native.PressChord(key);
-            IntPtr list = IntPtr.Zero;
-            for (int i = 0; i < 60 && list == IntPtr.Zero; i++)
-            {
-                Thread.Sleep(50);
-                list = Native.FindWindow(null, "Full-entry daily log");
-            }
-            if (list == IntPtr.Zero)
-            {
-                problem = $"Watchlog's full daily log list ({key.Text}) didn't open. Is Watchlog running?";
-                return;
-            }
-            Native.SetForegroundWindow(list);
-            Thread.Sleep(120);
-            Native.TypeText(it.Title);
-            Thread.Sleep(120);
-            Native.PressKey(Native.VK_RETURN);
+            Native.TypeText(Picker.Typed(it.Trigger, _prefix));
         });
         Close();
-        if (problem is not null)
-            MessageBox.Show(problem, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 }
