@@ -257,6 +257,9 @@ internal static class Hands
         mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);
     }
 
+    public static void LeftDown() => mouse_event(0x0002, 0, 0, 0, IntPtr.Zero);
+    public static void LeftUp() => mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);
+
     public static bool KeyDown(int vk) => (Native.GetAsyncKeyState(vk) & 0x8000) != 0;
 
     /// <summary>Waits (at most ms) for Ctrl, Alt and Shift to be let go.</summary>

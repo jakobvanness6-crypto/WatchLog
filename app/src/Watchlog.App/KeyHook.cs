@@ -12,9 +12,8 @@ namespace Watchlog.App;
 /// every program and, the moment a code word is complete, takes the typed
 /// letters back out and runs it. Only on when you switch it on (Take over
 /// typed code words). Then your Watchlog's own code word prefix is parked
-/// (settings.ini [Triggers] Prefix=;;;) so it stays quiet, and anything the
-/// new app can't do yet (logins, the Audit window fill, ;count) is handed
-/// to it by typing the parked form (;;;audit). Closing the new app gives the
+/// (settings.ini [Triggers] Prefix=;;;) so it stays quiet. Stamps, logins
+/// and the Audit window fill are done here too. Closing the new app gives the
 /// code words back to your Watchlog until it starts again.
 /// Like Watchlog: case matters, the code word must start a word, a mouse
 /// click or a new window starts over, and a Space or Enter typed out of habit
@@ -43,8 +42,8 @@ internal static class KeyHook
     public const string Parked = ";;;";
     private const string None = "\u0001";
 
-    private enum Kind { Template, Stamp, HandOff }
-    private sealed record Code(string Typed, Kind Kind, Template? Template, string Original, bool AnyCase);
+    private enum Kind { Template, Stamp, HandOff, Login }
+    private sealed record Code(string Typed, Kind Kind, Template? Template, string Original, bool AnyCase, string User = "", string Win = "", string Pw = "");
 
     private static IntPtr _kb, _mouse;
     private static readonly HookProc KbProc = OnKey, MouseProc = OnMouse;
@@ -140,7 +139,7 @@ internal static class KeyHook
             var pfx = Prefix();
             var list = new List<Code>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            void Add(string trig, Kind kind, Template? t, bool anyCase = false)
+            void Add(string trig, Kind kind, Template? t, bool anyCase = false, string user = "", string win = "", string pw = "")
             {
                 // Code words that don't start with ; are untouched by the prefix,
                 // so your Watchlog still runs them: leave those to it.
@@ -149,15 +148,22 @@ internal static class KeyHook
                     return;
                 var typed = Picker.Typed(trig, pfx);
                 if (seen.Add(anyCase ? typed.ToLowerInvariant() : typed))
-                    list.Add(new Code(typed, kind, t, trig, anyCase));
+                    list.Add(new Code(typed, kind, t, trig, anyCase, user, win, pw));
             }
             foreach (var s in new[] { ";dt", ";dd", ";t" })
                 Add(s, Kind.Stamp, null, anyCase: true);
-            // logins type a password from Credential Manager: still your Watchlog's job
-            Add(Hands.Data.Cfg("User", "LoginTrigger", ""), Kind.HandOff, null);
+            // logins: [User] LoginTrigger/LoginUser, then [Login1] ... [Login9]
+            var s0 = SettingsFile;
+            var lu = Ini.Read(s0, "User", "LoginUser", "").Trim();
+            if (lu != "")
+                Add(Ini.Read(s0, "User", "LoginTrigger", ""), Kind.Login, null, user: lu, pw: Ini.Read(s0, "User", "LoginPassword", ""));
             for (int i = 1; i <= 9; i++)
-                if (Ini.Read(SettingsFile, "Login" + i, "User", "").Trim() != "")
-                    Add(Ini.Read(SettingsFile, "Login" + i, "Trigger", ""), Kind.HandOff, null);
+            {
+                var u = Ini.Read(s0, "Login" + i, "User", "").Trim();
+                if (u != "")
+                    Add(Ini.Read(s0, "Login" + i, "Trigger", ""), Kind.Login, null, user: u,
+                        win: Ini.Read(s0, "Login" + i, "Window", "").Trim(), pw: Ini.Read(s0, "Login" + i, "Password", ""));
+            }
             foreach (var t in set.Templates)
                 Add(t.Trigger, Runner.CanRun(t) ? Kind.Template : Kind.HandOff, t);
             if (!set.Templates.Any(t => t.Trigger.StartsWith(";count", StringComparison.OrdinalIgnoreCase)))
@@ -313,10 +319,12 @@ internal static class KeyHook
                     Native.TypeText(stamp);
                     Runner.Count("stamp", stamp.Length - key.Length, "Stamp " + key);
                 }
+                else if (c.Kind == Kind.Login)
+                    Logins.Type(c.Typed, c.User, c.Win, c.Pw);
                 else
                 {
-                    // your Watchlog does this one: type the parked code word for it
-                    Native.TypeText(Parked + c.Original[1..]);
+                    // the count sheet hasn't moved yet
+                    Toast.Show("The count sheet is still in your Watchlog: click Give code words back to use " + c.Typed + ", or use Ctrl+Alt+T.", 5000);
                 }
             });
             return;

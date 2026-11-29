@@ -106,7 +106,7 @@ internal static class Runner
     };
 
     /// <summary>Whether the new app can run this code word itself (the Audit window fill still goes through your Watchlog).</summary>
-    public static bool CanRun(Template t) => !(t.DailyLog.Count >= 3 && t.DailyLog[0].Trim().Equals("audit", StringComparison.OrdinalIgnoreCase));
+    public static bool CanRun(Template t) => true;
 
     /// <summary>A code word, picked or typed: its form, or straight in when it has no boxes to ask.</summary>
     public static void RunTemplate(TemplateSet set, Template t, IntPtr target, int trigLen, long startedAt, PadHints? padHints = null, bool fromPad = false)
@@ -153,6 +153,23 @@ internal static class Runner
         if (tablesSaid != "")
             Hands.Activity("Open tables: " + tablesSaid);
         bool shiftHeld = Hands.KeyDown(0x10);
+        if (fill && !shiftHeld && DailyLogFills.Read(output) is { Audit: true } au)
+        {
+            string P(int i) => au.Parts.Count > i ? au.Parts[i] : "";
+            var wording = au.Synopsis;
+            OnHands(() =>
+            {
+                if (Audit.Fill(title, wording, P(1), P(2), P(3), P(4), startedAt))
+                    return;
+                // no Audit window or spots: the wording goes where you were
+                Count("log", wording.Length - trigLen - typed, title, 0, startedAt);
+                Hands.ReturnTo(target);
+                Hands.Paste(wording);
+                WriteJournal(title, wording, wording.Length - trigLen - typed);
+            });
+            afterPaste?.Invoke();
+            return;
+        }
         if (fill && !shiftHeld && DailyLogFills.Read(output) is { Audit: false } dl)
         {
             var lists = Forms.ListMap(set);

@@ -1,4 +1,4 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 7)
+WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 8)
 =======================================================
 
 What it is
@@ -8,13 +8,17 @@ What it is
   It shows your time saved, the shift dashboard, your templates and the
   shift journal, read from the files your current Watchlog already saves.
 
-  New in preview 7: typed code words. Click "Take over typed code words"
+  New in preview 8: the Audit window fill and logins are done by the new
+  app too (using the audit spots you taught and the passwords already
+  saved on this PC), so they work while it has your code words. Only
+  ;count still needs your Watchlog (or Ctrl+Alt+T).
+
+  Preview 7: typed code words. Click "Take over typed code words"
   on the left and the new app catches your code words as you type them,
   in every program, and makes the logs itself (the ;t ;dd ;dt stamps
   too). Your Watchlog keeps running, but its code words are parked
   (its prefix is set to ;;; in settings.ini) so nothing fires twice.
-  Logins, the Audit window fill and ;count are passed to your Watchlog
-  for you. Close the new app and your Watchlog gets its code words back
+  Close the new app and your Watchlog gets its code words back
   until you open it again. "Give code words back" undoes it any time.
 
   Preview 6: the call pad (Ctrl+Alt+N or the + key on the number

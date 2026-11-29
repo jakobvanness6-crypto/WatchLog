@@ -27,7 +27,7 @@ public sealed class AboutPage : IPage
             "It reads what your current Watchlog saves: time saved, the shift count, your templates and the shift journal. Logs picked in the quick picker are made here: the form, the paste where you were, and the iTrak daily log fill using the spots you taught Watchlog. Time saved and the shift journal go into the same files as before.",
             "The Templates page can change your templates when you press Save: only the lines you changed are rewritten, a copy of the file is kept first (template backups, the last 20), and Watchlog picks up the change by itself.",
             KeyHook.On
-                ? "Typed code words are made here too (the button on the left gives them back). Your Watchlog's own code words are parked while this app is open, and it still does the logins and the Audit window fill."
+                ? "Typed code words are made here too (the button on the left gives them back). Your Watchlog's own code words are parked while this app is open (the count sheet and the Alert Grid clear are still done by it)."
                 : "Your current Watchlog keeps doing everything it does today. Nothing is switched off until you click Take over typed code words on the left.",
         })
         {
