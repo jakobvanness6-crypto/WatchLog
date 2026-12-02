@@ -82,11 +82,14 @@ COMING FROM THE TEST BUILDS ("Watchlog Preview")
   (they were never inside the old folder). Then delete the old
   "Watchlog Preview" folder.
 
-  Still using the AutoHotkey Watchlog? 4.0 takes over from it: use the
-  button at the bottom left (Take over typed code words). If your files
-  are in Documents\AutoHotkey, Watchlog offers to copy them to
-  Documents\Watchlog, so AutoHotkey can be uninstalled.
+  Still using the AutoHotkey Watchlog? 4.0 takes over its typed code
+  words. If your files are in Documents\AutoHotkey, Watchlog offers to
+  copy them to Documents\Watchlog, so AutoHotkey can be uninstalled.
 
+
+NEW IN 4.0.3
+  - The "Take over / Give code words back" button is gone. Typed code
+    words simply stay on.
 
 NEW IN 4.0.2
   - Start Watchlog.exe again while it's running and it just brings its
