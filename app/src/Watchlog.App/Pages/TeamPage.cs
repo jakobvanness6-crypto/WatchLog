@@ -127,7 +127,7 @@ public sealed class TeamPage : IPage
     {
         string? dir = null;
         var cands = Candidates(d);
-        if (cands.Count > 0 && MessageBox.Show("Found a Watchlog team folder in your OneDrive:\n\n" + cands[0] + "\n\nUse it?", "Team setup", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        if (cands.Count > 0 && Msg.Show("Found a Watchlog team folder in your OneDrive:\n\n" + cands[0] + "\n\nUse it?", "Team setup", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             dir = cands[0];
         dir ??= PickFolder("Pick the team's shared Watchlog folder (the one with templates.txt in it)", TeamDir(d));
         if (dir is null)
@@ -140,17 +140,17 @@ public sealed class TeamPage : IPage
     {
         if (dir.Equals(d.Paths.Home.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("That is your own Watchlog folder. Pick the shared team folder instead.", "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Msg.Show("That is your own Watchlog folder. Pick the shared team folder instead.", "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
         if (!File.Exists(Path.Combine(dir, "templates.txt")))
         {
-            MessageBox.Show("There's no templates.txt in:\n" + dir + "\n\nPick the folder the team shares. A supervisor starting a new team folder can use Set up a team folder first.", "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Msg.Show("There's no templates.txt in:\n" + dir + "\n\nPick the folder the team shares. A supervisor starting a new team folder can use Set up a team folder first.", "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
         WinIniStore.Instance.Write(d.Paths.Settings, "Templates", "Shared", Path.Combine(dir, "templates.txt"));
         Hands.Data = AppData.Load();
-        Hands.Activity("Team folder set to " + dir + "");
+        Hands.Activity("Team folder set to " + dir);
         window.Refresh();
         return true;
     }
@@ -163,10 +163,10 @@ public sealed class TeamPage : IPage
             return;
         if (dir.Equals(d.Paths.Home.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
         {
-            MessageBox.Show("That is your own Watchlog folder. Pick a different folder to share.", "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Msg.Show("That is your own Watchlog folder. Pick a different folder to share.", "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (MessageBox.Show("Put the team's starting files in:\n\n" + dir + "\n\ntemplates.txt (the wording you use now), team-settings.ini (to fill in) and " + ExeName + ". Files already there are not replaced.\n\nYour own settings, logins and passwords are not copied.",
+        if (Msg.Show("Put the team's starting files in:\n\n" + dir + "\n\ntemplates.txt (the wording you use now), team-settings.ini (to fill in) and " + ExeName + ". Files already there are not replaced.\n\nYour own settings, logins and passwords are not copied.",
                 "Team setup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
         var shared = d.Cfg("Templates", "Shared", "").Trim(' ', '\t', '"');
@@ -189,7 +189,7 @@ public sealed class TeamPage : IPage
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Couldn't copy " + name + ":\n" + ex.Message, "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Msg.Show("Couldn't copy " + name + ":\n" + ex.Message, "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
         }
@@ -205,14 +205,14 @@ public sealed class TeamPage : IPage
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Couldn't write team-settings.ini:\n" + ex.Message, "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Msg.Show("Couldn't write team-settings.ini:\n" + ex.Message, "Team setup", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
         }
-        Hands.Activity("Team folder set up in " + dir + "");
+        Hands.Activity("Team folder set up in " + dir);
         var msg = "Done in:\n" + dir + "\n\n" + (made != "" ? "Added:\n" + made + "\n" : "") + (kept != "" ? "Already there, left alone:\n" + kept + "\n" : "")
             + "Open team-settings.ini there to set the team's defaults.\n\nUse this folder on this PC now?";
-        if (MessageBox.Show(msg, "Team setup", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+        if (Msg.Show(msg, "Team setup", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
             Use(d, dir, window, status);
     }
 
@@ -222,7 +222,7 @@ public sealed class TeamPage : IPage
         if (d.Cfg("Templates", "Shared", "").Trim() != "")
             return;
         var cands = Candidates(d);
-        if (cands.Count > 0 && MessageBox.Show("Found a Watchlog team folder in your OneDrive:\n\n" + cands[0] + "\n\nUse it, so this PC gets the team's wording and settings? (You can change this any time under Team setup.)",
+        if (cands.Count > 0 && Msg.Show("Found a Watchlog team folder in your OneDrive:\n\n" + cands[0] + "\n\nUse it, so this PC gets the team's wording and settings? (You can change this any time under Team setup.)",
                 "Watchlog team setup", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             Use(d, cands[0], window, new TextBlock());
     }

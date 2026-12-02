@@ -29,12 +29,12 @@ internal static class Shift
     {
         bool r = false;
         Application.Current.Dispatcher.Invoke(() =>
-            r = MessageBox.Show(text, title, MessageBoxButton.YesNo, MessageBoxImage.Question, defaultNo ? MessageBoxResult.No : MessageBoxResult.Yes) == MessageBoxResult.Yes);
+            r = Msg.Show(text, title, MessageBoxButton.YesNo, MessageBoxImage.Question, defaultNo ? MessageBoxResult.No : MessageBoxResult.Yes) == MessageBoxResult.Yes);
         return r;
     }
 
     private static void Say(string text, string title, bool warn = false) =>
-        Application.Current.Dispatcher.Invoke(() => MessageBox.Show(text, title, MessageBoxButton.OK, warn ? MessageBoxImage.Warning : MessageBoxImage.Information));
+        Application.Current.Dispatcher.Invoke(() => Msg.Show(text, title, MessageBoxButton.OK, warn ? MessageBoxImage.Warning : MessageBoxImage.Information));
 
     // ---------- paths ----------
     internal static string Resolve(string path)
@@ -296,7 +296,7 @@ internal static class Shift
         {
             bool ok = false;
             Application.Current.Dispatcher.Invoke(() =>
-                ok = MessageBox.Show("Watchlog couldn't log you out of SDS by itself.\n\nLog out of SDS now (the lock button next to the red X, then Yes), then press OK to close everything.\n\nCancel stops here and closes nothing.",
+                ok = Msg.Show("Watchlog couldn't log you out of SDS by itself.\n\nLog out of SDS now (the lock button next to the red X, then Yes), then press OK to close everything.\n\nCancel stops here and closes nothing.",
                     "End of Shift", MessageBoxButton.OKCancel, MessageBoxImage.Warning) == MessageBoxResult.OK);
             if (!ok)
                 return;
@@ -776,7 +776,7 @@ internal static class Sds
             if (Ini.Read(LayoutFile, "Layout", "sdsWarned", "0") != "1")
             {
                 Ini.Write(LayoutFile, "Layout", "sdsWarned", "1");
-                Application.Current.Dispatcher.Invoke(() => MessageBox.Show("Your saved window layout has SDS in the same spot as the Alert Grid, so Watchlog can't keep them apart.\n\nPut SDS and the Alert Grid where you want them, then press Ctrl+Alt+Shift+S to save your layout again.", "Watchlog"));
+                Application.Current.Dispatcher.Invoke(() => Msg.Show("Your saved window layout has SDS in the same spot as the Alert Grid, so Watchlog can't keep them apart.\n\nPut SDS and the Alert Grid where you want them, then press Ctrl+Alt+Shift+S to save your layout again.", "Watchlog"));
             }
             return;
         }

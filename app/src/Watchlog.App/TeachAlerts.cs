@@ -159,7 +159,7 @@ internal static partial class AlertGrid
             return;
         }
         Ini.Write(File, "Clicks", "MenuLine", line.ToString());
-        Hands.Activity("Alert Grid: menu line set to " + line + "");
+        Hands.Activity("Alert Grid: menu line set to " + line);
     }
 
     /// <summary>Puts this PC's taught clicks in alertgrid.ini in the team folder under this PC's screen scaling. Numbers only.</summary>

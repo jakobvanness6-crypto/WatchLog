@@ -94,8 +94,8 @@ internal static class Taskbar
     {
         if (_clock is not null)
             return;
-        _time = new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, FontFamily = new FontFamily("Segoe UI") };
-        _date = new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, FontFamily = new FontFamily("Segoe UI") };
+        _time = new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI") };
+        _date = new TextBlock { FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI") };
         var panel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         panel.Children.Add(_time);
         panel.Children.Add(_date);

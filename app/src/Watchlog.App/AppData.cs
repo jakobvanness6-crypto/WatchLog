@@ -37,8 +37,24 @@ public sealed class AppData
     {
         get
         {
-            var v = Cfg("Look", "Dark", "no").Trim().ToLowerInvariant();
+            // never chosen on this PC: follow Windows' own light / dark setting
+            var v = Cfg("Look", "Dark", "auto").Trim().ToLowerInvariant();
+            if (v == "auto")
+                return WindowsIsDark();
             return v is not ("no" or "off" or "0" or "false" or "");
+        }
+    }
+
+    private static bool WindowsIsDark()
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return k?.GetValue("AppsUseLightTheme") is int light && light == 0;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

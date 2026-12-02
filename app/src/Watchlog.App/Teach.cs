@@ -44,10 +44,10 @@ internal static class Teach
     private static T OnUi<T>(Func<T> f) => Application.Current.Dispatcher.Invoke(f);
 
     public static void Box(string msg, string title, bool warn = false) =>
-        OnUi(() => MessageBox.Show(msg, title, MessageBoxButton.OK, warn ? MessageBoxImage.Warning : MessageBoxImage.Information));
+        OnUi(() => Msg.Show(msg, title, MessageBoxButton.OK, warn ? MessageBoxImage.Warning : MessageBoxImage.Information));
 
     public static bool Yes(string msg, string title) =>
-        OnUi(() => MessageBox.Show(msg, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) == MessageBoxResult.Yes);
+        OnUi(() => Msg.Show(msg, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) == MessageBoxResult.Yes);
 
     /// <summary>A one-line question box. Null when cancelled.</summary>
     public static string? Ask(string prompt, string title, string start = "") => OnUi(() =>
@@ -55,7 +55,7 @@ internal static class Teach
         var win = new Window
         {
             Title = title, Width = 460, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, Topmost = true,
-            WindowStartupLocation = WindowStartupLocation.CenterScreen, FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+            WindowStartupLocation = WindowStartupLocation.CenterScreen, FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI"),
         };
         win.SetResourceReference(Window.BackgroundProperty, "Surface");
         var p = new StackPanel { Margin = new Thickness(18) };
@@ -105,7 +105,7 @@ internal static class Teach
         if (!ok)
         {
             Toast.Show(gaveUp ? "Teaching cancelled. Nothing saved." : "Teaching timed out. Nothing saved.", 3000);
-            Hands.Activity("Teach: " + (gaveUp ? "cancelled" : "timed out") + "");
+            Hands.Activity("Teach: " + (gaveUp ? "cancelled" : "timed out"));
         }
         else
             Hands.Activity("Teach: captured a spot");

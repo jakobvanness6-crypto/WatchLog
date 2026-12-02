@@ -75,7 +75,11 @@ internal static class Toast
         _win?.Hide();
     }
 
-    /// <summary>A message box with a warning sign, safe from any thread (waits for OK).</summary>
+    private static readonly System.Text.RegularExpressions.Regex Trouble = new(
+        @"couldn't|can't|isn't|aren't|wasn't|weren't|haven't|hasn't|not found|failed|stopped|nothing saved|no team folder|problem|doesn't|didn't|won't|no earlier|no backups|not taught|hasn't been",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    /// <summary>A message box, safe from any thread (waits for OK). A warning sign when it says something went wrong, an "i" when it doesn't.</summary>
     public static void Box(string message, string title)
     {
         if (!Ui.CheckAccess())
@@ -83,6 +87,6 @@ internal static class Toast
             Ui.Invoke(() => Box(message, title));
             return;
         }
-        MessageBox.Show(message, "Watchlog - " + title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        Msg.Show(message, "Watchlog - " + title, MessageBoxButton.OK, Trouble.IsMatch(message) ? MessageBoxImage.Warning : MessageBoxImage.Information);
     }
 }

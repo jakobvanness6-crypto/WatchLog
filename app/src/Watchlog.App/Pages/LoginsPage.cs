@@ -99,7 +99,7 @@ public sealed class LoginsPage : IPage
             {
                 Title = at >= 0 ? "Login " + cur.Trig : "Add a login", Width = 460, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window.GetWindow(page), Topmost = true,
-                FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+                FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI"),
             };
             win.SetResourceReference(Window.BackgroundProperty, "Surface");
             var p = new StackPanel { Margin = new Thickness(18) };

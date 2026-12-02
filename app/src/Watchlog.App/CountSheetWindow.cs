@@ -369,7 +369,7 @@ internal sealed class CountSheetWindow : Window
 
     private void NewOne()
     {
-        if (MessageBox.Show(this, "Clear this count sheet and start a new count?", "Count sheet", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (Msg.Show(this, "Clear this count sheet and start a new count?", "Count sheet", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         Sheet = new CountSheet();
         try { System.IO.File.Delete(File); } catch (IOException) { }

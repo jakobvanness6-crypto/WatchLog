@@ -21,6 +21,8 @@ public partial class MainWindow : Window
         ["security"] = new SecurityPage(),
         ["team"] = new TeamPage(),
         ["settings"] = new SettingsPage(),
+        ["keys"] = new KeysPage(),
+        ["teach"] = new TeachPage(),
         ["about"] = new AboutPage(),
     };
     private string _current = "home";
@@ -34,18 +36,27 @@ public partial class MainWindow : Window
         FirstRun.CloseOtherCopies();
         FirstRun.PutStarterFiles(global::Watchlog.Core.WatchlogPaths.Detect());
         FirstRun.DefaultCodeWords();
+        Safety.Check();
         // The look has to be set before the window draws.
         _data = AppData.Load();
         Theme.Apply(_data.DarkLook);
         InitializeComponent();
         VersionText.Text = Updater.Text;
+        RestorePlace();
+        if (App.StartHidden)
+        {
+            // opened by Windows at sign-in: stay quietly in the tray
+            Opacity = 0;
+            ShowInTaskbar = false;
+        }
         foreach (var page in _pages.Values)
             page.Changed += (_, _) => ShowPage(_current, keepData: true);
         _timer.Tick += (_, _) =>
         {
-            // Pages you are reading or searching in aren't redrawn under you
-            if (_pages[_current].AutoRefresh)
+            // Pages you are reading or searching in aren't redrawn under you (nor while the window is hidden)
+            if (IsVisible && _pages[_current].AutoRefresh)
                 Refresh();
+            Safety.Check();
             // picks up a change to templates.txt or settings.ini
             if (KeyHook.On)
                 KeyHook.Reload();
@@ -58,11 +69,17 @@ public partial class MainWindow : Window
         };
         Loaded += (_, _) =>
         {
+            if (App.StartHidden)
+            {
+                Hide();
+                Opacity = 1;
+                ShowInTaskbar = true;
+            }
             ShowPage(_current, keepData: true);
             if (KeyHook.TakeOverWanted())
                 KeyHook.TakeOver();
-            ShowMode();
             Tray.Start(this);
+            ShowMode();
             Startup.MoveFromPreviewName();
             Taskbar.Start();
             // a daily backup, and an offer when the team folder has a newer exe (a few seconds after start)
@@ -77,6 +94,9 @@ public partial class MainWindow : Window
                 first.Stop();
                 var ini = WinIniStore.Instance;
                 var lu = System.IO.Path.Combine(Hands.Data.Paths.Data, "last used.ini");
+                // install on this PC (Start menu, Apps list), or update the installed copy: hands over and closes this one
+                if (Install.OfferOnStart())
+                    return;
                 if (ini.Read(lu, "Team", "Offered", "") != "1")
                 {
                     ini.Write(lu, "Team", "Offered", "1");
@@ -109,6 +129,7 @@ public partial class MainWindow : Window
         // keep working. Exit in the tray menu, a restart, an update or signing out of Windows really closes it.
         Closing += (_, e) =>
         {
+            SavePlace();
             if (Exiting)
                 return;
             e.Cancel = true;
@@ -242,7 +263,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show("The quick picker couldn't open:\n\n" + ex.Message, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Msg.Show("The quick picker couldn't open:\n\n" + ex.Message, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -277,7 +298,7 @@ public partial class MainWindow : Window
                     + "Code words that don't start with ; stay with your old Watchlog. "
                     + "If you close Watchlog 4.0, your old Watchlog gets its code words back until you open it again. "
                     + "Give code words back (the same button) undoes this any time.\n\nTake over now?";
-                if (MessageBox.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                if (Msg.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                     return;
             }
             KeyHook.TakeOver();
@@ -289,6 +310,60 @@ public partial class MainWindow : Window
                 KeyHook.GiveBack();
         }
         ShowMode();
+    }
+
+    // ---- where the window was (this PC)
+    private static string PlaceFile => System.IO.Path.Combine(Hands.Data.Paths.Data, "last used.ini");
+
+    private void SavePlace()
+    {
+        try
+        {
+            var b = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+            if (double.IsNaN(b.Left) || b.Width < 100)
+                return;
+            var ini = WinIniStore.Instance;
+            ini.Write(PlaceFile, "Window", "Rect", string.Join(",", new[] { b.Left, b.Top, b.Width, b.Height }.Select(v => ((int)Math.Round(v)).ToString())));
+            ini.Write(PlaceFile, "Window", "Maximized", WindowState == WindowState.Maximized ? "1" : "0");
+        }
+        catch (Exception) { }
+    }
+
+    /// <summary>Opens where it was last time, as long as that is still on a screen.</summary>
+    private void RestorePlace()
+    {
+        try
+        {
+            var ini = WinIniStore.Instance;
+            var p = ini.Read(PlaceFile, "Window", "Rect", "").Split(',');
+            if (p.Length != 4 || !p.All(v => int.TryParse(v, out _)))
+                return;
+            var v = p.Select(int.Parse).ToArray();
+            double left = SystemParameters.VirtualScreenLeft, top = SystemParameters.VirtualScreenTop;
+            double right = left + SystemParameters.VirtualScreenWidth, bottom = top + SystemParameters.VirtualScreenHeight;
+            if (v[2] < MinWidth || v[3] < MinHeight || v[2] > right - left || v[3] > bottom - top)
+                return;
+            // the title bar must be on a screen so it can be dragged back
+            if (v[0] + v[2] < left + 80 || v[0] > right - 80 || v[1] < top - 4 || v[1] > bottom - 60)
+                return;
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = v[0];
+            Top = v[1];
+            Width = v[2];
+            Height = v[3];
+            if (ini.Read(PlaceFile, "Window", "Maximized", "0") == "1")
+                WindowState = WindowState.Maximized;
+        }
+        catch (Exception) { }
+    }
+
+    /// <summary>After a shortcut key was changed: take the new key and show it on the left.</summary>
+    public void ReloadKeys()
+    {
+        if (_hwnd is null)
+            return;
+        Hotkeys.RegisterAll(_hwnd.Handle);
+        PickerText.Text = Hotkeys.Summary();
     }
 
     private void ShowMode()
@@ -303,6 +378,7 @@ public partial class MainWindow : Window
             ? (old ? "Give code words back" : "Turn typed code words off")
             : (old ? "Take over typed code words" : "Turn typed code words on");
         LiveText.Text = KeyHook.On ? "Code words on" : "Code words off";
+        Tray.SetStatus(KeyHook.On ? "Watchlog (code words on)" : "Watchlog (code words off)");
         LiveDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, KeyHook.On ? "Accent" : "Amber");
         ModeText.Text = KeyHook.On
             ? "Type a code word like ;interior in any program, or use the quick picker and the call pad."
@@ -333,6 +409,5 @@ public partial class MainWindow : Window
             FixedPage.Visibility = Visibility.Visible;
             FixedPage.Content = element;
         }
-        UpdatedText.Text = "Updated " + _data.Now.ToString("HH:mm:ss") + "   ·   F5 to refresh";
     }
 }

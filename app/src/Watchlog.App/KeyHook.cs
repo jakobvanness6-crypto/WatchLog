@@ -102,6 +102,9 @@ internal static class KeyHook
     /// </summary>
     public static void Park()
     {
+        // no old AutoHotkey Watchlog here: nothing to keep quiet, and settings.ini stays as it is
+        if (!FirstRun.OldWatchlog && Ini.Read(SettingsFile, "Triggers", "Prefix", None).Trim() != Parked)
+            return;
         var raw = Ini.Read(SettingsFile, "Triggers", "Prefix", None);
         if (raw.Trim() == Parked)
         {

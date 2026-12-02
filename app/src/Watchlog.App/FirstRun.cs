@@ -93,8 +93,14 @@ internal static class FirstRun
             Directory.CreateDirectory(paths.Data);
             if (File.Exists(paths.Templates))
                 return;
+            var lastGood = Path.Combine(paths.Data, "templates (last good copy).txt");
             var beside = ExeDir == "" ? "" : Path.Combine(ExeDir, "templates.txt");
-            if (beside != "" && File.Exists(beside) && !SameFile(beside, paths.Templates))
+            if (File.Exists(lastGood))
+            {
+                File.Copy(lastGood, paths.Templates, false);
+                Log("templates.txt was missing: put back the last good copy", paths);
+            }
+            else if (beside != "" && File.Exists(beside) && !SameFile(beside, paths.Templates))
             {
                 File.Copy(beside, paths.Templates, false);
                 Log("Put templates.txt in " + paths.Home + " (from the copy beside the app)", paths);
@@ -171,7 +177,7 @@ internal static class FirstRun
             return;
         }
         var to = Path.Combine(p.Documents, "Watchlog");
-        if (MessageBox.Show("Your Watchlog settings and templates are still read from the AutoHotkey folder:\n" + p.Home
+        if (Msg.Show("Your Watchlog settings and templates are still read from the AutoHotkey folder:\n" + p.Home
                 + "\n\nCopy them to " + to + " and use them from there? Then AutoHotkey and its folder aren't needed by Watchlog any more."
                 + "\n\nNothing is deleted: the AutoHotkey folder stays as it is until you delete it yourself.",
                 T, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
@@ -217,7 +223,7 @@ internal static class FirstRun
         if (KeyHook.On)
             KeyHook.Reload();
         Hands.Activity("Copied Watchlog's files from " + p.Home + " to " + to + ": " + copied.Replace("\n   ", ", ").Trim(' ', '\n'));
-        MessageBox.Show("Done. Watchlog now uses:\n" + to + "\n\nCopied:\n" + copied
+        Msg.Show("Done. Watchlog now uses:\n" + to + "\n\nCopied:\n" + copied
             + (skipped != "" ? "\nAlready there, so kept as they were:\n" + skipped : "")
             + (failed != "" ? "\nNot copied:\n" + failed : "")
             + "\nThe AutoHotkey folder wasn't touched. Once a shift has gone fine, you can delete it (and uninstall AutoHotkey).", "Watchlog - " + T, MessageBoxButton.OK, MessageBoxImage.Information);
