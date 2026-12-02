@@ -69,6 +69,10 @@ IF SOMETHING GOES WRONG
   - Removing it: turn off Start with Windows, close it from the tray
     (Exit Watchlog), then delete this folder.
 
+The X at the top right only hides the window: Watchlog keeps running by
+the clock, so your code words and keys keep working. To really close it,
+right-click the tray icon > Exit Watchlog.
+
 
 COMING FROM THE TEST BUILDS ("Watchlog Preview")
   Unzip this folder somewhere new and start Watchlog.exe. It closes the
@@ -83,6 +87,10 @@ COMING FROM THE TEST BUILDS ("Watchlog Preview")
   are in Documents\AutoHotkey, Watchlog offers to copy them to
   Documents\Watchlog, so AutoHotkey can be uninstalled.
 
+
+NEW IN 4.0.1
+  - The X hides the window instead of closing Watchlog. It keeps running
+    in the tray; Exit Watchlog in the tray menu closes it.
 
 NEW IN 4.0.0
   - First stable release. Everything is simply called Watchlog: the exe,

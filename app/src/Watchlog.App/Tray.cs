@@ -157,7 +157,7 @@ internal static class Tray
         Add(a, "Restart the app  (" + Hotkeys.LabelOf("reload") + ")", Updater.Restart);
 
         m.Add(new WF.ToolStripSeparator());
-        Add(m, "Exit Watchlog", () => _main?.Close());
+        Add(m, "Exit Watchlog", MainWindow.ExitApp);
     }
 
     private static void SetDark(bool on)

@@ -14,6 +14,8 @@ public partial class App : Application
             Environment.Exit(0);
         }
         base.OnStartup(e);
+        // signing out or shutting down Windows really closes Watchlog (the X only hides it)
+        SessionEnding += (_, _) => global::Watchlog.App.MainWindow.ExitApp();
     }
 
     // A problem shows a plain message instead of closing the window.

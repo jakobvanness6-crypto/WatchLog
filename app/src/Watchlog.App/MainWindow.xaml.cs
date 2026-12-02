@@ -105,6 +105,20 @@ public partial class MainWindow : Window
             first.Start();
         };
         SourceInitialized += (_, _) => RegisterPicker();
+        // The X (and Alt+F4) only hides the window: Watchlog keeps running in the tray so code words and keys
+        // keep working. Exit in the tray menu, a restart, an update or signing out of Windows really closes it.
+        Closing += (_, e) =>
+        {
+            if (Exiting)
+                return;
+            e.Cancel = true;
+            Hide();
+            if (!_toldHidden)
+            {
+                _toldHidden = true;
+                Toast.Show("Watchlog is still running by the clock. Click its icon to open it; right-click > Exit Watchlog to close it.", 4500);
+            }
+        };
         Closed += (_, _) =>
         {
             // with the new app closed, an old Watchlog gets its code words back
@@ -118,6 +132,20 @@ public partial class MainWindow : Window
             Taskbar.Stop();
             Application.Current.Shutdown();
         };
+    }
+
+    /// <summary>True once Watchlog is really closing (Exit, restart, update, Windows signing out).</summary>
+    public static bool Exiting { get; private set; }
+    private bool _toldHidden;
+
+    /// <summary>Really closes Watchlog (tray > Exit Watchlog, restart, update).</summary>
+    public static void ExitApp()
+    {
+        Exiting = true;
+        if (Application.Current.MainWindow is MainWindow w)
+            w.Close();
+        else
+            Application.Current.Shutdown();
     }
 
     /// <summary>Takes Watchlog's shortcut keys (the ones the new app does), and keeps trying the ones still held.</summary>
