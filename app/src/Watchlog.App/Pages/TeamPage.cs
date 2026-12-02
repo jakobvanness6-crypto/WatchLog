@@ -62,7 +62,7 @@ public sealed class TeamPage : IPage
         int scale = (int)Math.Round(Hands.ScreenDpi() / 96.0 * 100);
         var ag = AlertGrid.Taught();
         c.Add(ag != "" ? ("ok", "Alert Grid clear: " + (ag == "here" ? "taught on this PC" : "shared for " + scale + "% scaling") + ".")
-            : ("warn", "Alert Grid clear isn't taught on this PC yet (teach it in your Watchlog for now). Skip it if you don't use it."));
+            : ("warn", "Alert Grid clear isn't taught on this PC yet (Settings > Teach Alert Grid the clicks). Skip it if you don't use it."));
         ITrak.LoadClicks(out var isrc);
         c.Add(isrc != "" ? ("ok", "iTrak new daily log button: " + (isrc == "here" ? "taught on this PC" : "shared for " + scale + "% scaling") + ".")
             : ("warn", "iTrak spots aren't taught on this PC yet. Only needed for the full-entry logs, code words that fill the daily log, ;audit and incident reports."));
@@ -74,7 +74,7 @@ public sealed class TeamPage : IPage
             c.Add(missing > 0 ? ("warn", missing + " of your " + logins.Count + " logins have no saved password on this PC yet. Each asks once, the first time you use it.")
                 : ("ok", "All " + logins.Count + " logins have a saved password on this PC."));
         c.Add(("ok", "Screen scaling on this PC: " + scale + "%. Spots shared through the team folder only work on screens with the same scaling."));
-        c.Add(("ok", "Watchlog preview " + Updater.Mine + "."));
+        c.Add(("ok", "Watchlog 4.0 preview " + Updater.Mine + "."));
         return c;
     }
 

@@ -15,11 +15,27 @@ public sealed class HomePage : IPage
         var page = new StackPanel();
         page.Children.Add(Ui.Header(Ui.GoodPart(d.Now), d.Now.ToString("dddd, MMMM d")));
 
-        if (!d.FoundWatchlog)
+        if (d.Saved.First is null)
         {
-            page.Children.Add(Ui.Section("Watchlog's files weren't found",
-                Ui.Empty($"This preview reads the files your Watchlog keeps in {d.Paths.Home} and {d.Paths.Data}. " +
-                         "Start Watchlog and do a log, then press F5.")));
+            // nothing counted yet on this PC: a short start for a new operator
+            var start = new StackPanel();
+            foreach (var line in new[]
+            {
+                "Type a code word like ;interior in any program and the whole log appears. Codes that need details open a small form first.",
+                "Can't remember a code? Press " + Hotkeys.LabelOf("find") + " (the quick picker) and type any word, like jackpot or audit.",
+                "Add your logins on the Logins page, and teach the Alert Grid and iTrak clicks once under Settings if you use them.",
+            })
+            {
+                var t = Ui.Text("•  " + line, 14);
+                t.Margin = new Thickness(0, 0, 0, 8);
+                start.Children.Add(t);
+            }
+            var bar = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+            bar.Children.Add(Ui.MakeButton("Take the two-minute tutorial", (_, _) => Tutorial.Show(window), on: true));
+            bar.Children.Add(Ui.MakeButton("Add my logins", (_, _) => window.GoTo("logins")));
+            bar.Children.Add(Ui.MakeButton("Team setup", (_, _) => window.GoTo("team")));
+            start.Children.Add(bar);
+            page.Children.Add(Ui.Section("Getting started", start));
         }
 
         var saved = d.Saved;

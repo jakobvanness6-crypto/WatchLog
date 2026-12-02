@@ -30,6 +30,9 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        // A new operator's first start: the Watchlog folder and templates.txt, and code words on when there's no old Watchlog
+        FirstRun.PutStarterFiles(global::Watchlog.Core.WatchlogPaths.Detect());
+        FirstRun.DefaultCodeWords();
         // The look has to be set before the window draws.
         _data = AppData.Load();
         Theme.Apply(_data.DarkLook);
@@ -81,7 +84,19 @@ public partial class MainWindow : Window
                 {
                     ini.Write(lu, "Version", "Seen", Updater.Mine.ToString());
                     if (seen != "")
-                        Toast.Show("Watchlog preview is now 4.0 preview " + Updater.Mine, 4000);
+                        Toast.Show("Watchlog is now 4.0 preview " + Updater.Mine, 4000);
+                }
+                // the very first start on this PC: the two-minute tutorial
+                if (seen == "" && ini.Read(lu, "Tutorial", "Shown", "") != "1")
+                {
+                    ini.Write(lu, "Tutorial", "Shown", "1");
+                    Tutorial.Show(this, first: true);
+                }
+                // files still read from Documents\AutoHotkey: offer once to copy them to Documents\Watchlog
+                else if (FirstRun.InAutoHotkeyFolder(Hands.Data.Paths) && ini.Read(lu, "Move", "Offered", "") != "1")
+                {
+                    ini.Write(lu, "Move", "Offered", "1");
+                    FirstRun.LeaveAutoHotkeyFolder();
                 }
             };
             first.Start();
@@ -89,7 +104,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => RegisterPicker();
         Closed += (_, _) =>
         {
-            // with the new app closed, your Watchlog gets its code words back
+            // with the new app closed, an old Watchlog gets its code words back
             if (KeyHook.On)
             {
                 KeyHook.Stop();
@@ -211,29 +226,34 @@ public partial class MainWindow : Window
 
     private void OnPad(object sender, RoutedEventArgs e) => CallPadWindow.Toggle(IntPtr.Zero);
 
-    /// <summary>Take over typed code words / Give code words back.</summary>
+    /// <summary>Take over typed code words / Give code words back (Turn typed code words on / off when there's no old Watchlog).</summary>
     private void OnTakeOver(object sender, RoutedEventArgs e)
     {
+        var old = FirstRun.OldWatchlog;
         if (KeyHook.On)
         {
             KeyHook.GiveBack();
-            Toast.Show("Code words are back with your Watchlog (it reloads in a couple of seconds).", 3500);
+            Toast.Show(old ? "Code words are back with your old Watchlog (it reloads in a couple of seconds)."
+                : "Typed code words are off. The quick picker and the call pad still work.", 3500);
         }
         else
         {
-            var msg = "The new app will catch your code words as you type them, in every program, and make the logs itself.\n\n"
-                + "Your Watchlog keeps running, but its code words are parked so they don't fire twice. "
-                + "Stamps, logins (with the passwords saved on this PC) and the Audit window fill are done here too. The count sheet (Ctrl+Alt+T) is here too.\n\n"
-                + "Code words that don't start with ; stay with your Watchlog. "
-                + "If you close the new app, your Watchlog gets its code words back until you open it again. "
-                + "Give code words back (the same button) undoes this any time.\n\nTake over now?";
-            if (MessageBox.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-                return;
+            if (old)
+            {
+                var msg = "The new app will catch your code words as you type them, in every program, and make the logs itself.\n\n"
+                    + "Your old Watchlog keeps running, but its code words are parked so they don't fire twice. "
+                    + "Stamps, logins (with the passwords saved on this PC), the Audit window fill and the count sheet are done here too.\n\n"
+                    + "Code words that don't start with ; stay with your old Watchlog. "
+                    + "If you close the new app, your old Watchlog gets its code words back until you open it again. "
+                    + "Give code words back (the same button) undoes this any time.\n\nTake over now?";
+                if (MessageBox.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                    return;
+            }
             KeyHook.TakeOver();
             _keyRetry.Interval = TimeSpan.FromSeconds(2);
             Toast.Show(KeyHook.On
-                ? "Typed code words are now made by the new app (" + KeyHook.Count + " code words). Give your Watchlog a couple of seconds to reload."
-                : "Windows wouldn't let the new app watch typing. Your Watchlog keeps its code words.", 4500);
+                ? "Typed code words are on (" + KeyHook.Count + " code words)." + (old ? " Give your old Watchlog a couple of seconds to reload." : "")
+                : "Windows wouldn't let Watchlog watch typing, so typed code words are off. The quick picker and the call pad still work.", 4500);
             if (!KeyHook.On)
                 KeyHook.GiveBack();
         }
@@ -247,10 +267,15 @@ public partial class MainWindow : Window
             Hotkeys.RegisterAll(_hwnd.Handle);
             PickerText.Text = Hotkeys.Summary();
         }
-        TakeOverButton.Content = KeyHook.On ? "Give code words back" : "Take over typed code words";
+        var old = FirstRun.OldWatchlog;
+        TakeOverButton.Content = KeyHook.On
+            ? (old ? "Give code words back" : "Turn typed code words off")
+            : (old ? "Take over typed code words" : "Turn typed code words on");
+        LiveText.Text = KeyHook.On ? "Code words on" : "Code words off";
+        LiveDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, KeyHook.On ? "Accent" : "Amber");
         ModeText.Text = KeyHook.On
-            ? "Logs are made here: the quick picker, the call pad and code words you type. The count sheet (Ctrl+Alt+T) is here too."
-            : "Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type are not caught until you take them over.";
+            ? "Type a code word like ;interior in any program, or use the quick picker and the call pad."
+            : "Code words you type aren't caught right now. The quick picker and the call pad still make logs.";
     }
 
     public void Refresh() => ShowPage(_current, keepData: false);
@@ -277,8 +302,6 @@ public partial class MainWindow : Window
             FixedPage.Visibility = Visibility.Visible;
             FixedPage.Content = element;
         }
-        LiveText.Text = _data.FoundWatchlog ? "Reading Watchlog" : "Watchlog's files not found";
-        LiveDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, _data.FoundWatchlog ? "Accent" : "Amber");
         UpdatedText.Text = "Updated " + _data.Now.ToString("HH:mm:ss") + "   ·   F5 to refresh";
     }
 }

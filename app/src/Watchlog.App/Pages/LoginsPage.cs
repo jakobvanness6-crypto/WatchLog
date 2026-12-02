@@ -233,7 +233,7 @@ public sealed class LoginsPage : IPage
                 Hands.Data = AppData.Load();
                 Hands.Activity("Logins and shared templates file saved (new app)");
                 Render();
-                status.Text = "Saved. Your Watchlog picks the changes up by itself within a few seconds. " + status.Text;
+                status.Text = "Saved. " + status.Text;
             }
             catch (Exception ex)
             {

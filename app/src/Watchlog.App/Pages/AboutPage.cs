@@ -18,17 +18,15 @@ public sealed class AboutPage : IPage
             version = version[..plus];
 
         var page = new StackPanel();
-        page.Children.Add(Ui.Header("About Watchlog", "Watchlog " + version + ", the new app (Stage 1 of the move from AutoHotkey)"));
+        page.Children.Add(Ui.Header("About Watchlog", "Watchlog " + version));
 
         var what = new StackPanel();
         foreach (var line in new[]
         {
-            "This is the first piece of the new Watchlog: a proper Windows app that will take over from the AutoHotkey version one part at a time.",
-            "It reads what your current Watchlog saves: time saved, the shift count, your templates and the shift journal. Logs picked in the quick picker are made here: the form, the paste where you were, and the iTrak daily log fill using the spots you taught Watchlog. Time saved and the shift journal go into the same files as before.",
-            "The Templates page can change your templates when you press Save: only the lines you changed are rewritten, a copy of the file is kept first (template backups, the last 20), and Watchlog picks up the change by itself.",
-            KeyHook.On
-                ? "Typed code words are made here too (the button on the left gives them back). Your Watchlog's own code words are parked while this app is open (the count sheet and the Alert Grid clear are still done by it)."
-                : "Your current Watchlog keeps doing everything it does today. Nothing is switched off until you click Take over typed code words on the left.",
+            "Watchlog types your standard surveillance log entries for you. Type a short code word (like ;interior) in any program, pick a log in the quick picker, or jot it on the call pad, and the whole entry is pasted where you were or filled straight into the iTrak daily log.",
+            "It also clears Alert Grid, opens and signs in to your programs at the start of a shift, keeps a shift journal and counts the time it saves you.",
+            "Everything stays on this PC (and in a team folder, if you pick one). Passwords are kept in Windows Credential Manager, never in a file. Nothing is sent anywhere.",
+            KeyHook.On ? "Typed code words are on." : "Typed code words are off right now (the button at the bottom left turns them on).",
         })
         {
             var t = Ui.Text(line, 14);
@@ -39,10 +37,11 @@ public sealed class AboutPage : IPage
 
         var files = new StackPanel();
         AddPath(files, "Your settings", d.Paths.Settings);
+        AddPath(files, "Templates", d.Paths.Templates);
         AddPath(files, "Time saved (this PC)", d.Paths.TimeSaved);
         foreach (var folder in d.Paths.JournalFolders)
             AddPath(files, "Shift journal", folder);
-        page.Children.Add(Ui.Section("What it reads", files));
+        page.Children.Add(Ui.Section("Where your files are", files));
 
         var lic = Ui.Text("© Jakob Blair Vanness. All rights reserved. See LICENCE.txt.", 13, brush: "TextDim");
         page.Children.Add(Ui.Card(lic));

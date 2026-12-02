@@ -1,89 +1,89 @@
-WATCHLOG PREVIEW  (the new Watchlog app, 4.0 preview 10)
-=======================================================
+WATCHLOG  (4.0 preview)
+=======================
 
-What it is
-  The first piece of the new Watchlog: a proper Windows app that will take
-  over from the AutoHotkey version one part at a time.
+Watchlog types your standard surveillance log entries for you.
+Type a short code word like ;interior in any program and the whole
+entry appears. Codes that need details open a small form first.
+It can also fill the iTrak daily log, clear Alert Grid, open and sign
+in to your programs at the start of a shift, and count the time it
+saves you.
 
-  It shows your time saved, the shift dashboard, your templates and the
-  shift journal, read from the files your current Watchlog already saves.
 
-  New in preview 10 (batch 2): Alert Grid clear (Ctrl+Alt+A and the Caps
-  Lock key), start of shift (Ctrl+Alt+L, with the sign-ins), end of shift
-  (Ctrl+Alt+Shift+L), SDS log out (Ctrl+Alt+K), SDS signing back in by
-  itself and kept out of the Alert Grid's spot, window layout
-  (Ctrl+Alt+Shift+S saves, Ctrl+Alt+W puts back), window info (Ctrl+Alt+I),
-  the Caps Lock guard with its red tag, and the app keys (Teams, Outlook,
-  Spotify, the browser and your [AppN] keys). Teaching Alert Grid is
-  still done in your Watchlog until batch 3. The app keys are taken
-  once your Watchlog lets go of them.
-
-  Preview 9 (batch 1 of moving everything): the count sheet
-  (Ctrl+Alt+T stamps the next line, Ctrl+Alt+Shift+T shows it, ;count and
-  "count" on the call pad open it), the break timer (a Break log starts
-  it), quick notes (Ctrl+Alt+Q add, Ctrl+Alt+O show), the cheat sheet
-  (Ctrl+Alt+H), repeat last log (Ctrl+Alt+Shift+R), new daily log
-  (Ctrl+Alt+D), End Time Now (Ctrl+Alt+Shift+E), autocorrect in every
-  program, login reminders and asking for a password the first time.
-  When you take over, your Watchlog's shortcut keys for these are parked
-  too (shown on the left) and put back when you give code words back.
-
-  Preview 8: the Audit window fill and logins are done by the new
-  app too (using the audit spots you taught and the passwords already
-  saved on this PC), so they work while it has your code words. Only
-  ;count still needs your Watchlog (or Ctrl+Alt+T).
-
-  Preview 7: typed code words. Click "Take over typed code words"
-  on the left and the new app catches your code words as you type them,
-  in every program, and makes the logs itself (the ;t ;dd ;dt stamps
-  too). Your Watchlog keeps running, but its code words are parked
-  (its prefix is set to ;;; in settings.ini) so nothing fires twice.
-  Close the new app and your Watchlog gets its code words back
-  until you open it again. "Give code words back" undoes it any time.
-
-  Preview 6: the call pad (Ctrl+Alt+N or the + key on the number
-  pad, or the button on the left). Type while you talk; Ctrl+Enter makes
-  the log. A code word first on the pad (fill 205 5.5, jack c2102 12 w3
-  cash, open 202 closing 204, cc ry301...) runs it right away; otherwise
-  pick the log in the quick picker and the form is filled from the pad.
-  If your current Watchlog still holds those keys, use the button.
-
-  Preview 5: the new app makes the logs itself. Pick a code word in
-  the quick picker and the new app opens its own form (same boxes, same
-  keys: Tab, Shift+Tab, Enter, Shift+Enter, Ctrl+Enter, Esc), then pastes
-  the log where you were or fills the iTrak daily log using the spots you
-  already taught Watchlog. Full daily logs fill iTrak the same way. Time
-  saved and the shift journal are written to the same files as before.
-  Typing a code word yourself still goes through your current Watchlog
-  for now. Not moved yet: the Audit window fill (still done
-  by your Watchlog) and the break timer.
-
-  Preview 4: the quick picker. Press Ctrl+Alt+Space (or
-  Ctrl+Alt+Shift+Space if your current Watchlog still holds Ctrl+Alt+Space;
-  the left side of the window shows which one). Type a few letters, then
-  Enter or numpad 1-9. Ctrl+P pins or unpins (same pins
-  file as Watchlog). Esc closes it. Keep this app open for the shortcut to
-  work; it can be minimized.
-
-  Preview 3: the Templates page can edit, add and delete code words,
-  full daily logs and lists. Only the lines you change are rewritten, a
-  copy of the file is kept first (%LOCALAPPDATA%\Watchlog\template backups,
-  the last 20), and your Watchlog picks up the change by itself.
-
-  Keep running your current Watchlog as normal. Nothing is switched off
-  unless you click "Take over typed code words".
-
-How to try it
-  1. Unzip this folder anywhere (Desktop is fine).
+GETTING STARTED (about five minutes)
+  1. Unzip this folder anywhere on your PC (Desktop or Documents is fine).
+     If Windows or Teams blocked the zip: right-click it > Properties >
+     tick Unblock > OK, then unzip.
   2. Double-click "Watchlog Preview.exe".
-     Windows may say "Windows protected your PC" because the app is new and
-     not signed: click "More info", then "Run anyway". (Same as when
-     Watchlog.exe was new.)
-  3. Click through Home, Time saved, Shift dashboard, Templates, Shift
-     journal, About.
-     The numbers refresh by themselves every 20 seconds; F5 refreshes now.
+     Windows may say "Windows protected your PC" because the app isn't
+     signed: click "More info", then "Run anyway".
+  3. The two-minute tutorial opens by itself. It shows a quick entry,
+     a form and how to find a code.
+  4. Add your logins (Logins on the left). Passwords are kept in Windows
+     Credential Manager on this PC only, never in a file, and each one
+     is asked for the first time you use it.
+  5. If you use them: teach the Alert Grid clear and the iTrak clicks
+     once (Settings > Alert Grid, or the tray icon > Alert Grid / iTrak).
+     Your clicks are saved for this PC only.
+  6. Optional: Settings > "Start Watchlog when I sign in to Windows".
 
-It follows your Watchlog light / dark look ([Look] Dark= in settings.ini).
+Watchlog keeps your settings and templates in Documents\Watchlog, and
+the things that belong to this PC only (time saved, taught clicks, the
+activity log) in %LOCALAPPDATA%\Watchlog. Nothing is sent anywhere.
 
-Nothing to install, no admin rights, no internet. Close it with the X.
-To remove it, delete the folder.
+
+EVERYDAY KEYS
+  ;code word        in any program: the log (;interior, ;evict, ;audit ...)
+  Ctrl+Alt+Space    quick picker: type any word, Enter or numpad 1-9
+  Ctrl+Alt+N        call pad (or the + key on the number pad):
+                    type while you talk, Ctrl+Enter makes the log
+  Ctrl+Alt+H        cheat sheet of every code word
+  Ctrl+Alt+A        clear all Alert Grid alerts
+  Ctrl+Alt+D        new iTrak daily log
+  Ctrl+Alt+L        start of shift  (Ctrl+Alt+Shift+L end of shift)
+  Ctrl+Alt+T        count sheet: stamp the next line
+  Ctrl+Alt+J        this shift's journal
+  Ctrl+Alt+M        the Watchlog window
+  Ctrl+Alt+P        pause every shortcut (again to turn them back on)
+
+In a form: Tab / Shift+Tab move between boxes, Enter makes the log,
+Shift+Enter pastes only the wording, Esc cancels.
+
+The Watchlog icon by the clock opens the window; right-click it for
+the menu (teach screens, team setup, backups, Make a copy to share).
+
+
+TEAM FOLDER (optional)
+  Team setup (on the left) picks a shared OneDrive or SharePoint folder.
+  Then everyone gets the same templates, a supervisor's defaults, the
+  taught clicks for screens with the same scaling, and new versions
+  when one is put there. Without one, Watchlog works on its own.
+
+
+IF SOMETHING GOES WRONG
+  - A code word doesn't fire: check the bottom left of the window says
+    "Code words on" (the button there turns them on and off).
+  - A shortcut key does nothing: the left side lists any key another
+    program has taken.
+  - The tray icon > Advanced > Activity log shows what Watchlog did.
+    Send the last few lines to whoever looks after Watchlog.
+  - Removing it: turn off Start with Windows, close it from the tray
+    (Exit Watchlog), then delete this folder.
+
+
+NEW IN PREVIEW 23
+  - A new operator's first start works on its own: templates.txt is put
+    in Documents\Watchlog (from this folder, or the one built into the
+    app), the tutorial opens, and typed code words are on from the start
+    when there's no old AutoHotkey Watchlog on the PC.
+  - Home shows a Getting started card until the first log is counted.
+  - The teach screens are all in the app: Settings has Teach buttons,
+    and the "not taught yet" messages point to them.
+  - Files still read from Documents\AutoHotkey: Watchlog offers once to
+    copy them to Documents\Watchlog (also tray > Advanced > Move my files
+    off the AutoHotkey folder), so AutoHotkey can be uninstalled.
+  - Make a copy to share puts this READ ME in the copy instead of the
+    old AutoHotkey guides.
+  - Wording: "your Watchlog" only appears when the old AutoHotkey
+    Watchlog is on the PC; the tray shows the right preview number.
+
+© Jakob Blair Vanness. All rights reserved. See LICENCE.txt.

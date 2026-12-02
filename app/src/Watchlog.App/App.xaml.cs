@@ -9,8 +9,8 @@ public partial class App : Application
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         MessageBox.Show(
-            "Something went wrong in the Watchlog preview. Your Watchlog is not affected.\n\n" + e.Exception.Message,
-            "Watchlog preview", MessageBoxButton.OK, MessageBoxImage.Warning);
+            "Something went wrong in Watchlog. It keeps running; if something looks wrong, restart it from the tray (Advanced > Restart the app).\n\n" + e.Exception.Message,
+            "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }
 }

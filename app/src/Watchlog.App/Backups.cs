@@ -132,7 +132,7 @@ internal static class Backups
             }
             Hands.Data = AppData.Load();
             Hands.Activity($"Restored {n} files from the backup {pick} (new app)");
-            Toast.Box($"Restored {n} files. Your Watchlog picks them up by itself; close and reopen this app to see them here.", "Watchlog restore");
+            Toast.Box($"Restored {n} files. Close and reopen Watchlog to see them everywhere.", "Watchlog restore");
         }, on: true));
         bar.Children.Add(Ui.MakeButton("Cancel", (_, _) => win.Close()));
         p.Children.Add(bar);

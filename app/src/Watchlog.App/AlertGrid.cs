@@ -213,7 +213,7 @@ internal static partial class AlertGrid
     {
         if (Taught() == "")
         {
-            Toast.Box("Alert Grid clicks haven't been taught on this PC yet (and the team folder has none for this screen).\n\nPress Ctrl+Alt+Shift+A once in your Watchlog and follow the steps (the new app's teach screen comes next).", "Clear alerts");
+            Toast.Box("Alert Grid clicks haven't been taught on this PC yet (and the team folder has none for this screen).\n\nTeach it once: tray > Alert Grid > Teach the clicks (" + Hotkeys.LabelOf("alertteach") + ") and follow the steps.", "Clear alerts");
             return;
         }
         var grid = Window();

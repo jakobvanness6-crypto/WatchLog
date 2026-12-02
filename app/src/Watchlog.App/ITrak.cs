@@ -124,7 +124,7 @@ internal static partial class ITrak
         var c = LoadClicks(out var src);
         if (c is null)
         {
-            Toast.Box("iTrak's new daily log click hasn't been taught on this PC yet (and the team folder has none for this screen).\n\nPress Ctrl+Alt+Shift+I in your Watchlog once and follow the steps.", "New iTrak daily log");
+            Toast.Box("iTrak's new daily log click hasn't been taught on this PC yet (and the team folder has none for this screen).\n\nTeach it once: tray > iTrak > Teach the click (" + Hotkeys.LabelOf("itrakteach") + ") and follow the steps.", "New iTrak daily log");
             return 0;
         }
         var win = ITrakWin();
@@ -190,7 +190,7 @@ internal static partial class ITrak
         var f = LoadFields();
         if (f is null)
         {
-            Toast.Box("The daily log fields haven't been taught on this PC yet.\n\nOpen a new daily log in iTrak, then press Ctrl+Alt+Shift+F in your Watchlog and follow the steps.", "Full-entry daily log");
+            Toast.Box("The daily log fields haven't been taught on this PC yet.\n\nOpen a new daily log in iTrak, then tray > iTrak > Teach the daily log fields (" + Hotkeys.LabelOf("entryteach") + ") and follow the steps.", "Full-entry daily log");
             return;
         }
         IntPtr win = IntPtr.Zero;
@@ -281,7 +281,7 @@ internal static partial class ITrak
         {
             if (!f.ContainsKey("EndNowX"))
             {
-                Toast.Show("End Time's Now button isn't taught yet: press Ctrl+Alt+Shift+F in your Watchlog to teach it.", 5000);
+                Toast.Show("End Time's Now button isn't taught yet: tray > iTrak > Teach the daily log fields teaches it.", 5000);
                 Hands.Activity($"Full-entry log {e.Name}: End Time Now not clicked (not taught) (new app)");
             }
             else if (Hands.Spot(win, f["EndNowX"], f["EndNowY"], w0, h0, out var x, out var y) && Hands.OnScreen(x, y) && Native.GetForegroundWindow() == win)

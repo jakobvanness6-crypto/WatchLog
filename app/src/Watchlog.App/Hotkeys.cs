@@ -295,7 +295,7 @@ internal static class Hotkeys
         var s = find.Registered ? "Quick picker: " + Label(find.Used == "^!+space" ? "^!+Space" : KeyOf(find)) : "Quick picker key is taken";
         s += "\nCall pad: " + (Get("callpad")!.Registered ? LabelOf("callpad") : "key taken") + (PlusRegistered ? " or Numpad +" : "");
         if (missing.Count > 0)
-            s += "\nStill held by your Watchlog: " + string.Join(", ", missing);
+            s += (FirstRun.OldWatchlog ? "\nStill held by your old Watchlog: " : "\nTaken by another program: ") + string.Join(", ", missing);
         return s;
     }
 }

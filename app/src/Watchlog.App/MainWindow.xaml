@@ -30,10 +30,10 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse x:Name="LiveDot" Width="8" Height="8" Fill="{DynamicResource Amber}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="LiveText" Text="Reading Watchlog" Margin="8,0,0,0" FontSize="12.5"
+                                <TextBlock x:Name="LiveText" Text="Code words off" Margin="8,0,0,0" FontSize="12.5"
                                            FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
                             </StackPanel>
-                            <TextBlock x:Name="ModeText" Text="Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type still go through your Watchlog for now."
+                            <TextBlock x:Name="ModeText" Text=""
                                        TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
                         </StackPanel>
                     </Border>
