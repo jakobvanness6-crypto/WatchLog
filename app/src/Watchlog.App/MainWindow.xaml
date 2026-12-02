@@ -39,7 +39,6 @@
                     </Border>
                     <TextBlock x:Name="PickerText" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource SidebarDim}" Margin="4,4,0,0"/>
                     <Button Content="Open the call pad" Style="{StaticResource PlainButton}" Margin="4,8,0,0" HorizontalAlignment="Left" Click="OnPad"/>
-                    <Button x:Name="TakeOverButton" Content="Take over typed code words" Style="{StaticResource PlainButton}" Margin="4,6,0,0" HorizontalAlignment="Left" Click="OnTakeOver"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,4,0">

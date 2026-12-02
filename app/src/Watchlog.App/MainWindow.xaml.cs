@@ -278,40 +278,6 @@ public partial class MainWindow : Window
 
     private void OnPad(object sender, RoutedEventArgs e) => CallPadWindow.Toggle(IntPtr.Zero);
 
-    /// <summary>Take over typed code words / Give code words back (Turn typed code words on / off when there's no old Watchlog).</summary>
-    private void OnTakeOver(object sender, RoutedEventArgs e)
-    {
-        var old = FirstRun.OldWatchlog;
-        if (KeyHook.On)
-        {
-            KeyHook.GiveBack();
-            Toast.Show(old ? "Code words are back with your old Watchlog (it reloads in a couple of seconds)."
-                : "Typed code words are off. The quick picker and the call pad still work.", 3500);
-        }
-        else
-        {
-            if (old)
-            {
-                var msg = "Watchlog 4.0 will catch your code words as you type them, in every program, and make the logs itself.\n\n"
-                    + "Your old Watchlog keeps running, but its code words are parked so they don't fire twice. "
-                    + "Stamps, logins (with the passwords saved on this PC), the Audit window fill and the count sheet are done here too.\n\n"
-                    + "Code words that don't start with ; stay with your old Watchlog. "
-                    + "If you close Watchlog 4.0, your old Watchlog gets its code words back until you open it again. "
-                    + "Give code words back (the same button) undoes this any time.\n\nTake over now?";
-                if (Msg.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-                    return;
-            }
-            KeyHook.TakeOver();
-            _keyRetry.Interval = TimeSpan.FromSeconds(2);
-            Toast.Show(KeyHook.On
-                ? "Typed code words are on (" + KeyHook.Count + " code words)." + (old ? " Give your old Watchlog a couple of seconds to reload." : "")
-                : "Windows wouldn't let Watchlog watch typing, so typed code words are off. The quick picker and the call pad still work.", 4500);
-            if (!KeyHook.On)
-                KeyHook.GiveBack();
-        }
-        ShowMode();
-    }
-
     // ---- where the window was (this PC)
     private static string PlaceFile => System.IO.Path.Combine(Hands.Data.Paths.Data, "last used.ini");
 
@@ -373,10 +339,6 @@ public partial class MainWindow : Window
             Hotkeys.RegisterAll(_hwnd.Handle);
             PickerText.Text = Hotkeys.Summary();
         }
-        var old = FirstRun.OldWatchlog;
-        TakeOverButton.Content = KeyHook.On
-            ? (old ? "Give code words back" : "Turn typed code words off")
-            : (old ? "Take over typed code words" : "Turn typed code words on");
         LiveText.Text = KeyHook.On ? "Code words on" : "Code words off";
         Tray.SetStatus(KeyHook.On ? "Watchlog (code words on)" : "Watchlog (code words off)");
         LiveDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, KeyHook.On ? "Accent" : "Amber");
