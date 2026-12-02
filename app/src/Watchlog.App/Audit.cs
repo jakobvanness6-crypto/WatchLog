@@ -128,7 +128,7 @@ internal static class Audit
         var sp = Load();
         if (sp is null)
         {
-            Toast.Show("The audit spots aren't taught on this PC yet (your Watchlog's tray > iTrak > Teach the audit spots). The wording was pasted instead.", 6000);
+            Toast.Show("The audit spots aren't taught on this PC yet (tray > iTrak > Teach the audit spots). The wording was pasted instead.", 6000);
             return false;
         }
         var act = Native.GetForegroundWindow();
@@ -160,7 +160,7 @@ internal static class Audit
         {
             vals["Start"] = "";
             Hands.Activity("Audit: Start not typed (spot not taught yet)");
-            Toast.Show("Audit Start wasn't typed: its spot isn't taught on this PC (your Watchlog's tray > iTrak > Teach the audit Start spot).", 5000);
+            Toast.Show("Audit Start wasn't typed: its spot isn't taught on this PC (tray > iTrak > Teach the audit Start spot).", 5000);
         }
         var shown = new Dictionary<string, string>();
         int pause = Hands.SpeedMs("ITrak", "Pause", 300, 80);

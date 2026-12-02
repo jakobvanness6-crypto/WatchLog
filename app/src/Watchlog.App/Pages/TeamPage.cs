@@ -16,7 +16,7 @@ public sealed class TeamPage : IPage
     public event EventHandler? Changed { add { } remove { } }
     public bool AutoRefresh => false;
 
-    private const string ExeName = "Watchlog Preview.exe";
+    private const string ExeName = "Watchlog.exe";
 
     public UIElement Build(AppData d, MainWindow window)
     {
@@ -62,7 +62,7 @@ public sealed class TeamPage : IPage
         int scale = (int)Math.Round(Hands.ScreenDpi() / 96.0 * 100);
         var ag = AlertGrid.Taught();
         c.Add(ag != "" ? ("ok", "Alert Grid clear: " + (ag == "here" ? "taught on this PC" : "shared for " + scale + "% scaling") + ".")
-            : ("warn", "Alert Grid clear isn't taught on this PC yet (teach it in your Watchlog for now). Skip it if you don't use it."));
+            : ("warn", "Alert Grid clear isn't taught on this PC yet (Settings > Teach Alert Grid the clicks). Skip it if you don't use it."));
         ITrak.LoadClicks(out var isrc);
         c.Add(isrc != "" ? ("ok", "iTrak new daily log button: " + (isrc == "here" ? "taught on this PC" : "shared for " + scale + "% scaling") + ".")
             : ("warn", "iTrak spots aren't taught on this PC yet. Only needed for the full-entry logs, code words that fill the daily log, ;audit and incident reports."));
@@ -74,7 +74,7 @@ public sealed class TeamPage : IPage
             c.Add(missing > 0 ? ("warn", missing + " of your " + logins.Count + " logins have no saved password on this PC yet. Each asks once, the first time you use it.")
                 : ("ok", "All " + logins.Count + " logins have a saved password on this PC."));
         c.Add(("ok", "Screen scaling on this PC: " + scale + "%. Spots shared through the team folder only work on screens with the same scaling."));
-        c.Add(("ok", "Watchlog preview " + Updater.Mine + "."));
+        c.Add(("ok", "Watchlog " + Updater.Text + "."));
         return c;
     }
 
@@ -100,7 +100,7 @@ public sealed class TeamPage : IPage
             return;
         var d = dir.TrimEnd('\\');
         if (!d.Equals(own, StringComparison.OrdinalIgnoreCase) && File.Exists(Path.Combine(d, "templates.txt"))
-            && (File.Exists(Path.Combine(d, "team-settings.ini")) || File.Exists(Path.Combine(d, ExeName)) || File.Exists(Path.Combine(d, "Watchlog.exe"))
+            && (File.Exists(Path.Combine(d, "team-settings.ini")) || File.Exists(Path.Combine(d, ExeName)) || File.Exists(Path.Combine(d, "Watchlog Preview.exe"))
                 || File.Exists(Path.Combine(d, "Watchlog.ahk")) || d.Contains("Watchlog", StringComparison.OrdinalIgnoreCase)))
             found.Add(d);
         if (depth >= 2)
@@ -150,7 +150,7 @@ public sealed class TeamPage : IPage
         }
         WinIniStore.Instance.Write(d.Paths.Settings, "Templates", "Shared", Path.Combine(dir, "templates.txt"));
         Hands.Data = AppData.Load();
-        Hands.Activity("Team folder set to " + dir + " (new app)");
+        Hands.Activity("Team folder set to " + dir + "");
         window.Refresh();
         return true;
     }
@@ -209,7 +209,7 @@ public sealed class TeamPage : IPage
                 return;
             }
         }
-        Hands.Activity("Team folder set up in " + dir + " (new app)");
+        Hands.Activity("Team folder set up in " + dir + "");
         var msg = "Done in:\n" + dir + "\n\n" + (made != "" ? "Added:\n" + made + "\n" : "") + (kept != "" ? "Already there, left alone:\n" + kept + "\n" : "")
             + "Open team-settings.ini there to set the team's defaults.\n\nUse this folder on this PC now?";
         if (MessageBox.Show(msg, "Team setup", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)

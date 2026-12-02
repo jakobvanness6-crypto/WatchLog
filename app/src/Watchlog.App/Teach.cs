@@ -105,10 +105,10 @@ internal static class Teach
         if (!ok)
         {
             Toast.Show(gaveUp ? "Teaching cancelled. Nothing saved." : "Teaching timed out. Nothing saved.", 3000);
-            Hands.Activity("Teach: " + (gaveUp ? "cancelled" : "timed out") + " (new app)");
+            Hands.Activity("Teach: " + (gaveUp ? "cancelled" : "timed out") + "");
         }
         else
-            Hands.Activity("Teach: captured a spot (new app)");
+            Hands.Activity("Teach: captured a spot");
         return ok;
     }
 

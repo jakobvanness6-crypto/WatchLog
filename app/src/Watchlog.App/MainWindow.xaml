@@ -21,7 +21,7 @@
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="Watchlog" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
-                        <TextBlock x:Name="VersionText" Text="4.0 preview" FontSize="11.5" Foreground="{DynamicResource SidebarDim}"/>
+                        <TextBlock x:Name="VersionText" Text="4.0" FontSize="11.5" Foreground="{DynamicResource SidebarDim}"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -30,10 +30,10 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse x:Name="LiveDot" Width="8" Height="8" Fill="{DynamicResource Amber}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="LiveText" Text="Reading Watchlog" Margin="8,0,0,0" FontSize="12.5"
+                                <TextBlock x:Name="LiveText" Text="Code words off" Margin="8,0,0,0" FontSize="12.5"
                                            FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
                             </StackPanel>
-                            <TextBlock x:Name="ModeText" Text="Logs picked in the quick picker are made here: the form, the paste and the iTrak fill. Code words you type still go through your Watchlog for now."
+                            <TextBlock x:Name="ModeText" Text=""
                                        TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
                         </StackPanel>
                     </Border>

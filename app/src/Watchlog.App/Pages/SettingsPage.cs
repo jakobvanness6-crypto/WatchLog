@@ -26,7 +26,7 @@ public sealed class SettingsPage : IPage
     public UIElement Build(AppData d, MainWindow window)
     {
         var page = new StackPanel { MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
-        page.Children.Add(Ui.Header("Settings", "Same settings as your Watchlog's Settings window. Nothing changes until you press Save."));
+        page.Children.Add(Ui.Header("Settings", "Nothing changes until you press Save. Settings are kept for you on this PC (settings.ini in your Watchlog folder)."));
 
         var saves = new List<Action>();      // each writes what changed
         string Cfg(string s, string k, string def) => d.Cfg(s, k, def).Trim();
@@ -74,7 +74,12 @@ public sealed class SettingsPage : IPage
         var ag = new StackPanel();
         YesBox(ag, "Plain Caps Lock clears the alerts too (needs the Caps Lock guard on)", "AlertGrid", "CapsLockClears", "no");
         TextBoxFor(ag, "Wait between clicks (milliseconds; 40 is normal, raise it if a clear misses a step)", "AlertGrid", "Pause", "40", width: 100);
-        ag.Children.Add(Ui.Text("Teaching Alert Grid and iTrak the clicks is still done in your Watchlog for now.", 12.5, brush: "TextDim"));
+        var teach = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        teach.Children.Add(Ui.MakeButton("Teach Alert Grid the clicks", (_, _) => AlertGrid.TeachClicks()));
+        teach.Children.Add(Ui.MakeButton("Teach iTrak's new daily log click", (_, _) => ITrak.TeachClick()));
+        teach.Children.Add(Ui.MakeButton("Teach the daily log fields", (_, _) => ITrak.TeachFields()));
+        ag.Children.Add(teach);
+        ag.Children.Add(Ui.Text("Each is done once per PC (or once for the team: tray > Alert Grid or iTrak > Share my setup with the team). The rest of the iTrak spots are in the tray under iTrak.", 12.5, brush: "TextDim"));
         page.Children.Add(Ui.Section("Alert Grid", ag));
 
         // ---- Updates
@@ -111,7 +116,7 @@ public sealed class SettingsPage : IPage
         var capsWas = CapsGuard.On;
         saves.Add(() => { if ((caps.IsChecked == true) != capsWas) CapsGuard.Set(caps.IsChecked == true); });
 
-        var start = Ui.Check("Start Watchlog preview when I sign in to Windows", Startup.IsOn());
+        var start = Ui.Check("Start Watchlog when I sign in to Windows", Startup.IsOn());
         gen.Children.Add(start);
         var startWas = Startup.IsOn();
         saves.Add(() => { if ((start.IsChecked == true) != startWas) Startup.Set(start.IsChecked == true); });
@@ -131,8 +136,8 @@ public sealed class SettingsPage : IPage
                 foreach (var s in saves)
                     s();
                 Hands.Data = AppData.Load();
-                Hands.Activity("Settings saved (new app)");
-                status.Text = "Saved. Your Watchlog picks the changes up by itself within a few seconds.";
+                Hands.Activity("Settings saved");
+                status.Text = "Saved.";
             }
             catch (Exception ex)
             {

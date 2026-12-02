@@ -35,13 +35,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force zip | Out-Null
-          Copy-Item "out/WatchlogPreview.exe" "zip/Watchlog Preview.exe"
-          Copy-Item "app/READ ME - Watchlog Preview.txt" zip/
+          Copy-Item "out/Watchlog.exe" "zip/Watchlog.exe"
+          Copy-Item "app/READ ME - Watchlog.txt" zip/
           Copy-Item LICENCE.txt zip/
           Get-ChildItem zip | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Watchlog Preview
+          name: Watchlog
           path: zip/
           retention-days: 30

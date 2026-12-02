@@ -83,7 +83,7 @@ internal static class Runner
         if (bay == "" || bay == PcBay())
             return;
         Ini.Write(D.Paths.Settings, "Bays", Environment.MachineName, bay);
-        Hands.Activity($"This PC ({Environment.MachineName}) is Bay {bay} (new app)");
+        Hands.Activity($"This PC ({Environment.MachineName}) is Bay {bay}");
         Toast.Show($"This PC is now Bay {bay}: Start and End of shift won't ask again.", 6000);
         Hands.Data = AppData.Load();
     }

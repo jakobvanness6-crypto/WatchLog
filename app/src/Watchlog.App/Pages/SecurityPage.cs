@@ -66,7 +66,7 @@ public sealed class SecurityPage : IPage
         var data = d.Paths.Data;
         void L(string s = "") => r.Append(s).Append(nl);
 
-        L("WATCHLOG PREVIEW 4.0 preview " + Updater.Mine + "  -  security and status");
+        L("WATCHLOG " + Updater.Text + "  -  security and status");
         L("Copyright Jakob Blair Vanness. Used by permission only.");
         L($"Checked {DateTime.Now:yyyy-MM-dd HH:mm} on {Environment.MachineName}, Windows user {Environment.UserName}");
         L("Program:   " + me);

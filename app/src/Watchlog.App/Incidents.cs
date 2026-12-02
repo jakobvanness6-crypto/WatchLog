@@ -295,7 +295,7 @@ internal static class Incidents
             if (!Hands.Spot(dl, sp["CreateX"], sp["CreateY"], sp["DW"], sp["DH"], out var cx, out var cy) || !Hands.OnScreen(cx, cy))
             {
                 Toast.Show("The daily log is too small for the Create Incident spot (or off the screen). Stopped.", 4000);
-                Hands.Activity($"Incident {r.Name}: Create Incident spot outside the daily log window (new app)");
+                Hands.Activity($"Incident {r.Name}: Create Incident spot outside the daily log window");
                 return;
             }
             var before = IncidentWins();
@@ -313,7 +313,7 @@ internal static class Incidents
             {
                 Hands.ClickAt(ox, oy);
                 Toast.Show("The Incident File window didn't open. Nothing was filled in.", 4000);
-                Hands.Activity($"Incident {r.Name}: no new Incident File window within {wait} ms (new app)");
+                Hands.Activity($"Incident {r.Name}: no new Incident File window within {wait} ms");
                 return;
             }
             Thread.Sleep(Hands.SpeedMs("ITrak", "IncidentSettle", 900, 250));
@@ -331,13 +331,13 @@ internal static class Incidents
             if (!Hands.Spot(incWin, sp[k + "X"], sp[k + "Y"], w0, h0, out var x, out var y) || !Hands.OnScreen(x, y))
             {
                 Toast.Show($"The Incident File is too small for the {Names[k]} spot. Stopped.", 4000);
-                Hands.Activity($"Incident {r.Name}: stopped before {k} (spot outside the window) (new app)");
+                Hands.Activity($"Incident {r.Name}: stopped before {k} (spot outside the window)");
                 return;
             }
             if (Native.GetForegroundWindow() != incWin)
             {
                 Toast.Show($"iTrak lost the front. Stopped before {Names[k]}.", 3000);
-                Hands.Activity($"Incident {r.Name}: stopped before {k} (window lost the front) (new app)");
+                Hands.Activity($"Incident {r.Name}: stopped before {k} (window lost the front)");
                 return;
             }
             Hands.ClickAt(x, y);
@@ -369,7 +369,7 @@ internal static class Incidents
         }
         Hands.ClickAt(ox, oy);
         Toast.Show("Incident filled in: type your supervisor in Secondary Operator, set the dates, check it and Save.", 5000);
-        Hands.Activity($"Incident {r.Name}: filled in ({keys} keystrokes and {clicks} clicks counted as saved) (new app)");
+        Hands.Activity($"Incident {r.Name}: filled in ({keys} keystrokes and {clicks} clicks counted as saved)");
         Runner.Count("log", keys, "Incident: " + r.Name, clicks);
         Runner.WriteJournal("Incident: " + r.Name,
             $"Incident Type: {vals["Type"]}\nSpecific: {vals["Specific"]}\nCategory: {vals["Category"]}\nRisk: {vals["Risk"]}\nCustom 3: {vals["Custom3"]}\nExecutive Brief: {vals["Brief"]}",
