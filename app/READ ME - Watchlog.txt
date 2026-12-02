@@ -88,6 +88,37 @@ COMING FROM THE TEST BUILDS ("Watchlog Preview")
   Documents\Watchlog, so AutoHotkey can be uninstalled.
 
 
+NEW IN 4.0.2
+  - Start Watchlog.exe again while it's running and it just brings its
+    window back (no more closing and restarting). Opened by Windows at
+    sign-in, it stays quietly by the clock.
+  - The window opens where you left it. It follows Windows' light or
+    dark setting until you pick one yourself.
+  - Install on this PC (offered once, or tray > Advanced): Watchlog goes
+    in the Start menu and in Settings > Apps, and can be removed there.
+    Uninstall asks before it touches your saved passwords.
+  - Keys page: see every shortcut, change one by pressing the new keys,
+    and see which ones another program holds.
+  - Teach page: every Alert Grid and iTrak spot in one place, taught,
+    shared or missing, with a button for each.
+  - Home shows a Set up this PC card for what is still to do, and a
+    loud warning, with the way out, if no code words are loaded.
+    Watchlog keeps a last good copy of templates.txt and puts it back
+    by itself if the file goes missing.
+  - Messages are in Watchlog's own look, with the right icon (a tick or
+    an i, a warning only for problems). Message boxes, the incident
+    windows and the cheat sheet use the same fonts and buttons.
+  - The first-run tutorial has a step to choose the Caps Lock guard and
+    the taskbar clock and previews.
+  - Make a copy to share now makes the zip too.
+  - Tray > Advanced > Copy a problem report puts versions, what's
+    taught and the last activity lines on the clipboard (no passwords,
+    no log text). While shortcuts are paused an amber tag shows.
+  - Backups are taken before installing, an update and moving files.
+    The restore list marks a backup with fewer files than the one before.
+  - The sidebar groups Settings and help, and the tray icon says
+    whether code words are on.
+
 NEW IN 4.0.1
   - The X hides the window instead of closing Watchlog. It keeps running
     in the tray; Exit Watchlog in the tray menu closes it.

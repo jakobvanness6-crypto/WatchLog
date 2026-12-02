@@ -183,6 +183,7 @@ internal static class FirstRun
                 T, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
         string copied = "", skipped = "", failed = "";
+        Backups.Safety("before moving off the AutoHotkey folder");
         try
         {
             Directory.CreateDirectory(to);

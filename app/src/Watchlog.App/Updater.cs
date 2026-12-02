@@ -106,6 +106,7 @@ internal static class Updater
     private static void UpdateFrom(string f, int v)
     {
         var backup = BackupFor(Mine);
+        Backups.Safety("before an update");
         try
         {
             Directory.CreateDirectory(Data);
