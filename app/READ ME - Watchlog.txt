@@ -1,5 +1,5 @@
-WATCHLOG  (4.0 preview)
-=======================
+WATCHLOG 4.0
+============
 
 Watchlog types your standard surveillance log entries for you.
 Type a short code word like ;interior in any program and the whole
@@ -13,7 +13,7 @@ GETTING STARTED (about five minutes)
   1. Unzip this folder anywhere on your PC (Desktop or Documents is fine).
      If Windows or Teams blocked the zip: right-click it > Properties >
      tick Unblock > OK, then unzip.
-  2. Double-click "Watchlog Preview.exe".
+  2. Double-click "Watchlog.exe".
      Windows may say "Windows protected your PC" because the app isn't
      signed: click "More info", then "Run anyway".
   3. The two-minute tutorial opens by itself. It shows a quick entry,
@@ -70,7 +70,23 @@ IF SOMETHING GOES WRONG
     (Exit Watchlog), then delete this folder.
 
 
-NEW IN PREVIEW 23
+COMING FROM THE TEST BUILDS ("Watchlog Preview")
+  Unzip this folder somewhere new and start Watchlog.exe. It closes the
+  old Watchlog Preview by itself, and if that one started with Windows,
+  the Startup shortcut is swapped for the new one. Your settings,
+  templates, logins, taught clicks and time saved carry straight over
+  (they were never inside the old folder). Then delete the old
+  "Watchlog Preview" folder.
+
+  Still using the AutoHotkey Watchlog? 4.0 takes over from it: use the
+  button at the bottom left (Take over typed code words). If your files
+  are in Documents\AutoHotkey, Watchlog offers to copy them to
+  Documents\Watchlog, so AutoHotkey can be uninstalled.
+
+
+NEW IN 4.0.0
+  - First stable release. Everything is simply called Watchlog: the exe,
+    the window, the tray, the Startup shortcut and the version (4.0.0).
   - A new operator's first start works on its own: templates.txt is put
     in Documents\Watchlog (from this folder, or the one built into the
     app), the tutorial opens, and typed code words are on from the start
@@ -78,12 +94,7 @@ NEW IN PREVIEW 23
   - Home shows a Getting started card until the first log is counted.
   - The teach screens are all in the app: Settings has Teach buttons,
     and the "not taught yet" messages point to them.
-  - Files still read from Documents\AutoHotkey: Watchlog offers once to
-    copy them to Documents\Watchlog (also tray > Advanced > Move my files
-    off the AutoHotkey folder), so AutoHotkey can be uninstalled.
   - Make a copy to share puts this READ ME in the copy instead of the
     old AutoHotkey guides.
-  - Wording: "your Watchlog" only appears when the old AutoHotkey
-    Watchlog is on the PC; the tray shows the right preview number.
 
 © Jakob Blair Vanness. All rights reserved. See LICENCE.txt.

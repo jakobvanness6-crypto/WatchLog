@@ -35,7 +35,7 @@ internal static class Taskbar
         else
         {
             ClockStop();
-            Hands.Activity("Taskbar clock off (new app)");
+            Hands.Activity("Taskbar clock off");
         }
         Toast.Show("Taskbar clock " + (on ? "ON" : "OFF"), 1500);
     }
@@ -48,7 +48,7 @@ internal static class Taskbar
         else
         {
             PreviewStop();
-            Hands.Activity("Hide taskbar previews off (new app)");
+            Hands.Activity("Hide taskbar previews off");
         }
         Toast.Show("Taskbar previews " + (on ? "HIDDEN" : "back on"), 1500);
     }
@@ -121,7 +121,7 @@ internal static class Taskbar
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
-        Hands.Activity("Taskbar clock on (new app)");
+        Hands.Activity("Taskbar clock on");
     }
 
     private static void ClockStop()
@@ -252,11 +252,11 @@ internal static class Taskbar
         if (_hook == IntPtr.Zero)
         {
             _proc = null;
-            Hands.Activity("Hide taskbar previews: Windows refused the window watcher, so previews aren't hidden (new app)");
+            Hands.Activity("Hide taskbar previews: Windows refused the window watcher, so previews aren't hidden");
             return;
         }
         var n = PreviewClasses().Count;
-        Hands.Activity("Hide taskbar previews on (" + n + " window type" + (n == 1 ? "" : "s") + ") (new app)");
+        Hands.Activity("Hide taskbar previews on (" + n + " window type" + (n == 1 ? "" : "s") + ")");
     }
 
     private static void PreviewStop()
@@ -287,7 +287,7 @@ internal static class Taskbar
             if (ucls is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" || ucls == cls)
             {
                 Seen.Add(cls);
-                Hands.Activity("Taskbar pop-up seen: class " + cls + " (if this was the preview, add it to settings.ini [Taskbar] PreviewClasses=) (new app)");
+                Hands.Activity("Taskbar pop-up seen: class " + cls + " (if this was the preview, add it to settings.ini [Taskbar] PreviewClasses=)");
             }
         }
         catch (Exception) { }

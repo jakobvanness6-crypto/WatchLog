@@ -60,7 +60,7 @@ internal static class Backups
             if (Directory.Exists(Path.Combine(Root, today)))
                 return;
             int n = Into(today);
-            Hands.Activity($"Backup of {n} settings and template files made ({today}) (new app)");
+            Hands.Activity($"Backup of {n} settings and template files made ({today})");
             var names = Names();
             for (int i = 0; i < names.Count - 14; i++)
                 Directory.Delete(Path.Combine(Root, names[i]), true);
@@ -76,7 +76,7 @@ internal static class Backups
     public static void Now()
     {
         int n = Into(DateTime.Now.ToString("yyyy-MM-dd HHmmss") + " (made by hand)");
-        Hands.Activity("Backup made by hand: " + n + " files (new app)");
+        Hands.Activity("Backup made by hand: " + n + " files");
         Toast.Box($"Backed up {n} files (your templates, settings, autocorrect list and the taught clicks).\n\nPasswords are not in it: Windows keeps those.", "Watchlog backup");
     }
 
@@ -131,7 +131,7 @@ internal static class Backups
                 catch (UnauthorizedAccessException) { }
             }
             Hands.Data = AppData.Load();
-            Hands.Activity($"Restored {n} files from the backup {pick} (new app)");
+            Hands.Activity($"Restored {n} files from the backup {pick}");
             Toast.Box($"Restored {n} files. Close and reopen Watchlog to see them everywhere.", "Watchlog restore");
         }, on: true));
         bar.Children.Add(Ui.MakeButton("Cancel", (_, _) => win.Close()));

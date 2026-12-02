@@ -18,8 +18,9 @@ internal static class FirstRun
     private static bool? _old;
 
     /// <summary>
-    /// True when the AutoHotkey Watchlog is on this PC (its installed exe, or it running now).
-    /// Only then do the "take over / give back" words and the parking of its keys make sense.
+    /// True when the AutoHotkey Watchlog is on this PC: its installed exe (version 3), or it running now
+    /// (a hidden AutoHotkey window with Watchlog in its title). Only then do the "take over / give back"
+    /// words and the parking of its keys make sense.
     /// </summary>
     public static bool OldWatchlog
     {
@@ -27,16 +28,56 @@ internal static class FirstRun
         {
             if (_old is { } v)
                 return v;
-            var installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Watchlog", "Watchlog.exe");
-            bool running = false;
+            bool found = false;
             try
             {
-                running = Process.GetProcessesByName("Watchlog").Length > 0
-                    || Process.GetProcesses().Any(p => p.ProcessName.StartsWith("AutoHotkey", StringComparison.OrdinalIgnoreCase));
+                var installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Watchlog", "Watchlog.exe");
+                found = File.Exists(installed) && (FileVersionInfo.GetVersionInfo(installed).FileVersion ?? "").StartsWith("3.");
+                for (IntPtr h = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "AutoHotkey", null); !found && h != IntPtr.Zero; h = FindWindowEx(IntPtr.Zero, h, "AutoHotkey", null))
+                {
+                    var t = new System.Text.StringBuilder(512);
+                    GetWindowText(h, t, t.Capacity);
+                    found = t.ToString().Contains("Watchlog", StringComparison.OrdinalIgnoreCase) || t.ToString().Contains("Log Templates", StringComparison.OrdinalIgnoreCase);
+                }
             }
             catch (Exception) { }
-            _old = File.Exists(installed) || running;
-            return _old.Value;
+            _old = found;
+            return found;
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string? title);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr h, System.Text.StringBuilder text, int max);
+
+    /// <summary>
+    /// Closes a Watchlog 4 test build ("Watchlog Preview.exe") or another copy of this app that is still running,
+    /// so two never catch the same keys (CloseOtherCopies in Watchlog.ahk). The old AutoHotkey Watchlog is left alone.
+    /// </summary>
+    public static void CloseOtherCopies()
+    {
+        var me = Environment.ProcessId;
+        foreach (var name in new[] { "Watchlog Preview", "WatchlogPreview", "Watchlog" })
+        {
+            Process[] list;
+            try { list = Process.GetProcessesByName(name); }
+            catch (Exception) { continue; }
+            foreach (var p in list)
+            {
+                try
+                {
+                    if (p.Id == me)
+                        continue;
+                    var file = p.MainModule?.FileName ?? "";
+                    if (file == "" || !(FileVersionInfo.GetVersionInfo(file).FileVersion ?? "").StartsWith("4."))
+                        continue;       // the AutoHotkey Watchlog.exe is version 3
+                    p.Kill();
+                    p.WaitForExit(3000);
+                }
+                catch (Exception) { }
+            }
         }
     }
 
@@ -74,7 +115,7 @@ internal static class FirstRun
         if (WinIniStore.Instance.Read(own, "Triggers", "TakeOver", "\u0001") != "\u0001" || OldWatchlog)
             return;
         WinIniStore.Instance.Write(own, "Triggers", "TakeOver", "yes");
-        Hands.Activity("New on this PC with no old Watchlog: typed code words on from the start (new app)");
+        Hands.Activity("New on this PC with no old Watchlog: typed code words on from the start");
     }
 
     /// <summary>Writes a file built into the app (templates.txt, READ ME, LICENCE). False when it isn't built in or couldn't be written.</summary>
@@ -97,7 +138,7 @@ internal static class FirstRun
     {
         try
         {
-            File.AppendAllText(Path.Combine(paths.Data, "activity.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + what + " (new app)\r\n");
+            File.AppendAllText(Path.Combine(paths.Data, "activity.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + what + "\r\n");
         }
         catch (Exception) { }
     }

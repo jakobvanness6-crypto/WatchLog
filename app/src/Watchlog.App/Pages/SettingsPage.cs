@@ -136,7 +136,7 @@ public sealed class SettingsPage : IPage
                 foreach (var s in saves)
                     s();
                 Hands.Data = AppData.Load();
-                Hands.Activity("Settings saved (new app)");
+                Hands.Activity("Settings saved");
                 status.Text = "Saved.";
             }
             catch (Exception ex)

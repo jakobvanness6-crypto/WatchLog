@@ -82,7 +82,7 @@ internal static class Tray
     {
         var m = menu.Items;
         m.Clear();
-        m.Add(new WF.ToolStripMenuItem("Watchlog 4.0 preview " + Updater.Mine) { Enabled = false });
+        m.Add(new WF.ToolStripMenuItem("Watchlog " + Updater.Text) { Enabled = false });
         m.Add(new WF.ToolStripSeparator());
         Key(m, "home", "Watchlog home");
         Key(m, "find", "Find a template");
@@ -151,7 +151,7 @@ internal static class Tray
         Add(a, "Restore from a backup...", Backups.Restore);
         Add(a, "Go back to the previous version...", Updater.GoBack);
         if (Updater.Skipped > 0)
-            Add(a, "Offer the skipped update again (preview " + Updater.Skipped + ")", Updater.ClearSkipped);
+            Add(a, "Offer the skipped update again (" + Updater.Display(Updater.Skipped) + ")", Updater.ClearSkipped);
         a.Add(new WF.ToolStripSeparator());
         Add(a, (_paused ? "Resume shortcuts" : "Pause all shortcuts") + "  (" + Hotkeys.LabelOf("pause") + ")", TogglePause, _paused);
         Add(a, "Restart the app  (" + Hotkeys.LabelOf("reload") + ")", Updater.Restart);
@@ -186,7 +186,7 @@ internal static class Tray
         }
         else
             Hotkeys.RegisterAll(new WindowInteropHelper(_main).Handle);
-        Hands.Activity("Shortcuts " + (_paused ? "paused" : "resumed") + " (new app)");
+        Hands.Activity("Shortcuts " + (_paused ? "paused" : "resumed") + "");
         Toast.Show(_paused ? "Shortcut keys paused" : "Shortcut keys back on", 2000);
     }
 }

@@ -227,11 +227,11 @@ public sealed class LoginsPage : IPage
                 var keep = new HashSet<string>(rows.Select(r => r.User), StringComparer.OrdinalIgnoreCase);
                 foreach (var u in oldUsers.Distinct(StringComparer.OrdinalIgnoreCase))
                     if (!keep.Contains(u) && Logins.HasPassword(u) && Logins.Remove(u))
-                        Hands.Activity("Password deleted from this PC for " + u + " (login removed) (new app)");
+                        Hands.Activity("Password deleted from this PC for " + u + " (login removed)");
                 oldUsers = rows.Select(r => r.User).ToList();
                 if (shared != "") ini.Write(file, "Templates", "Shared", shared); else ini.DeleteKey(file, "Templates", "Shared");
                 Hands.Data = AppData.Load();
-                Hands.Activity("Logins and shared templates file saved (new app)");
+                Hands.Activity("Logins and shared templates file saved");
                 Render();
                 status.Text = "Saved. " + status.Text;
             }

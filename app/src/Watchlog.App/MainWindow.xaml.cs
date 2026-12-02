@@ -31,12 +31,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         // A new operator's first start: the Watchlog folder and templates.txt, and code words on when there's no old Watchlog
+        FirstRun.CloseOtherCopies();
         FirstRun.PutStarterFiles(global::Watchlog.Core.WatchlogPaths.Detect());
         FirstRun.DefaultCodeWords();
         // The look has to be set before the window draws.
         _data = AppData.Load();
         Theme.Apply(_data.DarkLook);
         InitializeComponent();
+        VersionText.Text = Updater.Text;
         foreach (var page in _pages.Values)
             page.Changed += (_, _) => ShowPage(_current, keepData: true);
         _timer.Tick += (_, _) =>
@@ -61,6 +63,7 @@ public partial class MainWindow : Window
                 KeyHook.TakeOver();
             ShowMode();
             Tray.Start(this);
+            Startup.MoveFromPreviewName();
             Taskbar.Start();
             // a daily backup, and an offer when the team folder has a newer exe (a few seconds after start)
             Task.Run(Backups.Daily);
@@ -84,7 +87,7 @@ public partial class MainWindow : Window
                 {
                     ini.Write(lu, "Version", "Seen", Updater.Mine.ToString());
                     if (seen != "")
-                        Toast.Show("Watchlog is now 4.0 preview " + Updater.Mine, 4000);
+                        Toast.Show("Watchlog is now " + Updater.Text, 4000);
                 }
                 // the very first start on this PC: the two-minute tutorial
                 if (seen == "" && ini.Read(lu, "Tutorial", "Shown", "") != "1")
@@ -240,11 +243,11 @@ public partial class MainWindow : Window
         {
             if (old)
             {
-                var msg = "The new app will catch your code words as you type them, in every program, and make the logs itself.\n\n"
+                var msg = "Watchlog 4.0 will catch your code words as you type them, in every program, and make the logs itself.\n\n"
                     + "Your old Watchlog keeps running, but its code words are parked so they don't fire twice. "
                     + "Stamps, logins (with the passwords saved on this PC), the Audit window fill and the count sheet are done here too.\n\n"
                     + "Code words that don't start with ; stay with your old Watchlog. "
-                    + "If you close the new app, your old Watchlog gets its code words back until you open it again. "
+                    + "If you close Watchlog 4.0, your old Watchlog gets its code words back until you open it again. "
                     + "Give code words back (the same button) undoes this any time.\n\nTake over now?";
                 if (MessageBox.Show(msg, "Take over typed code words", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                     return;

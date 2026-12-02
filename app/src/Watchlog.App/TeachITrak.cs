@@ -79,7 +79,7 @@ internal static partial class ITrak
             Teach.Box("Couldn't save the click to " + ITrakFile, T, true);
             return;
         }
-        Hands.Activity($"iTrak: new daily log taught ({x1},{y1}{(two ? $"  then {x2},{y2}" : "")}  window {cw}x{ch}) (new app)");
+        Hands.Activity($"iTrak: new daily log taught ({x1},{y1}{(two ? $"  then {x2},{y2}" : "")}  window {cw}x{ch})");
         Teach.Box($"Saved. Now click {(two ? "that line" : "the button")} yourself to finish.\n\nFrom now on Ctrl+Alt+D opens a new daily log, wherever iTrak is. To share it with the team's other PCs: tray > iTrak > Share my setup with the team.", T);
     });
 
@@ -116,7 +116,7 @@ internal static partial class ITrak
             Teach.Box("Couldn't write to the team folder:\n" + ex.Message + "\n\nIf OneDrive is syncing, try again in a moment.", T, true);
             return;
         }
-        Hands.Activity($"iTrak: shared this PC's click with the team ({scale}% scaling) (new app)");
+        Hands.Activity($"iTrak: shared this PC's click with the team ({scale}% scaling)");
         Teach.Box("Shared. PCs that haven't been taught now use this click (once OneDrive has synced the team folder).\n\nThe iTrak window should be about the same size on those PCs (maximised is best).", T);
     });
 
@@ -173,7 +173,7 @@ internal static partial class ITrak
             Teach.Box("Couldn't save the spots to " + ITrakFile, T, true);
             return;
         }
-        Hands.Activity($"iTrak: daily log fields taught (window {cw}x{ch}) (new app)");
+        Hands.Activity($"iTrak: daily log fields taught (window {cw}x{ch})");
         Teach.Box("Saved. Ctrl+Alt+F now fills in a full-entry log (add them to templates.txt as lines like  +Break = Surveillance | Duty | NA | Break ).\n\nThe form can open anywhere, but keep it the same size.", T);
     });
 
@@ -199,7 +199,7 @@ internal static partial class ITrak
         }
         W("Fields", "SaveX", x);
         W("Fields", "SaveY", y);
-        Hands.Activity($"iTrak: Save button taught ({x},{y}) (new app)");
+        Hands.Activity($"iTrak: Save button taught ({x},{y})");
         Teach.Box("Saved. With tray > iTrak > Save after fill switched on, a completely filled daily log is saved for you (2 seconds' warning, Esc stops it).", T);
     });
 
@@ -284,7 +284,7 @@ internal static partial class ITrak
             Teach.Box("Couldn't save the spots to " + ITrakFile, T, true);
             return;
         }
-        Hands.Activity($"iTrak: incident report spots taught (daily log {dw}x{dh}, Incident File {iw}x{ih}) (new app)");
+        Hands.Activity($"iTrak: incident report spots taught (daily log {dw}x{dh}, Incident File {iw}x{ih})");
         Teach.Box($"Saved. With a daily log open, {Hotkeys.LabelOf("incident")} now opens and fills an incident report.\n\nYou can close this empty Incident File without saving. Keep the windows the same size they are now.", T);
     });
 
@@ -325,7 +325,7 @@ internal static partial class ITrak
         }
         W("Audit", "StartX", x);
         W("Audit", "StartY", y);
-        Hands.Activity("iTrak: audit Start spot taught (new app)");
+        Hands.Activity("iTrak: audit Start spot taught");
         Teach.Box("Saved. ;audit now types Audit Start (the form's From) as well as Audit End, so the Duration is exactly 20:00.", T);
     });
 
@@ -425,7 +425,7 @@ internal static partial class ITrak
             Teach.Box("Couldn't save the spots to " + ITrakFile, T, true);
             return;
         }
-        Hands.Activity($"iTrak: audit spots taught (Audit window {cw}x{ch}, Requested By route {n} clicks) (new app)");
+        Hands.Activity($"iTrak: audit spots taught (Audit window {cw}x{ch}, Requested By route {n} clicks)");
         Teach.Box($"Saved (Requested By route: {n} click{(n == 1 ? "" : "s")}).\n\nNow open an audit, pick the employee on its Audit tab and copy their number, then type ;audit. Enter fills the Detail tab; you check it and Save.\n\nKeep the Audit window the same size and in the same place it is now (the Requested By clicks are measured from it).", T);
     });
 }

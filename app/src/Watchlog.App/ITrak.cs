@@ -176,7 +176,7 @@ internal static partial class ITrak
         Hands.MoveMouse(ox, oy);
         if (count)
             Toast.Show("New daily log", 1000);
-        Hands.Activity($"iTrak: new daily log clicked ({n} click{(n == 1 ? "" : "s")}, window {cw}x{ch}){(src == "team" ? " (team setup)" : "")} (new app)");
+        Hands.Activity($"iTrak: new daily log clicked ({n} click{(n == 1 ? "" : "s")}, window {cw}x{ch}){(src == "team" ? " (team setup)" : "")}");
         if (count)
             Runner.Count("", 0, "iTrak new daily log", n);
         return n;
@@ -218,7 +218,7 @@ internal static partial class ITrak
             if (win == IntPtr.Zero)
             {
                 Toast.Show("The new daily log window didn't open. Nothing was filled in.", 4000);
-                Hands.Activity($"Full-entry log {e.Name}: no new Daily Log Entry window appeared within {wait} ms (new app)");
+                Hands.Activity($"Full-entry log {e.Name}: no new Daily Log Entry window appeared within {wait} ms");
                 return;
             }
             Thread.Sleep(Hands.SpeedMs("ITrak", "EntrySettle", 600, 150));
@@ -227,7 +227,7 @@ internal static partial class ITrak
         if (!Hands.Activate(win, 3000))
         {
             Toast.Show("Couldn't bring the daily log to the front. Nothing was filled in.", 4000);
-            Hands.Activity($"Full-entry log {e.Name}: couldn't activate the Daily Log Entry window (new app)");
+            Hands.Activity($"Full-entry log {e.Name}: couldn't activate the Daily Log Entry window");
             return;
         }
         int w0 = f["W"], h0 = f["H"];
@@ -243,14 +243,14 @@ internal static partial class ITrak
             if (!Hands.Spot(win, f[k + "X"], f[k + "Y"], w0, h0, out var x, out var y) || !Hands.OnScreen(x, y))
             {
                 Toast.Show($"The iTrak window is too small for the {k} spot (or off the screen). Stopped.", 4000);
-                Hands.Activity($"Full-entry log {e.Name}: stopped before {k} (spot outside the window) (new app)");
+                Hands.Activity($"Full-entry log {e.Name}: stopped before {k} (spot outside the window)");
                 return;
             }
             // ;face closes its form just before this runs, so focus can still be on the form or Edge: take it back once more
             if (Native.GetForegroundWindow() != win && !Hands.Activate(win, 1500))
             {
                 Toast.Show($"iTrak lost the front. Stopped before {k}.", 3000);
-                Hands.Activity($"Full-entry log {e.Name}: stopped before {k} (iTrak lost the front) (new app)");
+                Hands.Activity($"Full-entry log {e.Name}: stopped before {k} (iTrak lost the front)");
                 return;
             }
             Hands.ClickAt(x, y);
@@ -282,7 +282,7 @@ internal static partial class ITrak
             if (!f.ContainsKey("EndNowX"))
             {
                 Toast.Show("End Time's Now button isn't taught yet: tray > iTrak > Teach the daily log fields teaches it.", 5000);
-                Hands.Activity($"Full-entry log {e.Name}: End Time Now not clicked (not taught) (new app)");
+                Hands.Activity($"Full-entry log {e.Name}: End Time Now not clicked (not taught)");
             }
             else if (Hands.Spot(win, f["EndNowX"], f["EndNowY"], w0, h0, out var x, out var y) && Hands.OnScreen(x, y) && Native.GetForegroundWindow() == win)
             {
@@ -292,7 +292,7 @@ internal static partial class ITrak
                 Hands.SpeedWait(120, 40);
             }
             else
-                Hands.Activity($"Full-entry log {e.Name}: End Time Now not clicked (spot outside the window or window lost the front) (new app)");
+                Hands.Activity($"Full-entry log {e.Name}: End Time Now not clicked (spot outside the window or window lost the front)");
         }
         bool saved = false;
         if (SaveAfterFillOn())
@@ -300,7 +300,7 @@ internal static partial class ITrak
             if (!f.ContainsKey("SaveX"))
                 Toast.Show("Save after fill is on, but the Save button isn't taught: tray > iTrak > Teach the Save button.", 4000);
             else if (e.Location == "" || e.Topic == "" || e.Reference == "" || e.Synopsis == "")
-                Hands.Activity($"Full-entry log {e.Name}: not saved (a box is left for you to fill in) (new app)");
+                Hands.Activity($"Full-entry log {e.Name}: not saved (a box is left for you to fill in)");
             else if (SaveClick(win, f, e.Name))
             {
                 clicks++;
@@ -312,7 +312,7 @@ internal static partial class ITrak
             Break.Begin(win);
         Toast.Show(saved ? "Filled in and saved: " + e.Name : "Filled in: " + e.Name, 1500);
         Hands.Activity($"Full-entry log {e.Name}: filled in ({keys} keystrokes and {clicks} clicks counted as saved; "
-            + $"{(Environment.TickCount64 - t0) / 1000.0:0.0} s, of which {tWin / 1000.0:0.0} s for the new log window; speed {Hands.SpeedLevel()}) (new app)");
+            + $"{(Environment.TickCount64 - t0) / 1000.0:0.0} s, of which {tWin / 1000.0:0.0} s for the new log window; speed {Hands.SpeedLevel()})");
         Runner.Count("log", keys, "Full log: " + e.Name, clicks, startedAt);
         Runner.WriteJournal("Full log: " + e.Name, "Location: " + e.Location + "\nTopic: " + e.Topic + "\nReference: " + e.Reference + "\nSynopsis: " + e.Synopsis, keys);
     }
@@ -327,24 +327,24 @@ internal static partial class ITrak
             if (Hands.KeyDown(0x1B))
             {
                 Toast.Show("Not saved (Esc)", 1500);
-                Hands.Activity($"Full-entry log {name}: Save stopped with Esc (new app)");
+                Hands.Activity($"Full-entry log {name}: Save stopped with Esc");
                 return false;
             }
             Thread.Sleep(50);
         }
         if (Native.GetForegroundWindow() != win)
         {
-            Hands.Activity($"Full-entry log {name}: not saved (iTrak lost the front) (new app)");
+            Hands.Activity($"Full-entry log {name}: not saved (iTrak lost the front)");
             return false;
         }
         if (!Hands.Spot(win, f["SaveX"], f["SaveY"], f["W"], f["H"], out var x, out var y) || !Hands.OnScreen(x, y))
         {
-            Hands.Activity($"Full-entry log {name}: not saved (Save spot outside the window) (new app)");
+            Hands.Activity($"Full-entry log {name}: not saved (Save spot outside the window)");
             return false;
         }
         Hands.ClickAt(x, y);
         Hands.SpeedWait(120, 40);
-        Hands.Activity($"Full-entry log {name}: Save clicked (new app)");
+        Hands.Activity($"Full-entry log {name}: Save clicked");
         return true;
     }
 }

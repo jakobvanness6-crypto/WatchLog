@@ -68,7 +68,7 @@ internal static partial class AlertGrid
             Teach.Box("Couldn't save the clicks to " + File, T, true);
             return;
         }
-        Hands.Activity($"Alert Grid: clicks taught (row {rowx},{rowy}  menu {dx},{dy}  submit {bx - ar.X},{by - ar.Y}  window {gw}x{gh}) (new app)");
+        Hands.Activity($"Alert Grid: clicks taught (row {rowx},{rowy}  menu {dx},{dy}  submit {bx - ar.X},{by - ar.Y}  window {gw}x{gh})");
 
         if (!Teach.Wait("4 of 6\nNow click Submit. When the 'Acknowledgement Successful' box shows, hover over its OK button and press F8 (or Ctrl+Alt+Shift+A)   (do NOT click it yet)"))
             return;
@@ -82,7 +82,7 @@ internal static partial class AlertGrid
         var okr = Win.Rect(ok);
         Ini.Write(File, "Clicks", "OkX", (kx - okr.X).ToString());
         Ini.Write(File, "Clicks", "OkY", (ky - okr.Y).ToString());
-        Hands.Activity($"Alert Grid: OK button taught ({kx - okr.X},{ky - okr.Y}) (new app)");
+        Hands.Activity($"Alert Grid: OK button taught ({kx - okr.X},{ky - okr.Y})");
 
         if (!Teach.Wait("5 of 6\nClick OK. Then hover over the little button that clears the acknowledged alerts and press F8 (or Ctrl+Alt+Shift+A)   (do NOT click it yet)"))
             return;
@@ -98,7 +98,7 @@ internal static partial class AlertGrid
         Ini.Write(File, "Clicks", "ClearY", (cy - gy).ToString());
         Ini.Write(File, "Clicks", "GridW", gw.ToString());
         Ini.Write(File, "Clicks", "GridH", gh.ToString());
-        Hands.Activity($"Alert Grid: clear-acknowledged button taught ({cx - gx},{cy - gy}) (new app)");
+        Hands.Activity($"Alert Grid: clear-acknowledged button taught ({cx - gx},{cy - gy})");
 
         // step 6: the box that says there are no more alerts (Ctrl+Alt+Esc skips it)
         if (!Teach.Wait("6 of 6\nNow click that button. When the box about there being no more alerts shows, hover over its button and press F8 (or Ctrl+Alt+Shift+A)   (do NOT click it yet; Ctrl+Alt+Esc skips this step)"))
@@ -117,7 +117,7 @@ internal static partial class AlertGrid
             Ini.Write(File, "Clicks", "NoMoreX", (nx - gx).ToString());
             Ini.Write(File, "Clicks", "NoMoreY", (ny - gy).ToString());
             Ini.DeleteKey(File, "Clicks", "NoMoreBox");
-            Hands.Activity($"Alert Grid: no-more-alerts button taught inside the window ({nx - gx},{ny - gy}) (new app)");
+            Hands.Activity($"Alert Grid: no-more-alerts button taught inside the window ({nx - gx},{ny - gy})");
         }
         else if (nt != "")
         {
@@ -125,7 +125,7 @@ internal static partial class AlertGrid
             Ini.Write(File, "Clicks", "NoMoreX", (nx - wr.X).ToString());
             Ini.Write(File, "Clicks", "NoMoreY", (ny - wr.Y).ToString());
             Ini.Write(File, "Clicks", "NoMoreBox", nt);
-            Hands.Activity($"Alert Grid: no-more-alerts box taught ({nt}, button {nx - wr.X},{ny - wr.Y}) (new app)");
+            Hands.Activity($"Alert Grid: no-more-alerts box taught ({nt}, button {nx - wr.X},{ny - wr.Y})");
         }
         else
             Teach.Box("That box wasn't open. This step isn't saved.", T, true);
@@ -159,7 +159,7 @@ internal static partial class AlertGrid
             return;
         }
         Ini.Write(File, "Clicks", "MenuLine", line.ToString());
-        Hands.Activity("Alert Grid: menu line set to " + line + " (new app)");
+        Hands.Activity("Alert Grid: menu line set to " + line + "");
     }
 
     /// <summary>Puts this PC's taught clicks in alertgrid.ini in the team folder under this PC's screen scaling. Numbers only.</summary>
@@ -201,7 +201,7 @@ internal static partial class AlertGrid
             Teach.Box("Couldn't write to the team folder:\n" + ex.Message + "\n\nIf OneDrive is syncing, try again in a moment.", T, true);
             return;
         }
-        Hands.Activity($"Alert Grid: shared this PC's clicks with the team ({scale}% scaling) (new app)");
+        Hands.Activity($"Alert Grid: shared this PC's clicks with the team ({scale}% scaling)");
         Teach.Box("Shared. PCs that haven't been taught now clear alerts with these clicks (once OneDrive has synced the team folder).\n\nA PC with different screen scaling still needs its own teach, and can share it the same way.", T);
     });
 }

@@ -10,28 +10,46 @@ namespace Watchlog.App;
 /// <summary>
 /// Updates from the team folder, going back, and the skipped version (TeamProgramFile,
 /// UpdateWaiting, CheckForUpdate, UpdateFrom, GoBackVersion, SkippedVersion in Watchlog.ahk).
-/// Whoever looks after the tool puts the new "Watchlog Preview.exe" in the same folder as the
+/// Whoever looks after the tool puts the new "Watchlog.exe" in the same folder as the
 /// team templates (or in the folder you pick under Settings > Updates). It only ever updates
 /// from that one folder, keeps the old exe as a backup, and never touches settings.
+/// Versions are numbered 4.0.0, 4.0.1 ... (the test builds before 4.0.0 were "4.0 preview N";
+/// those count as older than any 4.0.x).
 /// </summary>
 internal static class Updater
 {
-    private const string ExeName = "Watchlog Preview.exe";
+    private const string ExeName = "Watchlog.exe";
     private static string Me => Environment.ProcessPath ?? "";
     private static string Data => Hands.Data.Paths.Data;
     private static string LastUsed => Path.Combine(Data, "last used.ini");
     private static string? _offered;
 
-    /// <summary>This build's preview number (the "14" of 4.0 preview 14).</summary>
-    public static int Mine { get; } = PreviewOf(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "");
+    /// <summary>This build's version as it is shown, like 4.0.0.</summary>
+    public static string Text { get; } = Clean(Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "");
 
-    public static int PreviewOf(string version) => Regex.Match(version, @"preview\s*(\d+)", RegexOptions.IgnoreCase) is { Success: true } m ? int.Parse(m.Groups[1].Value) : 0;
+    /// <summary>This build's version as a number to compare (4.0.0 = 40000; the old 4.0 preview 22 = 22).</summary>
+    public static int Mine { get; } = Number(Text);
+
+    private static string Clean(string v) => v.Split('+')[0].Trim();
+
+    /// <summary>"4.0.1" = 40001, "4.0 preview 22" (or a bare "22") = 22, anything else = 0.</summary>
+    public static int Number(string version)
+    {
+        if (Regex.Match(version, @"preview\s*(\d+)", RegexOptions.IgnoreCase) is { Success: true } p)
+            return int.Parse(p.Groups[1].Value);
+        if (Regex.Match(version.Trim(), @"^(\d+)\.(\d+)\.(\d+)") is { Success: true } m)
+            return int.Parse(m.Groups[1].Value) * 10000 + int.Parse(m.Groups[2].Value) * 100 + int.Parse(m.Groups[3].Value);
+        return int.TryParse(version.Trim(), out var n) ? n : 0;
+    }
+
+    /// <summary>A version number the way people read it: 4.0.1, or 4.0 preview 22 for the old test builds.</summary>
+    public static string Display(int n) => n >= 10000 ? $"{n / 10000}.{n / 100 % 100}.{n % 100}" : "4.0 preview " + n;
 
     public static int FileVersion(string f)
     {
         try
         {
-            return File.Exists(f) ? PreviewOf(FileVersionInfo.GetVersionInfo(f).ProductVersion ?? "") : 0;
+            return File.Exists(f) ? Number(FileVersionInfo.GetVersionInfo(f).ProductVersion ?? "") : 0;
         }
         catch (IOException)
         {
@@ -68,22 +86,22 @@ internal static class Updater
         if (!Waiting(out var v))
         {
             if (manual)
-                Toast.Box(TeamFile() == "" ? "There's no team folder (no team templates file is picked), so updates are only offered from a folder of your own.\n\nSet one under Settings > Updates." : "This PC is up to date (4.0 preview " + Mine + ").", "Watchlog update");
+                Toast.Box(TeamFile() == "" ? "There's no team folder (no team templates file is picked), so updates are only offered from a folder of your own.\n\nSet one under Settings > Updates." : "This PC is up to date (Watchlog " + Text + ").", "Watchlog update");
             return;
         }
         if (_offered == v.ToString() && !manual)
             return;
         _offered = v.ToString();
-        if (MessageBox.Show($"Watchlog preview {v} is in the team folder. This PC has preview {Mine}.\n\nUpdate now? It takes a few seconds. The old version is kept as a backup.",
+        if (MessageBox.Show($"Watchlog {Display(v)} is in the team folder. This PC has {Text}.\n\nUpdate now? It takes a few seconds. The old version is kept as a backup.",
                 "Watchlog update", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
         {
-            Hands.Activity($"Update to preview {v} offered, Later chosen (new app)");
+            Hands.Activity($"Update to {Display(v)} offered, Later chosen");
             return;
         }
         UpdateFrom(TeamFile(), v);
     }
 
-    private static string BackupFor(int n) => Path.Combine(Data, "Watchlog Preview " + n + " (backup).exe");
+    private static string BackupFor(int n) => Path.Combine(Data, "Watchlog " + Display(n) + " (backup).exe");
 
     private static void UpdateFrom(string f, int v)
     {
@@ -108,11 +126,11 @@ internal static class Updater
         }
         catch (Exception ex)
         {
-            Hands.Activity($"Update to preview {v} failed: {ex.Message} (new app)");
-            MessageBox.Show($"Couldn't update: {ex.Message}\n\nThis PC stays on preview {Mine}.", "Watchlog update", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Hands.Activity($"Update to {Display(v)} failed: {ex.Message}");
+            MessageBox.Show($"Couldn't update: {ex.Message}\n\nThis PC stays on {Text}.", "Watchlog update", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        Hands.Activity($"Updated from preview {Mine} to {v} from {f} (old copy kept: {backup}) (new app)");
+        Hands.Activity($"Updated from {Text} to {Display(v)} from {f} (old copy kept: {backup})");
         Restart();
     }
 
@@ -127,10 +145,11 @@ internal static class Updater
         string? best = null;
         int bestV = 0;
         if (Directory.Exists(Data))
-            foreach (var f in Directory.GetFiles(Data, "Watchlog Preview * (backup).exe"))
+            foreach (var f in Directory.GetFiles(Data, "Watchlog * (backup).exe"))
             {
-                var m = Regex.Match(Path.GetFileName(f), @"^Watchlog Preview (\d+) \(backup\)");
-                if (m.Success && int.Parse(m.Groups[1].Value) is var n && n < Mine && n > bestV)
+                // "Watchlog 4.0.1 (backup).exe", "Watchlog 4.0 preview 22 (backup).exe", or the older "Watchlog Preview 22 (backup).exe"
+                var m = Regex.Match(Path.GetFileName(f), @"^Watchlog (?:Preview )?(.+?) \(backup\)");
+                if (m.Success && Number(m.Groups[1].Value) is var n && n > 0 && n < Mine && n > bestV)
                 {
                     best = f;
                     bestV = n;
@@ -141,7 +160,7 @@ internal static class Updater
             Toast.Box("There is no earlier version kept on this PC. Watchlog keeps the old one each time it updates.", "Watchlog");
             return;
         }
-        if (MessageBox.Show($"Go back from preview {Mine} to preview {bestV}?\n\nWatchlog restarts on the older version, and preview {Mine} won't be offered again until you choose 'Offer the skipped update again' (tray > Advanced).",
+        if (MessageBox.Show($"Go back from {Text} to {Display(bestV)}?\n\nWatchlog restarts on the older version, and {Text} won't be offered again until you choose 'Offer the skipped update again' (tray > Advanced).",
                 "Watchlog", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         var keep = BackupFor(Mine);
@@ -165,11 +184,11 @@ internal static class Updater
         catch (Exception ex)
         {
             WinIniStore.Instance.DeleteKey(LastUsed, "Updates", "SkipPreview");
-            Hands.Activity($"Going back to preview {bestV} failed: {ex.Message} (new app)");
+            Hands.Activity($"Going back to {Display(bestV)} failed: {ex.Message}");
             MessageBox.Show("Couldn't go back: " + ex.Message, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        Hands.Activity($"Went back from preview {Mine} to {bestV} (new app)");
+        Hands.Activity($"Went back from {Text} to {Display(bestV)}");
         Restart();
     }
 

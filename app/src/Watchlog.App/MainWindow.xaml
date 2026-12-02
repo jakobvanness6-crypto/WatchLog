@@ -21,7 +21,7 @@
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="Watchlog" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}"/>
-                        <TextBlock x:Name="VersionText" Text="4.0 preview" FontSize="11.5" Foreground="{DynamicResource SidebarDim}"/>
+                        <TextBlock x:Name="VersionText" Text="4.0" FontSize="11.5" Foreground="{DynamicResource SidebarDim}"/>
                     </StackPanel>
                 </StackPanel>
 

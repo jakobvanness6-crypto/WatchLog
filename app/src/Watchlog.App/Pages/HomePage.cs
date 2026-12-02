@@ -18,7 +18,7 @@ public sealed class HomePage : IPage
         if (d.Saved.First is null)
         {
             // nothing counted yet on this PC: a short start for a new operator
-            var start = new StackPanel();
+            var getStarted = new StackPanel();
             foreach (var line in new[]
             {
                 "Type a code word like ;interior in any program and the whole log appears. Codes that need details open a small form first.",
@@ -28,14 +28,14 @@ public sealed class HomePage : IPage
             {
                 var t = Ui.Text("•  " + line, 14);
                 t.Margin = new Thickness(0, 0, 0, 8);
-                start.Children.Add(t);
+                getStarted.Children.Add(t);
             }
             var bar = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             bar.Children.Add(Ui.MakeButton("Take the two-minute tutorial", (_, _) => Tutorial.Show(window), on: true));
             bar.Children.Add(Ui.MakeButton("Add my logins", (_, _) => window.GoTo("logins")));
             bar.Children.Add(Ui.MakeButton("Team setup", (_, _) => window.GoTo("team")));
-            start.Children.Add(bar);
-            page.Children.Add(Ui.Section("Getting started", start));
+            getStarted.Children.Add(bar);
+            page.Children.Add(Ui.Section("Getting started", getStarted));
         }
 
         var saved = d.Saved;

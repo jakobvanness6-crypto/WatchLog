@@ -106,7 +106,7 @@ internal static class Tutorial
             Open = false;
             win.Close();
             if (first)
-                Hands.Activity("Tutorial finished on this PC (new app)");
+                Hands.Activity("Tutorial finished on this PC");
         }
 
         practice.TextChanged += (_, _) =>

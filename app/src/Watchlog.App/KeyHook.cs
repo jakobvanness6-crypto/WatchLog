@@ -92,7 +92,7 @@ internal static class KeyHook
         Stop();
         Unpark();
         Ini.Write(OwnFile, "Triggers", "TakeOver", "no");
-        Hands.Activity("New app: typed code words given back to Watchlog");
+        Hands.Activity("Typed code words off (given back to the old Watchlog if it is here)");
     }
 
     /// <summary>
@@ -112,7 +112,7 @@ internal static class KeyHook
         Ini.Write(OwnFile, "Triggers", "WasInSettings", raw == None ? "(none)" : raw);
         Ini.Write(SettingsFile, "Triggers", "Prefix", Parked);
         Hotkeys.Park();
-        Hands.Activity("New app: Watchlog's code word prefix parked (" + Parked + ")");
+        Hands.Activity("Old Watchlog's code word prefix parked (" + Parked + ")");
     }
 
     /// <summary>Puts your Watchlog's prefix back the way it was.</summary>
@@ -126,7 +126,7 @@ internal static class KeyHook
             Ini.DeleteKey(SettingsFile, "Triggers", "Prefix");
         else
             Ini.Write(SettingsFile, "Triggers", "Prefix", was);
-        Hands.Activity("New app: Watchlog's code word prefix put back");
+        Hands.Activity("Old Watchlog's code word prefix put back");
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ internal static class KeyHook
         }
         catch (Exception ex)
         {
-            Hands.Activity("New app: code words not read again: " + ex.Message);
+            Hands.Activity("Code words not read again: " + ex.Message);
         }
     }
 
@@ -202,9 +202,9 @@ internal static class KeyHook
         _kb = SetWindowsHookEx(WH_KEYBOARD_LL, KbProc, mod, 0);
         _mouse = SetWindowsHookEx(WH_MOUSE_LL, MouseProc, mod, 0);
         if (_kb == IntPtr.Zero)
-            Hands.Activity("New app: Windows wouldn't let it watch typing (error " + Marshal.GetLastWin32Error() + ")");
+            Hands.Activity("Windows wouldn't let Watchlog watch typing (error " + Marshal.GetLastWin32Error() + ")");
         else
-            Hands.Activity("New app: typed code words on (" + Count + " code words)");
+            Hands.Activity("Typed code words on (" + Count + " code words)");
     }
 
     public static void Stop()

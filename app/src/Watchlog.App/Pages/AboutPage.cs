@@ -12,10 +12,7 @@ public sealed class AboutPage : IPage
 
     public UIElement Build(AppData d, MainWindow window)
     {
-        var version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "4.0 preview";
-        var plus = version.IndexOf('+');
-        if (plus > 0)
-            version = version[..plus];
+        var version = Updater.Text;
 
         var page = new StackPanel();
         page.Children.Add(Ui.Header("About Watchlog", "Watchlog " + version));
