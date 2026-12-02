@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Watchlog 4 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Watchlog.App</RootNamespace>
+    <AssemblyName>Watchlog</AssemblyName>
+    <ApplicationIcon>..\..\..\Watchlog.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>4.0.0</Version>
+    <InformationalVersion>4.0.0</InformationalVersion>
+    <Product>Watchlog</Product>
+    <Description>Watchlog</Description>
+    <Copyright>Jakob Blair Vanness</Copyright>
+    <!-- Lets the windows part build on any computer (the zip is still Windows only) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinForms is only used for the tray icon; keep its names (Button, MessageBox...) out of the WPF code -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\..\Watchlog.ico" Link="Assets\Watchlog.ico" />
+    <!-- Starter files a new operator gets on first start, and the guide a copy to share carries -->
+    <EmbeddedResource Include="..\..\starter\templates.txt" LogicalName="templates.txt" />
+    <EmbeddedResource Include="..\..\READ ME - Watchlog.txt" LogicalName="READ ME - Watchlog.txt" />
+    <EmbeddedResource Include="..\..\..\LICENCE.txt" LogicalName="LICENCE.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Watchlog.Core\Watchlog.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,47 @@
+# Builds and tests the new Watchlog app (app/) on Windows, and makes the zip
+# to download from the run's page (Artifacts). The AutoHotkey Watchlog is
+# not touched by this.
+name: New app
+
+on:
+  push:
+    paths:
+      - "app/**"
+      - "Watchlog.ico"
+      - ".github/workflows/new-app.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build the exe (one file, nothing to install)
+        run: >
+          dotnet publish app/src/Watchlog.App/Watchlog.App.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none -o out
+
+      - name: Automatic tests
+        run: dotnet test app/tests/Watchlog.Core.Tests/Watchlog.Core.Tests.csproj -c Release
+
+      - name: Make the zip folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force zip | Out-Null
+          Copy-Item "out/Watchlog.exe" "zip/Watchlog.exe"
+          Copy-Item "app/READ ME - Watchlog.txt" zip/
+          Copy-Item LICENCE.txt zip/
+          Get-ChildItem zip | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Watchlog
+          path: zip/
+          retention-days: 30
