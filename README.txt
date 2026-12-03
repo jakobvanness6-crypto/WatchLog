@@ -1,5 +1,5 @@
 =======================================================================
-  WATCHLOG  v3.35.2  -  README
+  WATCHLOG  v3.40.4  -  README
   Shortcuts for surveillance log entries, logins and shift start/end
 =======================================================================
 Copyright (c) 2026 Jakob Blair Vanness. All rights reserved.
@@ -7,6 +7,29 @@ Watchlog is used only with the copyright holder's permission. No
 copying, sharing, changing or redistributing it, in whole or in part,
 without written permission. Provided "as is", without warranty. The
 full licence is in LICENCE.txt (and tray menu > About Watchlog).
+
+=======================================================================
+  WATCHLOG 4.0 (2026-12-02): Watchlog is now a new app
+=======================================================================
+Watchlog 4.1.0 (Watchlog.exe, a C# / .NET 10 program, draft PRs #32, #34,
+#35 and #36 (4.1.0: smoother auto-fill, see READ ME - Watchlog.txt); earlier test builds were called "Watchlog Preview") now does everything this README describes for the
+AutoHotkey Watchlog v3.40.4: the quick picker, call pad, typed code words,
+iTrak and Audit fills, Alert Grid clear, shift start/end, logins (kept in
+Windows Credential Manager), count sheet, incident reports, backups,
+updates from the team folder, team setup, tutorial, pause/restart keys.
+It reads the same files (settings.ini, templates.txt, itrak.ini,
+alertgrid.ini, activity.log), so nothing has to be set up twice.
+Jakob has switched the old Watchlog off on his bay; it is kept until he
+signs off. Everything below is still correct for the old program and is
+the reference for how each feature behaves. Not yet confirmed on a bay:
+start/end of shift, logins in general, count sheet, teach screens,
+updates, team setup, backups/restore, tutorial. Test list:
+"new app/Watchlog Preview - Test list.md". Function-by-function map:
+"new app/Watchlog - Every function accounted for.md".
+Signing: the exe is unsigned. Jakob is looking at a paid code-signing
+service; signing does not remove the Windows "run this file?" prompt
+(that came from a OneDrive-targeted Startup shortcut, fixed).
+
 
 
 Watchlog (called Log Templates before v3.0.1) runs quietly in the
@@ -19,8 +42,9 @@ Click the teal icon (or press Ctrl+Alt+M) for the Watchlog home window:
 every feature as a button with a picture, each showing its shortcut.
 Right-click the icon for the menu (section 11).
 
-Can't remember a trigger?  Ctrl+Alt+Space  finds a template by name or
-any word in it (see section 3).
+Can't remember a trigger?  Ctrl+Alt+Space  finds a template by name,
+first letters (cd = Card Destruction) or any word in it, with your
+pinned and recent ones on top (see section 3).
 Quickest way to see everything on your PC:  Ctrl+Alt+H  (cheat sheet).
 The cheat sheet is built from the templates and settings on that PC,
 so it always matches what's set up there.
@@ -113,8 +137,9 @@ couple of seconds. No need to press anything.
 -----------------------------------------------------------------------
  2. HOTKEYS  (hold Ctrl+Alt and press the key)
 -----------------------------------------------------------------------
-  Ctrl+Alt+Space    Find a template: type part of its name or any word
-                    in it, then Enter. See section 3.
+  Ctrl+Alt+Space    Find a template (the quick picker): type part of its
+                    name, its first letters or any word in it, then
+                    Enter. Ctrl+P pins one. See section 3.
   Ctrl+Alt+H        Cheat sheet (laid out in three columns since v3.15.0):
                     every template, login, app and hotkey on this PC.
   Ctrl+Alt+M        Watchlog home (v3.10.0): one window with a button for
@@ -240,6 +265,9 @@ couple of seconds. No need to press anything.
                     synopsis is the bay entered at the start of shift (v3.20.2); {Bay?} always
                     asks which bay and keeps the answer for the shift (v3.20.3).
   Ctrl+Alt+Shift+E  Click End Time Now in the daily log in front (v3.29.0)
+  Ctrl+Alt+T        (v3.39.0) COUNT SHEET: stamp the next soft count line with the time
+                    now, typed where the cursor is. Ctrl+Alt+Shift+T shows the sheet.
+                    See COUNT SHEET in section 19.
   Ctrl+Alt+Shift+N  Incident report from the open daily log (v3.33.0, section 19)
   Ctrl+Alt+Shift+R  Repeat the last full-entry log (new daily log, same boxes) (v3.28.0)
   Ctrl+Alt+Shift+F  Teach the four spots once per PC: open a new, empty daily log in iTrak,
@@ -318,14 +346,34 @@ Templates paste the text, and your clipboard is put back the way it was
 afterwards.
 
 CAN'T REMEMBER A TRIGGER?  Ctrl+Alt+Space  (or tray menu > Find a template)
-  A search box opens with every template listed. Type part of a name
-  (jack), a trigger (;bv), or any word from the log (ambulance,
-  defective, trespass) and the list narrows as you type.
+  A search box opens with every template listed, and the full-entry
+  daily logs (the Ctrl+Alt+F list) too. Type part of a name (jack), a
+  trigger (;bv), the first letters of a name (cd = Card Destruction,
+  td = Table Drop), or any word from the log (ambulance, defective,
+  trespass) and the list narrows as you type. The ones you use most
+  get a small push up the list.
+  With nothing typed (v3.36.0):
+    first          your pinned ones, marked with a star
+    then           the last 10 you ran, from anywhere (code word, this
+                   finder, the call pad, Ctrl+Alt+F), marked "Recent"
+    then           the full-entry daily logs (Break, Table Drop ...)
+    then           the code word templates
     Up / Down      choose a template (PgUp / PgDn jump 10)
     Enter          insert it where you were typing, exactly as if you'd
                    typed its trigger (a form opens if it has blanks).
+                   A full-entry log opens a new daily log in iTrak and
+                   fills it in, the same as Ctrl+Alt+F.
                    Double-clicking a template does the same.
+    Ctrl+P         pin the one picked, or unpin it
     Esc            close without inserting
+  Compact (tick at the bottom): just the box and the list, no preview.
+  Remembered on this PC.
+  Pins are kept in "picker pins.txt" beside templates.txt, so OneDrive
+  takes them to your other bays. The recent list and how often each was
+  used are kept on this PC only (%LOCALAPPDATA%\Watchlog\picker.ini).
+  Both hold names only (like ;card or Break): never the filled-in text,
+  never a password. Logins are never listed, and Watchlog never types
+  anything into the search box.
   Below the list it shows the wording, with the blanks in [brackets],
   and the trigger to type next time so you can skip the search.
   Typing a whole trigger in the search box runs it straight away, just
@@ -387,8 +435,6 @@ were typing.
       ATM amount      (;mfill) fills in 100,000 when you pick an ATM;
                       type over it if it's different
       Bay box         remembers the bay you typed last time
-      Step box        (;countstep) opens on the step after the last one
-                      you used, and wraps back to the start
   - "a/an" in a template picks the right word for what follows it
     ("an employee", "a guest").
   - Several in one log (;bv): fill in the first machine and press
@@ -411,9 +457,10 @@ were typing.
 -----------------------------------------------------------------------
 Forms (open a form):
   ;jack         Supervisor jackpot: amount, machine, window #, time paid
-  ;audit        Employee audit: type, employee # (clip), from now to
-                now+20, location, area audited (v3.34.0: fills the
-                iTrak Audit window, see section 19)
+  ;audit        Employee audit: type, employee # (clip), from now,
+                location, area audited. The end time isn't asked: it is
+                always 20 minutes after From (v3.40.1). Fills the
+                iTrak Audit window (v3.34.0, see section 19)
   ;medical      Medical: employee/guest, location, what the review
                 showed, outcome (pick one)
   ;evict        Trespass: location, reason, length
@@ -437,10 +484,8 @@ Forms (open a form):
   ;aml          AML alert: alert #, machine, time (now)
   ;firm         NRT firmware check: department/title (starts as Operations Supervisor), location/NRT # (n2 becomes NRT2), DUB # (with the fixed shot note)
   ;maint        Machine maintenance
-  ;countstep    Soft count step (time now, opens on the next step)
-  ;counttables  Soft count: table totals
-  ;countslots   Soft count: slots total
-  ;countpull    Soft count: emergency pull
+  ;count        Soft count: opens the count sheet (v3.39.0; Ctrl+Alt+T stamps the
+                next line). Replaces ;countstep ;counttables ;countslots ;countpull.
   ;badge        Pass 17-01 to 17-09: contractor employee (type the company over XXXXX) or interview
   ;account      Account review: account # (the # stays if left empty)
   ;refuse       Refused entry: how many patrons (one to 5, or type
@@ -568,7 +613,11 @@ What happens, in order (about 20 seconds):
      no tabs are searched for. The addresses are FaceUrl and CitrixUrl
      in settings.ini (also in Settings); blank FaceUrl = not opened.
   5. It puts your saved window layout back, then brings the Edge window
-     with the Citrix page to the front.
+     with the Citrix page to the front. For 2 minutes after that
+     (v3.35.3) it keeps SDS in its saved spot: when SDS swaps its login
+     screen for the main screen, opens a new window, or lands on the
+     Alert Grid's spot, it is put back. If you drag SDS yourself it is
+     left alone. Same for 1 minute after the hourly SDS sign-in.
   6. If anything couldn't be found, a message lists it.
 
 Still manual: launching iTrak itself from the Citrix page (its launch
@@ -661,6 +710,22 @@ TIME SAVED (tray > Time saved, or the Time saved button in Ctrl+Alt+J)
   length of what went in, minus what you typed (the shortcut, what you
   put in the boxes, one Tab or Enter per box). A box left blank saves
   nothing. Time is worked out at 40 words a minute (200 keystrokes).
+  Clicks too (v3.35.5): the clicks and menu picks Watchlog does for you
+  are counted apart, in a Clicks column, and each one adds half a
+  second (settings.ini [TimeSaved] SecondsPerClick=). Only the clicks
+  you would make by hand on the normal path: an Alert Grid clear is 5
+  to 7 (row, right-click, menu line, Submit, OK, clear button, no more
+  alerts box), a new iTrak daily log its taught clicks, a full-entry
+  log 1 per box plus Now, an incident 1 for Create Incident plus 1 per
+  box, ;audit 1 per box plus each Requested By click, an app switch 1.
+  Retries, waiting for windows and the mouse going back aren't counted.
+  Earlier days get a cautious estimate once, when v3.35.5 first starts
+  (see section 19).
+  Autocorrect too (v3.36.1): a word in your autocorrect list that
+  expands (at least 3 letters longer than what you typed) counts the
+  letters it adds, in every program, the call pad and the forms. Plain
+  spelling fixes add nothing. The Autocorrect column counts the words;
+  the Autocorrect words button shows which ones pay off.
   The window shows this shift, today, the last 7 and 30 days, and
   everything since the first day, with a Copy report button.
   Ctrl+Alt+J shows this shift's time saved at the top.
@@ -731,6 +796,7 @@ and the less-used items sit in sub-menus):
   Shift count                   Exact tally of this shift, item by item
                                 (see SHIFT COUNT in section 10)
   Shift dashboard               Same as Ctrl+Alt+Shift+D (v3.16.0)
+  Count sheet                   Same as Ctrl+Alt+Shift+T (v3.39.0)
   Change break time...          Set the break minutes used this shift by
                                 hand (v3.33.2). See BREAK TIME TRACKER.
   Start of shift                Same as Ctrl+Alt+L
@@ -763,7 +829,8 @@ and the less-used items sit in sub-menus):
                                 (15), Make a copy to share (16), Edit
                                 templates / my templates / settings /
                                 the autocorrect list in Notepad, Open
-                                Watchlog folder, Choose my own update
+                                Watchlog folder, Check start with
+                                Windows (v3.35.4), Choose my own update
                                 folder, Back up my settings and templates
                                 now, Restore from a backup..., Go back to
                                 the previous version... (v3.28.0), Pause
@@ -799,6 +866,8 @@ CUSTOMIZE WATCHLOG  (v3.21.0: tray menu > Customize Watchlog, or the Customize b
   - Speed and timing: the waits for Alert Grid (between clicks, for Select All) and iTrak
     (between clicks, for a new log, after the form opens). Standard values are shown;
     "Back to the standard values" clears them. settings.ini [AlertGrid] and [ITrak].
+    The overall level (Normal / Fast / Fastest) is tray > iTrak > Speed (v3.38.1): a
+    number typed here is used as written at every level.
   - Logins and reminders, Caps Lock, journal, updates: open Settings on the right tab.
   Settings, the template editor and the autocorrect editor all still work as before.
 
@@ -904,7 +973,7 @@ instructions; the short version:
   - Start every trigger with ; and use no spaces in it.
   - No trigger can be the start of another one, because it would fire
     before you finish typing the longer one (that's why the soft count
-    step is ;countstep, not ;count). The script tells you if two clash.
+    step used to be ;countstep, not ;count). The script tells you if two clash.
   - Don't start a trigger with ;t ;dd or ;dt (those are the stamps).
     The script skips such lines and tells you.
   - (Name) is optional. It shows on the form and the cheat sheet.
@@ -917,6 +986,8 @@ Blanks (any of these makes the template a form):
   {Outcome: pick | A | B}      list you must pick from
   {From: now}                  time box filled with the time now
   {To: now+20}                 time box filled with now + 20 minutes
+  {To: after From}             not asked: From + 20 minutes (settings.ini
+                               [ITrak] AuditMinutes), past midnight too (v3.40.1)
   {Time paid: time}            time box (2130 becomes 21:30)
   {Amount: money}              10000 becomes 10,000
   {Match: percent}             67 becomes 67%
@@ -998,6 +1069,42 @@ TEAM TEMPLATES (one shared file for everyone)
     asks first, and SharePoint's permissions decide whether you can.
     Tray menu > Advanced > Edit team templates in Notepad opens it too.
   Tip: right-click the synced folder > "Always keep on this device".
+
+TEAM SETUP AND team-settings.ini  (v3.37.0)
+  Tray menu > Advanced > Team setup shows, with green, amber and red
+  dots, what this PC has from the team: the team folder reachable, the
+  team templates and team-settings.ini found, Alert Grid and iTrak spots
+  (taught here, or shared for this screen scaling), saved passwords, the
+  screen scaling and the version.
+  - Pick the team folder: one button sets the shared templates and the
+    shared update folder together (Shared= in settings.ini). If a
+    folder with a templates.txt and "Watchlog" in its name, or a
+    team-settings.ini next to it, is in OneDrive, Watchlog offers it
+    (a new operator is offered it on first run).
+  - Set up a team folder (supervisor): pick an empty folder (a SharePoint
+    folder added to OneDrive); Watchlog puts templates.txt (the wording
+    this PC uses now), a team-settings.ini to fill in and Watchlog.exe
+    there. Nothing already in the folder is replaced, and your own
+    settings, logins and passwords are never copied.
+  - team-settings.ini sits next to the team templates.txt. It holds what is
+    the same for the whole team: [Paths] Browser (edge or chrome),
+    FaceUrl, CitrixUrl, CitrixTab, LaunchWait; [StartOfShift] Run1 to
+    Run9; [EndOfShift] Close; [SDS] ResignMinutes; [Break] Minutes; the
+    waits and date formats in [ITrak] and [AlertGrid]; and [Modules].
+    From v3.37.1 also [Journal], [Triggers] Prefix, [Layout], [Look],
+    [Forms], [CallPad], [Reminder], [TimeSaved], [Clock], [Taskbar] and
+    the [App1] to [App9] hotkeys (used when you have none of your own). A
+    line in your own settings.ini always wins over the team's, and a
+    value left out uses the one built into Watchlog.
+  - [Modules] (yes or no): CapsLockClears, NumpadCall, AutoEverywhere,
+    Clock, Previews, LayoutAfterStart. These extras start OFF for a NEW
+    operator (settings.ini made by v3.37.0 or later has NewOperator=yes
+    under [User]) unless the team file says yes. People who were already
+    using Watchlog keep everything on as before. Anyone can switch any of
+    them in the tray menu or Settings.
+  - Taught spots (Alert Grid, iTrak) are still per PC, and the passwords
+    too (Windows keeps them on that PC only). Sharing the spots for a
+    whole bay is planned for the next version.
 
 YOUR OWN TEMPLATES (my-templates.txt)
   In the template editor, pick "My own templates" at the top (or tray
@@ -1109,10 +1216,32 @@ Save it and it reloads itself.
   EntrySettle=     ms to let a new daily log finish drawing (default 600)
   RefuseIfResized= yes = don't click if iTrak is a different size than when
                    taught (default no)
+  SaveWarn=        ms of "Saving the log..." warning before Save after fill
+                   clicks Save (default 2000; Esc during it stops the save)
+
+[Speed]  (v3.38.1; tray > iTrak > Speed sets Level)
+  Level=           normal = the v3.38.0 waits, fast = built-in waits at 60%
+                   (default), fastest = at 40%. A number you set in [ITrak]
+                   is used as written at every level.
+  TypeDelay=       ms between keys when typing into iTrak (level: 20/12/8)
+  TypePress=       ms a key is held when typing into iTrak (level: 10/6/4)
 
 [SDS]
   ResignMinutes=   minutes after an SDS login before it signs back in
                    (default 62, 0 = off)
+
+[Bays]
+  PCNAME=          the bay of a PC, by its Windows name (v3.40.0). Filled in when
+                   you answer the bay question once; also read from
+                   team-settings.ini. Tray > Advanced > This PC's bay.
+
+[Tables]
+  OpenWord=        the word that means a table opened in a log (default Opened)
+  CloseWord=       ... and closed (default Closed). See section 19, v3.40.0.
+
+[Count]
+  NewLine=         before (default: a new line before each count sheet line
+                   but the first) or none. See COUNT SHEET in section 19.
 
 [Break]
   Minutes=         break time allowed per shift (default 60). See BREAK TIME
@@ -1130,6 +1259,10 @@ Save it and it reloads itself.
 
 [Layout]
   AfterStart=      no = Ctrl+Alt+L doesn't put the windows back (default yes)
+  SdsWatchSeconds= how long after Ctrl+Alt+L SDS is kept in its spot
+                   (default 120, 0 = off; v3.35.3)
+  SdsSpot=         x,y,w,h for SDS instead of the saved layout's SDS spot
+                   (blank = use the saved layout; v3.35.3)
 
 [Look]
   Dark=            yes = dark windows (default no; also tray > Dark look)
@@ -1233,6 +1366,15 @@ WINDOW LAYOUT (v3.7.0)
     layout also notes which one each window is (from the start of its
     title; the title itself isn't kept) and they can't swap spots. A
     layout saved before v3.19.3 asks once to be saved again.
+  - SDS after start of shift (v3.35.3): putting the layout back happens
+    before SDS has finished signing in, and SDS then opens its main screen
+    wherever Java likes (it landed on the Alert Grid's spot). So for 2
+    minutes Watchlog puts SDS back in its saved spot whenever it opens a
+    new window, changes screens, or sits over the Alert Grid's spot.
+    Needs a layout saved with BOTH SDS and Alert Grid open where you want
+    them. If the saved layout itself has SDS on the Alert Grid's spot, it
+    says so once: fix the windows and press Ctrl+Alt+Shift+S again.
+    The Activity log shows each move ("SDS spot: ...").
   - W is no longer free for an app hotkey ([AppN] Key=W is skipped).
 
 CAPS LOCK GUARD (v3.7.0)
@@ -1289,6 +1431,8 @@ YOUR OWN OTHER BAY PCs (script version)
   3. Double-click Watchlog.ahk. Then tray menu > Settings: tick
      "Start Watchlog when I sign in to Windows" and Save. (The
      Startup folder doesn't sync, so each PC needs this once.)
+     With the exe, the shortcut opens the installed copy on that PC,
+     never one in OneDrive (v3.35.4).
   4. Sign in to Edge with your work account once on that PC.
   5. The first time you use each login there, type its password once.
 
@@ -1372,8 +1516,394 @@ Something else broke
 
 
 -----------------------------------------------------------------------
- 19. NEWER FEATURES  (v3.12 to v3.35, newest first)
+ 19. NEWER FEATURES  (v3.12 to v3.40, newest first)
 -----------------------------------------------------------------------
+FACE WITH NO FORM  (v3.40.4)
+  - ;face goes straight in when the alert # and match % were both copied in the last
+    two minutes: new daily log, everything filled, End Time Now clicked, no form.
+  - The form still opens when something is missing, or when the copied alert # is the
+    SAME as or LOWER than the last one logged (so a stale copy can't go in by mistake).
+  - For template writers: the box option  auto  makes a form go in by itself when
+    every box is already filled.
+  - New templates.txt (wording Nov 28, 2026 (5)).
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+FACE OPENS A NEW DAILY LOG  (v3.40.3)
+  - ;face always opens a new daily log in iTrak, fills Location, Topic, Reference (NA)
+    and the Synopsis, then clicks End Time's Now. A daily log already open is left alone.
+  - For template writers: add  | new  after the three boxes of a >> line to always open
+    a new daily log ( >> Location | Topic | Reference | end | new ).
+  - New templates.txt (wording Nov 28, 2026 (4)): copy it with the new Watchlog.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+SMARTER FORMS  (v3.40.2)
+  - ;jack: Time paid starts at the time now + 10 minutes (paying is the end of the
+    jackpot procedure). Type over it if it was different.
+  - ;evict: Length picks itself from the Reason: intoxication or verbally abusive =
+    24 hour, violation of their trespass = indefinite. Change it if needed.
+  - ;refuse: the Signs observed box only shows when the Reason is showing signs of intox.
+  - ;player: the Reason box only shows when you pick Up.
+  - ;badge: Add another (Ctrl+Enter), for several passes called up at once. One line each.
+  - For template writers: a box option  only <box>=<start>  shows the box only while
+    that other box starts with the text ({Signs observed: only Reason=showing signs}).
+    A hidden box is left empty.
+  - New templates.txt (wording Nov 28, 2026 (2)): copy it with the new Watchlog.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+AUDIT END TIME WORKED OUT FOR YOU  (v3.40.1)
+  - The ;audit form no longer has a To box. The end is always 20 minutes after
+    the start, so Watchlog works it out from From: From 21:30 = To 21:50, in the
+    wording and in iTrak's Audit End. Change From and the end follows.
+  - Past midnight works: From 23:50 ends at 00:10, and in iTrak Audit End is the
+    next day's date (it is worked out from Audit Start's full date and time).
+  - Audits a different length one day? settings.ini [ITrak] AuditMinutes=20
+    (the number of minutes). Start time typing, Area Audited, Console # and the
+    Requested By route are the same as before.
+  - For template writers: a box option  after <box>  is never asked; it is the
+    time in that box plus AuditMinutes ({To: after From}), or plus a number of
+    your own ({To: after From +15}).
+  - New templates.txt (wording Nov 28, 2026): copy it with the new Watchlog,
+    or the form still shows the old To box.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+BOXES FILLED FROM WHAT WATCHLOG ALREADY KNOWS  (v3.40.0)
+  Three of the Nov 15 automation ideas (docs: Automation ideas - Nov 15, 2026).
+
+  1. BOXES THAT REMEMBER THEIR PARTNER (recall)
+  - A box marked  recall <other box>  keeps one answer for each value of the
+    other box and fills it in next time. Type over it to change it; what you
+    type becomes the new answer for that table, machine or place.
+  - Reference (monitor and cameras) now has a box on ;jack ;fill ;mfill ;bv
+    ;aml ;abandon ;found, remembered for each machine or table, and on
+    ;medical (with the daily log Location) for each place. Type the Reference
+    once for BJ205 and every later BJ205 fill has it.
+  - ;bv: the Asset # is remembered for each machine.
+  - To teach one: type the code word (like ;fill), pick the table, type the
+    Reference, Enter. Call pad shorthand (fill 205 5.5) still goes straight
+    in: it uses the Reference when one is remembered and leaves it empty when
+    not, as before.
+  - Kept in remembered.ini beside templates.txt, so OneDrive takes it to
+    every bay you sign in on. A remembered.ini in the team folder is read
+    when yours has nothing for that table or machine. Tray > Advanced >
+    Remembered boxes opens the file to fix or delete a line. It is in the
+    daily backups. Tables, machines, places and cameras only: nothing about
+    people.
+  - In templates.txt:  {Reference: recall Table | blank=}
+
+  2. THE BAY OF THIS PC
+  - Watchlog asks the bay once on each PC and keeps it for that PC
+    (settings.ini [Bays] PCNAME=2, which follows you across the bays). After
+    that ;start, ;end and the Start and End full-entry logs never ask.
+  - Tray > Advanced > This PC's bay... changes it (empty = ask each shift).
+  - A supervisor can list every PC under [Bays] in team-settings.ini so no
+    operator is asked at all.
+
+  3. OPEN TABLES ARE KNOWN FOR THE SHIFT
+  - Every log that says a table Opened or Closed (;open ;oc ;auto, pad
+    shorthand too) updates the list.
+  - ;auto and the Closed box of ;oc list the open tables first, with
+    "All open (BJ205, RO204)" as the first choice when two or more are open.
+    ;open and the Opened box list the ones not open yet first.
+  - ;cards ;fill ;player list open tables first. A table you logged closed
+    this shift gets a note on the form ("you logged BJ205 closed at 03:10");
+    it is only a note.
+  - The list shows on the home window, the shift dashboard and the tray icon
+    hover text. It only knows the tables YOU logged this shift: tables open
+    since before your shift are simply in the normal order.
+  - Cleared 14 hours after the first table, or at Start of shift when it is
+    8 hours old or more. settings.ini [Tables] OpenWord= / CloseWord= if the
+    wording of your open and close logs ever changes.
+  - In templates.txt:  {Table: @tables | openfirst}  or  closedfirst
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+COUNT SHEET: THE SOFT COUNT AS ONE CHECKLIST  (v3.39.0)
+  Jakob (Nov 15): the four count code words were messy to use. They are
+  gone (;countstep ;counttables ;countslots ;countpull); the count is one
+  sheet now, built around a real count day.
+  - New count: press Ctrl+Alt+T (or Ctrl+Alt+Shift+T, ;count, tray > Count
+    sheet). Two questions: Tables and slots, or Slots only? Pod 1 or Pod 2
+    first? (Alt+T / Alt+S, Alt+1 / Alt+2, Enter.) It remembers your last
+    answers. The sheet then holds the day's lines in order:
+      Tables day (12 lines): entered, Tables Soft Count started, the tables
+      total ("Nov, 13th; $70,385. Starting Pod 2 Soft Count."), first pod
+      total and Partial Buy, banker in, partial complete and break, back
+      from break and second pod, its total and Buy, banker in, buy complete
+      and calling for sweep, officer in, sweep complete.
+      Slots only (8 lines): no tables lines, no partial buy, the break after
+      the first pod, then ONE total: "Pod 1 and 2 Total; $...".
+  - Each line: reopen the count log in iTrak, click at the end of the
+    Synopsis, press Ctrl+Alt+T. The next line is typed there on a new line
+    as "10:03 - Tables Soft Count started." A line with a total asks only
+    for the amount: 70385, 70,385, 1144.005k and 1.2m all work; empty
+    leaves $XXX,XXX to fill in later. Esc in that box stamps nothing.
+    "count" alone on the call pad (Ctrl+Enter) does the same.
+  - The sheet (Ctrl+Alt+Shift+T): every line with its time, NEXT marked.
+      Stamp           (Enter) stamps the picked line, or the next one, and
+                      copies it (Ctrl+V into the log). Pick a later line to
+                      do it early: it moves up so the log stays in time order.
+      Skip / unskip   leaves a line out today, or brings it back
+      Undo last       un-stamps the last line (take it out of iTrak yourself)
+      Edit...         change a line's time or wording
+      Copy whole log  every stamped line, to paste in one go
+      Add: Tables Buy (the rare tables-only buy: three lines added as the
+      next ones), Emergency pull (asks the machine, stamped now), Note...
+      (a line of your own, stamped now)
+      New count       clears the sheet and asks the two questions again
+  - The sheet is kept on this PC (count sheet.ini, next to last used.ini),
+    so a reload or restart mid-count loses nothing. It clears with New
+    count, 14 hours after it was started, or at Start of shift when it is
+    8 hours old or more.
+  - Wording: the @count-tables, @count-slots and @count-tablesbuy lines in
+    templates.txt. [first] [second] = the pod numbers, [date] = today like
+    Nov, 13th, $___ = ask for the amount. No new version needed to change
+    them. Without those lines the built-in wording (the same) is used.
+  - settings.ini [Count] NewLine=none if you'd rather start the new line
+    yourself (default: Watchlog starts a new line before every line but
+    the first). Both keys can be changed in Customize > Shortcut keys.
+  - Each stamped line goes in the shift journal and Time saved as "Soft
+    count step", as before.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+BREAK TIME TRACKER SHOWS SECONDS  (v3.38.3)
+  - Break time is now shown as minutes and seconds, like "12 m 05 s", on the home window,
+    the shift dashboard, the tray icon hover text, the Break started/ended pop-ups and the
+    activity journal. While you're on break the tray text counts up every couple of seconds.
+  - Change break time... (tray menu, dashboard Change... button) still takes plain minutes
+    (45 or 15 left) and now also minutes:seconds (45:30 or 14:55 left).
+  - Nothing stored changed: the count was always kept in seconds, and [Break] Minutes=60
+    works as before.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+MACHINE FILLS: SEVERAL MACHINES ON ONE PAD LINE  (v3.38.2)
+  Jakob (Nov 14) typed several machines on one call pad line and the log
+  came out as one garbled line. Now a line holding several machines is cut
+  up, one piece per machine, so each machine is its own line in the log:
+      mfill n1 100000 n2 50000 bvs a1 20000
+    makes NRT1 $100,000 / NRT2 $50,000 (BVs) / ATM1 $20,000, one per line.
+  Commas, "and", "&" or "+" between machines are fine (n1 100k, n2 50k and
+  a1 20000). One machine per line, as before, still works, and so does a
+  mix of both. A new machine starts at n1-n4, nrt1-4, a1-a5 or atm1-5
+  followed by an amount; anything else after an amount is its note.
+
+SPEED: THE ITRAK FILLS RUN QUICKER  (v3.38.1)
+  Jakob (Nov 14): "make sure everything that's automated and run for me is
+  being executed as quick as possible." Every wait on the per-log path now
+  follows one knob, tray > iTrak > Speed:
+  - Normal  = every wait exactly as it was in v3.38.0.
+  - Fast    = the built-in waits at 60% and typing into iTrak a third
+              quicker (the standard from v3.38.1).
+  - Fastest = the built-in waits at 40% and typing twice as quick.
+  What it covers: the clicks that open a new daily log, the wait once the
+  form is open (EntrySettle), the wait after each click (Pause), the
+  "let the list narrow down" wait before Enter in Location and Topic,
+  the pause before a paste into Citrix, End Time Now, the Save after fill
+  warning (2 s at Normal, 1.2 s at Fast, 0.8 s at Fastest), the incident
+  fill (IncidentSettle, the Specific wait) and the audit fill (tab, Area
+  Audited, the Requested By route, the time parts). Watchlog also looks
+  for the new window every 30 ms instead of every 100 ms.
+  What it does NOT touch: the Alert Grid clear (it already watches the list
+  turn blue instead of waiting), logins, start and end of shift (once a
+  shift), and anything you time yourself.
+  Floors: each wait has a lowest value it never goes under, whatever the
+  level, so Citrix still gets the moment it needs: 150 ms before a paste
+  (or the old clipboard could paste), 120 ms before Enter in a list,
+  300 ms before Enter in Area Audited (the Pit #1 for Pit #2 mix-up came
+  from Enter arriving too soon).
+  Your own numbers still win: a value you set in Customize > Speed and
+  timing, in settings.ini or in team-settings.ini is used exactly as
+  written at every level. New keys: [Speed] Level=normal|fast|fastest,
+  TypeDelay= and TypePress= (ms per key when typing into iTrak; the level
+  sets 20/10, 12/6 or 8/4), [ITrak] SaveWarn= (ms of Save after fill
+  warning, standard 2000).
+  If a log ever picks the wrong Location or Topic, or a field is missed,
+  go back to Normal in the tray (no new version needed) and tell Jakob
+  which step it was; the "Seconds each" column in Shift count shows what
+  each level actually saves. The activity log says the level on every fill.
+
+SHORTHAND FOR EVERY CODE WORD, SAVE AFTER FILL, NUMPAD, SECONDS  (v3.38.0)
+  Batch 1 of the overhaul plan (docs/Watchlog - Overhaul plan.md): fewer
+  forms, fewer clicks, and numbers that show where the time goes.
+  - Shorthand for EVERY code word on the call pad. Start the first line
+    with any code word (no ;) and the words after it fill that log's
+    boxes in order:  cards 205   medical guest buffet   interior sup
+    refuse 2   aml 123 b1410   badge 3 jsmith   destroy
+    Rules: a number picks the list item ending in it (205 = BJ205); the
+    start of an item, or of a word in it, is enough (sup = Supervisor);
+    2 = the second item; the last plain box takes all the words left
+    ("... main entrance"). Boxes that already have something (a time
+    that is now, the next soft count step, a copied number) are skipped.
+    Every box filled = the log goes in with no form. A word that doesn't
+    fit (a pick-only list, a money or time box) opens the form with what
+    fitted so far. The code word alone still opens the form, filled from
+    the pad as before. fill/open/auto/jack/bv/mfill/account/oc keep their
+    own smarter shorthand.
+  - @alias in templates.txt: your own short names, like
+    @alias = cc=cards | med=medical
+    so "cc" runs ;cards. Change the list, no new version needed.
+    (Since v3.39.0 "count" on the pad stamps the next count sheet line.)
+  - Save after fill (OFF until you switch it on: tray > iTrak > Save after
+    fill; team-settings.ini [ITrak] SaveAfterFill=yes for PCs that haven't
+    chosen). Teach the Save button once (tray > iTrak > Teach the Save
+    button). Then a daily log whose Location, Topic, Reference and
+    Synopsis were all filled in shows "Saving in 2 seconds... Esc stops
+    it" and clicks Save. A log that leaves a box for you (fill, jack, bv,
+    mfill: Reference) is never saved for you. Counted as a click saved.
+  - Numpad: in the finder (Ctrl+Alt+Space) with the box empty, the first
+    nine rows show a number and Numpad 1-9 runs that row (your pins first,
+    then recent). settings.ini [CallPad] NumpadEnterMakesLog=yes makes
+    Numpad Enter alone on the pad the same as Ctrl+Enter (off by default,
+    so a Numpad Enter while jotting still starts a new line).
+  - Seconds each: Shift count has a "Seconds each" column (average /
+    slowest) per item, from the code word, pad or finder to the log pasted
+    or filled in iTrak. The activity log line of a full-entry log says
+    how long it took and how much of that was waiting for the new log
+    window. Numbers only. Those numbers decide which waits get tuned next.
+
+FOUNDATION CLEANUP, EVERY SETTING CAN COME FROM THE TEAM  (v3.37.1)
+  - Nothing you use changes. This version tidies the program for the
+    team version and the time-saving work that follows (see docs/Watchlog
+    - Overhaul plan.md).
+  - team-settings.ini can now set every site-type setting, not only the
+    ones listed under v3.37.0: [Paths] LaunchWork, [Journal] Save and
+    KeepDays, [Triggers] Prefix, [Layout] SdsWatchSeconds and SdsSpot,
+    [StartOfShift] SignIn, [Look] Dark, [Forms] QuickInsert, [CallPad]
+    Autocorrect, [Reminder] Beep, [TimeSaved] SecondsPerClick, [Clock]
+    Seconds, Date, Monitor, OffsetX, OffsetY, and [Taskbar]
+    PreviewClasses. The order is the same for all of them: a line in your
+    own settings.ini, then the team's, then the value built in. Someone
+    with the setting already in their own file sees no change.
+  - App hotkeys ([App1] to [App9], Ctrl+Alt + a letter) come from
+    team-settings.ini when your own settings.ini has none, so a new
+    operator gets the Bally apps without typing the paths.
+  - A save that fails (settings, layout, spots, time saved, the Caps Lock
+    or clock switch) now writes one line to the activity log instead of
+    disappearing. Before, a OneDrive hiccup could lose a setting without
+    a trace.
+  - The Caps Lock check and the taskbar-preview check only run while
+    their switch is on (they used to tick every 150 ms regardless).
+  - Three leftovers removed that nothing used any more (the old finder
+    list, the old Audit End text, a duplicate of the "I wrote this
+    myself" note for the file watcher).
+  - Logins, passwords, the team folder pointer, your update folder and
+    your hotkeys stay personal-only; the team file can't set them.
+
+TEAM FOLDER, TEAM SETTINGS AND A SAFE START FOR NEW OPERATORS  (v3.37.0)
+  - Tray > Advanced > Team setup: pick the team folder (offered when found
+    in OneDrive), set up a new team folder (supervisor), and a status
+    list. See section 13.
+  - team-settings.ini beside the team templates.txt: browser (edge or
+    chrome instead of Edge only), the web pages, start and end of shift
+    lists, SDS and break minutes, iTrak waits and formats, and which extras
+    a new operator starts with. Your own settings.ini wins.
+  - A new operator starts with the extras off (Caps Lock clears alerts,
+    Numpad + call pad, autocorrect in every program, taskbar clock and
+    hidden previews, putting windows back after start of shift) and
+    without Jakob's start and end of shift lists. Nothing changes for
+    anyone already using Watchlog.
+
+AUTOCORRECT WORDS THAT EXPAND COUNT IN TIME SAVED  (v3.36.1)
+  - Your own short words in the autocorrect list now count in Time
+    saved, in every program, the call pad and the log forms. Only words
+    that EXPAND count: the fix has to be at least 3 letters longer than
+    what you typed, and only the letters it adds are counted (shrd =
+    Shred-it saves 4 keystrokes). A plain spelling fix (ram = RAM,
+    shredit = Shred-it) adds nothing.
+  - Time saved has an Autocorrect column (how many words expanded); the
+    keystrokes they saved are in Keystrokes and in the time.
+  - New Autocorrect words button in Time saved: each word you type, how
+    many times it fired and what it saved (last 30 days and in all), so
+    you can see which of your words pay off. Shift count lists them too
+    as "Autocorrect: <word>". The dashboard doesn't count them as logs.
+  - Only the short word you type is kept, with a count. Never what you
+    were writing. In other programs a quiet key watcher spots the words
+    (it blocks nothing and keeps only the last 40 letters in memory).
+  - The call pad and the forms aren't counted twice: they count the box
+    as what you typed, and the word's extra letters come only from here.
+  - Counted from v3.36.1 on; earlier days stay as they were. Ctrl+Z on
+    a fixed word doesn't take the count back off.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+QUICK PICKER: PINS, RECENT, FIRST LETTERS  (v3.36.0)
+  - The template finder (Ctrl+Alt+Space) is now a quick picker. With
+    the box empty it shows your pinned ones first (star), then the last
+    10 you ran from anywhere ("Recent"), then the full-entry daily
+    logs, then the code word templates. When two match equally well
+    while you type, the full-entry log comes first.
+  - Ctrl+P pins or unpins the one picked. Pins are in "picker pins.txt"
+    beside templates.txt (shared with your other bays by OneDrive).
+  - First letters work: cd = Card Destruction, td = Table Drop. The
+    ones you use most get a small push up the list.
+  - Full-entry daily logs (the Ctrl+Alt+F list) are in the same list:
+    Enter opens a new daily log in iTrak and fills it in.
+  - Compact tick: just the box and the list, no preview (this PC).
+  - Names only are kept (recent and how often: this PC only, in
+    picker.ini). Logins are never listed; nothing is typed into the
+    search box. The hotkey is still Ctrl+Alt+Space.
+  - Daily backups now include picker pins.txt.
+
+TIME SAVED COUNTS CLICKS AND MENU PICKS TOO  (v3.35.5)
+  - Time saved, Shift count and the dashboard now count the clicks and
+    menu picks Watchlog does for you, apart from keystrokes, in a new
+    Clicks column. Time saved = keystrokes at 40 words a minute, plus
+    half a second a click. Half a second is on purpose: about half the
+    usual research figure for pointing and clicking (about 1.2 s), so
+    the number stays cautious. Change it with settings.ini [TimeSaved]
+    SecondsPerClick=.
+  - Counted: Alert Grid clear all (5 to 7 clicks), iTrak new daily log,
+    each box in full-entry logs, incident reports and ;audit, End Time
+    Now, every Requested By click (a double-click counts as one), app
+    switches (one taskbar click). Not counted: retries, waiting for
+    windows, the mouse going back.
+  - The few clicks that used to be counted as made-up keystrokes (new
+    log, Now, Create Incident, Requested By, part of an Alert Grid
+    clear) are now only in Clicks, so nothing is counted twice.
+  - Copy report shows typing time and click time apart.
+  - Earlier days: the first time this version starts, it gives the days
+    already counted their clicks the best it can, from the per-item
+    counts kept since v3.16.0, at the low end of what each one clicks
+    now: Alert Grid clear 5, new daily log 1, app switch 1, full-entry
+    log 3, incident 6. ;audit and pasted logs get 0, because the old
+    counts can't tell them apart. The old made-up click keystrokes come
+    off at the same time. Days before v3.16.0 stay at 0 clicks. It runs
+    once (time saved.ini [Info] ClicksBackfilled=) and says what it did
+    in the Activity log.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+START WITH WINDOWS: NO MORE "DO YOU WANT TO RUN THIS FILE?"  (v3.35.4)
+  - Windows asked "Do you want to run this file?" at every sign-in, and
+    unticking "Always ask" never stuck. The cause: the Startup shortcut
+    opened a Watchlog.exe in OneDrive. Windows treats OneDrive (and
+    network folders) like the internet, so it asks every time.
+  - Now the Startup shortcut always opens the installed copy on this
+    PC's own drive (%LOCALAPPDATA%\Programs\Watchlog\Watchlog.exe).
+    Each time Watchlog starts it fixes a Watchlog.exe Startup shortcut
+    that points anywhere else, and says so in the Activity log.
+  - Watchlog also removes Windows' "downloaded from the internet" mark
+    from its own exe when it starts, and after it installs, updates or
+    goes back a version (that mark is the other thing that makes
+    Windows ask).
+  - Tray menu > Advanced > Check start with Windows: shows where
+    Watchlog runs from and where the Startup shortcut points, flags
+    OneDrive or network paths, and offers to fix the shortcut.
+  - Faster start at sign-in: the shortcut passes /startup, and then
+    the daily backup and the team-folder update check wait 30 seconds
+    (OneDrive is often still starting). Shortcuts work straight away.
+  - Code signing isn't needed for this.
+  Built, NOT run (the sandbox can't run AutoHotkey).
+
+START OF SHIFT: SDS STAYS OUT OF THE ALERT GRID'S SPOT  (v3.35.3)
+  - Ctrl+Alt+L put the windows back before SDS had finished signing in.
+    SDS then opened its main screen on the Alert Grid's spot. Now, for 2
+    minutes after Ctrl+Alt+L (and 1 minute after the hourly SDS sign-in),
+    SDS is put back in its saved spot whenever it opens a new window,
+    changes screens (login to Welcome) or sits over the Alert Grid's spot.
+    Dragging SDS yourself is left alone.
+  - Needs a saved layout with SDS and Alert Grid both open where you want
+    them (Ctrl+Alt+Shift+S). If the saved layout has SDS on the Alert
+    Grid's spot, it tells you once to fix it and save again.
+  - settings.ini [Layout] SdsWatchSeconds= (default 120, 0 = off) and
+    SdsSpot=x,y,w,h (blank = the saved layout's SDS spot).
+
 AUDIT: PIT #2 / #3 AND START TIME  (v3.35.2)
   - Area Audited: iTrak's list writes the pits as "Pit #1", "Pit #2", "Pit #3". Watchlog
     typed "Pit 2", which stopped matching at the 2 and left Pit #1. Now "Pit 2" on the form
@@ -1484,7 +2014,7 @@ INCIDENT REPORTS, MORE CODE WORDS FILL THE DAILY LOG, AUTOCORRECT EVERYWHERE  (v
   - Code words that now fill the whole daily log (Location | Topic | Reference):
     ;player (pit of the table | Player Update | NA), ;refuse (Security Desk - Main Lobby |
     Call / Phone | NA), ;evict (Security Desk - Main Lobby | Trespass), ;face (Security Desk -
-    Main Lobby | Facial Recognition Alert Rejected), ;aml (slots area | AML Alert), ;abandon
+    Main Lobby | Facial Recognition Alert Rejected | NA), ;aml (slots area | AML Alert), ;abandon
     (slots area | Request for Review), ;found (slots area | Lost & Found), ;maint (ABM/NRT |
     AJM/CTR Fill), ;close (pit | Table Opening/Closing | NA), ;selfex (Security Office |
     Self-Exclusion), ;inventory (Cash Cage | Security Escort), ;badge (Security Main entrance |
@@ -1526,8 +2056,8 @@ BREAK TIME TRACKER  (v3.29.0)
   - ;break (or the Break full-entry log) starts the clock when it fills the daily log. The
     break ends when you Save & Close that Daily Log Entry window. Nothing else to press.
   - Break time left shows on the home window, the shift dashboard ("This shift" tab) and when
-    you hover over the tray icon, e.g. "Break: 42 min left (18 of 60 used)" or
-    "On break 12 min, 30 min left".
+    you hover over the tray icon, e.g. "Break: 41 m 05 s left (18 m 55 s of 60 m used)" or
+    "On break 12 m 05 s, 30 m 00 s left" (seconds since v3.38.3).
   - Ctrl+Alt+Shift+E clicks End Time's Now button in the daily log in front (or the break
     log). It uses the spot taught with Ctrl+Alt+Shift+F.
   - The count starts over at Start of shift (Ctrl+Alt+L), or 14 hours after the first break.
@@ -1608,7 +2138,8 @@ the time of your first key, and keeps the text if you press Esc.
                     that kind. Two different machines leaves the box empty.
                     Lists you pick from are only set to an item that exists.
 
-SHORTHAND ON THE PAD  (v3.13.0), one per line:
+SHORTHAND ON THE PAD  (v3.13.0), one per line (v3.38.2: several machine
+fills on one line also work, each becomes its own line in the log):
   n3 190800 bvs         machine fill: NRT3 $190,800 (BVs)   (n1-n4 or nrt1-4)
   a1 100000             ATM1 $100,000                        (a1-a5 or atm1-5)
   n1 5000 bvs/divert    NRT1 $5,000 (BVs/Divert)   (any text with "div" in it)
@@ -1650,9 +2181,11 @@ Tray menu > Advanced > Edit the autocorrect list saves the list as
 autocorrect.txt in the Watchlog folder and opens it in Notepad. That file is
 then the whole list: add lines like  wrong = right, or put # in front of one
 to switch it off. A saved change is used within a second (v3.14.1).
-[CallPad] Autocorrect=no turns it off. It does not run in other programs.
+[CallPad] Autocorrect=no turns it off. (From v3.33.0 it also runs in other
+programs: tray > Autocorrect in every program. From v3.36.1 words that expand
+count in Time saved: see TIME SAVED in section 10.)
 
-SHORTHAND LINES ON THE CALL PAD  (v3.26.0)
+SHORTHAND LINES ON THE CALL PAD  (v3.26.0; every code word from v3.38.0, see section 19)
   Start the first line on the pad with a code word (no ; needed), press Ctrl+Enter, and
   the log is made. If the line has everything it goes in with no form; if something is
   missing the form opens with what it found already filled in.
@@ -1664,7 +2197,7 @@ SHORTHAND LINES ON THE CALL PAD  (v3.26.0)
                               time, optional; cash is the default wording; v3.33.1: an amount
                               under 10,000 means thousands, so jack c2102 12.5 w3 = $12,500)
       bv c2102 4471 full      emergency BV pull (full or def, for defective)
-      mfill n3 190800 bvs     machine fill (v3.26.3), one fill per line for several; the older
+      mfill n3 190800 bvs     machine fill (v3.26.3), one fill per line or several on one line; the older
                               n3 190800 bvs and c2102 11421.11 win 3 cash, with no code word,
                               now also make the log when you press Ctrl+Enter
       account 123456          account under review: fills the iTrak daily log (Guest
