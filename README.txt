@@ -11,8 +11,8 @@ full licence is in LICENCE.txt (and tray menu > About Watchlog).
 =======================================================================
   WATCHLOG 4.0 (2026-12-02): Watchlog is now a new app
 =======================================================================
-Watchlog 4.1.0 (Watchlog.exe, a C# / .NET 10 program, draft PRs #32, #34,
-#35 and #36 (4.1.0: smoother auto-fill, see READ ME - Watchlog.txt); earlier test builds were called "Watchlog Preview") now does everything this README describes for the
+Watchlog 4.1.1 (Watchlog.exe, a C# / .NET 10 program, draft PRs #32, #34,
+#35 and #36 (4.1.1: update folder test only; 4.1.0: smoother auto-fill, see READ ME - Watchlog.txt); earlier test builds were called "Watchlog Preview") now does everything this README describes for the
 AutoHotkey Watchlog v3.40.4: the quick picker, call pad, typed code words,
 iTrak and Audit fills, Alert Grid clear, shift start/end, logins (kept in
 Windows Credential Manager), count sheet, incident reports, backups,

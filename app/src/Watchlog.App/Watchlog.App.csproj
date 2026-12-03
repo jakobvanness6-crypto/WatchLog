@@ -12,8 +12,8 @@
     <AssemblyName>Watchlog</AssemblyName>
     <ApplicationIcon>..\..\..\Watchlog.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>4.1.0</Version>
-    <InformationalVersion>4.1.0</InformationalVersion>
+    <Version>4.1.1</Version>
+    <InformationalVersion>4.1.1</InformationalVersion>
     <Product>Watchlog</Product>
     <Description>Watchlog</Description>
     <Copyright>Jakob Blair Vanness</Copyright>

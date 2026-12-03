@@ -87,6 +87,11 @@ COMING FROM THE TEST BUILDS ("Watchlog Preview")
   copy them to Documents\Watchlog, so AutoHotkey can be uninstalled.
 
 
+NEW IN 4.1.1  (update folder test)
+  - No changes to how Watchlog works. This version exists to try out
+    updating from a shared update folder: put this Watchlog.exe in the
+    folder, and each PC pointed at it offers "Update now?".
+
 NEW IN 4.1.0  (smoother auto-fill)
   - Facial rec (;face): no more SAME / LOWER check against the last
     alert # logged. Copy the alert # and the match % in the browser,

@@ -9,11 +9,12 @@ without written permission. Provided "as is", without warranty. The
 full licence is in LICENCE.txt (and tray menu > About Watchlog).
 
 =======================================================================
-  WATCHLOG 4.1.0 (2026-12-03): the new app
+  WATCHLOG 4.1.1 (2026-12-03): the new app
 =======================================================================
 Run "Watchlog.exe" (no install, no admin) and read "READ ME - Watchlog.txt".
 Settings > Start Watchlog when I sign in. A first run puts templates.txt
 in place, opens the tutorial and offers a team folder found in OneDrive.
+4.1.1: update folder test, no other changes.
 4.1.0: ;face goes straight into iTrak when the alert # and match % are
 copied (no SAME/LOWER check, no form); code words work in any case.
 Same keys as below. The text under this box describes the old AutoHotkey
