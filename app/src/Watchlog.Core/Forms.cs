@@ -73,8 +73,6 @@ public sealed class FormField
     public string? NumberPrefix { get; set; }
     /// <summary>A value used without asking (a "saved" box from this shift, or this PC's bay).</summary>
     public string? SavedValue { get; set; }
-    /// <summary>A copied alert # that is the SAME as or LOWER than the last one logged.</summary>
-    public bool Warn { get; set; }
     public string? AllOpenText { get; set; }
     public List<string>? AllOpenList { get; set; }
 
@@ -202,19 +200,11 @@ public static partial class Forms
                 f.Remember = true; f.AlertCopy = true;
                 var lastA = Last(ctx, key);
                 var copied = ctx.RecentCopy("alert");
+                // 4.1.0: no SAME / LOWER check against the last one logged (Jakob: it only slowed ;face down)
                 if (copied != "")
                 {
                     f.Default = copied;
-                    if (lastA != "" && copied.Equals(lastA, Ci))
-                    {
-                        hint = "  (SAME as the last one logged: " + lastA + ")"; f.Warn = true;
-                    }
-                    else if (lastA != "" && AhkLess(copied, lastA))
-                    {
-                        hint = "  (LOWER than the last one logged: " + lastA + ")"; f.Warn = true;
-                    }
-                    else
-                        hint = "  (copied)";
+                    hint = "  (copied)";
                 }
                 else
                     hint = lastA != "" ? "  (last logged: " + lastA + "; copy the new one first)" : "  (copy it first to auto-fill)";
@@ -355,12 +345,27 @@ public static partial class Forms
     /// <summary>AutoHotkey's DateDiff in hours: whole hours, cut toward zero.</summary>
     public static double HoursBetween(DateTime a, DateTime b) => Math.Truncate((b - a).TotalHours);
 
-    /// <summary>AutoHotkey's &lt; on two strings: numbers when both are numbers, else text (ignoring case).</summary>
-    public static bool AhkLess(string a, string b)
+    /// <summary>
+    /// What a copy from the facial rec page gives ;face: the alert # and/or the
+    /// match %, "" for what it doesn't have. A bare 8-digit number (a # in front
+    /// is fine) is an alert #; "65%", "65 %" or "Match: 65.4%" is a match. A
+    /// longer copy (up to 300 characters) works too: the number after the word
+    /// Alert, and the one percentage in it, so one copy can bring both.
+    /// </summary>
+    public static (string Alert, string Match) FaceCopies(string text)
     {
-        if (double.TryParse(a, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) && double.TryParse(b, NumberStyles.Float, CultureInfo.InvariantCulture, out var y))
-            return x < y;
-        return string.Compare(a, b, StringComparison.OrdinalIgnoreCase) < 0;
+        text = (text ?? "").Trim();
+        if (text == "" || text.Length > 300)
+            return ("", "");
+        string alert = "", match = "";
+        if (Regex.Match(text, @"^(?:alert\s*)?(?:#|no\.?)?\s*:?\s*(\d{8})$", I) is { Success: true } a)
+            alert = a.Groups[1].Value;
+        else if (Regex.Match(text, @"\balert\b\s*(?:#|no\.?|id|number)?\s*:?\s*#?\s*(\d{5,10})(?!\d)", I) is { Success: true } la)
+            alert = la.Groups[1].Value;
+        var ps = Regex.Matches(text, @"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*%");
+        if (ps.Count == 1 && double.TryParse(ps[0].Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pv) && pv <= 100)
+            match = ps[0].Groups[1].Value;
+        return (alert, match);
     }
 
     /// <summary>A plain number (4 to 8 digits) from a copy; a longer copy works if it has exactly one.</summary>
@@ -466,6 +471,9 @@ public static partial class Forms
     public static string FixTime(string s)
     {
         s = s.Trim();
+        // 21.30 or 21;30 (a slipped key) read as 21:30
+        if (Regex.IsMatch(s, @"^\d{1,2}[.;]\d{2}$"))
+            s = s.Replace('.', ':').Replace(';', ':');
         if (Regex.IsMatch(s, @"^\d{3,4}$"))
         {
             if (s.Length == 3)
@@ -553,9 +561,16 @@ public static partial class Forms
             v = FixTime(v);
         else if (f.Kind == "money")
         {
-            if (f.Thousands && Regex.IsMatch(v.Replace("$", ""), @"^\d*\.\d+$"))
+            // 10k, 1.5k, $12.5K: thousands, the way the call pad reads them
+            bool saidK = false;
+            if (Regex.Match(v.Replace("$", "").Replace(",", ""), @"^(\d+(?:\.\d+)?)\s*k$", I) is { Success: true } km)
+            {
+                v = ((long)Math.Round(double.Parse(km.Groups[1].Value, CultureInfo.InvariantCulture) * 1000, MidpointRounding.AwayFromZero)).ToString(CultureInfo.InvariantCulture);
+                saidK = true;
+            }
+            if (!saidK && f.Thousands && Regex.IsMatch(v.Replace("$", ""), @"^\d*\.\d+$"))
                 v = ((long)Math.Round(double.Parse(v.Replace("$", ""), CultureInfo.InvariantCulture) * 1000, MidpointRounding.AwayFromZero)).ToString(CultureInfo.InvariantCulture);
-            if (f.Under10k)
+            if (f.Under10k && !saidK)
                 v = Under10k(v);
             v = FixMoney(v);
         }
