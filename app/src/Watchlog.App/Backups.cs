@@ -73,6 +73,24 @@ internal static class Backups
     private static List<string> Names() =>
         Directory.Exists(Root) ? Directory.GetDirectories(Root).Select(Path.GetFileName).Where(n => n is not null).Select(n => n!).OrderBy(n => n, StringComparer.Ordinal).ToList() : new();
 
+    /// <summary>A quiet backup before something risky (installing, an update, moving files). Never throws.</summary>
+    public static void Safety(string why)
+    {
+        try
+        {
+            int n = Into(DateTime.Now.ToString("yyyy-MM-dd HHmmss") + " (" + why + ")");
+            Hands.Activity("Backup " + why + ": " + n + " files");
+        }
+        catch (Exception) { }
+    }
+
+    /// <summary>How many files a backup folder holds.</summary>
+    private static int FileCount(string name)
+    {
+        try { return Directory.GetFiles(Path.Combine(Root, name)).Length; }
+        catch (Exception) { return 0; }
+    }
+
     public static void Now()
     {
         int n = Into(DateTime.Now.ToString("yyyy-MM-dd HHmmss") + " (made by hand)");
@@ -89,28 +107,38 @@ internal static class Backups
             return;
         }
         names.Reverse();
+        // newest first; one that holds fewer files than the one before it was probably made after something went missing
+        var labels = new List<string>();
+        for (int i = 0; i < names.Count; i++)
+        {
+            int c = FileCount(names[i]);
+            int older = i + 1 < names.Count ? FileCount(names[i + 1]) : c;
+            labels.Add(names[i] + (c < older ? "      only " + c + " files (an older one has " + older + ")" : "      " + c + " files"));
+        }
         var win = new Window
         {
-            Title = "Restore from a backup", Width = 460, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true, FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+            Title = "Restore from a backup", Width = 560, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true, FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI"),
         };
         win.SetResourceReference(Window.BackgroundProperty, "Surface");
         var p = new StackPanel { Margin = new Thickness(18) };
         p.Children.Add(Ui.Text("Pick a backup. Your templates, settings, autocorrect list and taught clicks go back to how they were then. What you have now is backed up first, so this can be undone.", 13.5));
         var lb = new ListBox { Height = 220, Margin = new Thickness(0, 12, 0, 12) };
-        foreach (var n in names)
+        foreach (var n in labels)
             lb.Items.Add(n);
         lb.SelectedIndex = 0;
         p.Children.Add(lb);
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         bar.Children.Add(Ui.MakeButton("Restore", (_, _) =>
         {
-            if (lb.SelectedItem is not string pick)
+            if (lb.SelectedIndex < 0)
                 return;
+            var pick = names[lb.SelectedIndex];
             win.Close();
-            if (MessageBox.Show($"Restore the backup {pick}?", "Watchlog restore", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (Msg.Show($"Restore the backup {pick}?", "Watchlog restore", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
                 return;
             Into(DateTime.Now.ToString("yyyy-MM-dd HHmmss") + " (before restore)");
+            try { Directory.CreateDirectory(Home); } catch (Exception) { }
             int n = 0;
             foreach (var f in Directory.GetFiles(Path.Combine(Root, pick)))
             {

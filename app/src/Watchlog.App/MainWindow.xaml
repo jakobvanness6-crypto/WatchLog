@@ -37,12 +37,11 @@
                                        TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource SidebarDim}"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock x:Name="UpdatedText" FontSize="11.5" Foreground="{DynamicResource SidebarDim}" Margin="4,0,0,0"/>
                     <TextBlock x:Name="PickerText" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource SidebarDim}" Margin="4,4,0,0"/>
                     <Button Content="Open the call pad" Style="{StaticResource PlainButton}" Margin="4,8,0,0" HorizontalAlignment="Left" Click="OnPad"/>
-                    <Button x:Name="TakeOverButton" Content="Take over typed code words" Style="{StaticResource PlainButton}" Margin="4,6,0,0" HorizontalAlignment="Left" Click="OnTakeOver"/>
                 </StackPanel>
 
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,4,0">
                 <StackPanel x:Name="Nav">
                     <RadioButton Style="{StaticResource NavButton}" Tag="home" Checked="OnNav" IsChecked="True">
                         <StackPanel Orientation="Horizontal">
@@ -80,10 +79,23 @@
                             <TextBlock Text="Logins"/>
                         </StackPanel>
                     </RadioButton>
+                    <TextBlock Text="SETTINGS AND HELP" FontSize="10.5" FontWeight="SemiBold" Margin="14,16,0,4" Foreground="{DynamicResource SidebarDim}"/>
                     <RadioButton Style="{StaticResource NavButton}" Tag="settings" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource NavIcon}" Text="&#xE713;"/>
                             <TextBlock Text="Settings"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="keys" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE765;"/>
+                            <TextBlock Text="Keys"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="teach" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE70F;"/>
+                            <TextBlock Text="Teach"/>
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" Tag="team" Checked="OnNav">
@@ -105,6 +117,7 @@
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 

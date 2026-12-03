@@ -131,7 +131,7 @@ internal static class Incidents
             Title = "Incident report",
             Width = 460, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true,
-            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"), FontSize = 14,
+            FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI"), FontSize = 14,
         };
         var panel = new StackPanel { Margin = new Thickness(14) };
         var hint = incWin != IntPtr.Zero
@@ -141,8 +141,8 @@ internal static class Incidents
         var box = new TextBox();
         var lb = new ListBox { Height = Math.Min(Math.Max(list.Count, 3), 10) * 24 };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-        var next = new Button { Content = "Next", Width = 100, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
-        var cancel = new Button { Content = "Cancel", Width = 100, IsCancel = true };
+        var next = new Button { Content = "Next", Style = (Style)Application.Current.Resources["PillOn"], Width = 100, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)Application.Current.Resources["PlainButton"], Width = 100, IsCancel = true };
         buttons.Children.Add(next);
         buttons.Children.Add(cancel);
         panel.Children.Add(box);
@@ -217,7 +217,7 @@ internal static class Incidents
             Title = "Incident: " + r.Name,
             Width = 460, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterScreen, Topmost = true,
-            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"), FontSize = 14,
+            FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable Text, Segoe UI"), FontSize = 14,
         };
         var panel = new StackPanel { Margin = new Thickness(14) };
         var ctrls = new List<Func<string>>();
@@ -245,8 +245,8 @@ internal static class Incidents
         var refBox = new TextBox { Text = reference };
         panel.Children.Add(refBox);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-        var ok = new Button { Content = "Fill it in", Width = 100, IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };
-        var cancel = new Button { Content = "Cancel", Width = 100, IsCancel = true };
+        var ok = new Button { Content = "Fill it in", Style = (Style)Application.Current.Resources["PillOn"], Width = 100, IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)Application.Current.Resources["PlainButton"], Width = 100, IsCancel = true };
         buttons.Children.Add(cancel);
         buttons.Children.Add(ok);
         panel.Children.Add(buttons);

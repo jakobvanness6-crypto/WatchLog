@@ -88,7 +88,7 @@ public sealed class FormWindow : Window
             {
                 label.Inlines.Clear();
                 label.Inlines.Add(new System.Windows.Documents.Run(f.Key));
-                label.Inlines.Add(new System.Windows.Documents.Run(f.Hint) { FontWeight = FontWeights.Normal, Foreground = Ui.Brush(f.Warn ? "Amber" : "TextDim") });
+                label.Inlines.Add(new System.Windows.Documents.Run(f.Hint) { FontWeight = FontWeights.Normal, Foreground = Ui.Brush("TextDim") });
             }
             label.Margin = new Thickness(0, 0, 0, 4);
             _labels.Add(label);
@@ -153,8 +153,10 @@ public sealed class FormWindow : Window
             if (hints.Generic)
                 _padUsed = Math.Max(_padUsed, 1);
         }
-        // the same form closed with Esc in the last 10 minutes: what was typed comes back
-        if (_padUsed == 0 && Runner.Cancelled is { } cx && cx.Title == title && Environment.TickCount64 - cx.At < 600000 && cx.Vals.Count == fields.Count)
+        // the same form closed with Esc in the last 10 minutes: what was typed comes back,
+        // unless a fresh facial rec copy is waiting (that wins over the old values)
+        bool freshCopy = fields.Any(f => (f.AlertCopy || f.MatchCopy) && !string.IsNullOrEmpty(f.Default));
+        if (_padUsed == 0 && !freshCopy && Runner.Cancelled is { } cx && cx.Title == title && Environment.TickCount64 - cx.At < 600000 && cx.Vals.Count == fields.Count)
         {
             for (int i = 0; i < fields.Count; i++)
                 SetText(i, cx.Vals[i]);
@@ -284,7 +286,8 @@ public sealed class FormWindow : Window
         {
             if (_fields[i].Hidden || _rows[i].Visibility != Visibility.Visible)
                 continue;
-            if (GetText(i) == "" || _fields[i].HasItems)
+            // a list with only one choice (;face Result: Rejected) has nothing to pick: skip it
+            if (GetText(i) == "" || (_fields[i].HasItems && _fields[i].Items!.Count > 1))
                 return _ctrls[i];
         }
         return _ctrls.FirstOrDefault(c => c is not null);
@@ -554,7 +557,7 @@ public sealed class FormWindow : Window
         return _fields.Count > 0;
     }
 
-    /// <summary>"auto" (;face): goes in by itself when every shown box has something and no copied alert # was flagged.</summary>
+    /// <summary>"auto" (;face): goes in by itself when every shown box has something.</summary>
     private bool AutoReady()
     {
         if (!_fields.Any(f => f.AutoGo) || _restored != "")
@@ -563,7 +566,7 @@ public sealed class FormWindow : Window
         {
             if (!OnlyOn(i) || _fields[i].Hidden)
                 continue;
-            if (GetText(i).Trim() == "" || _fields[i].Warn)
+            if (GetText(i).Trim() == "")
                 return false;
         }
         return true;

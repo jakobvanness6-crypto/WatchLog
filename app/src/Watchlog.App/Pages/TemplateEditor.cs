@@ -47,7 +47,7 @@ public sealed class TemplateEditor
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show("Couldn't open " + FilePath + ":\n\n" + e.Message, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Msg.Show("Couldn't open " + FilePath + ":\n\n" + e.Message, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
     }
@@ -82,7 +82,7 @@ public sealed class TemplateEditor
         backup = "";
         if (_doc.ChangedOnDisk())
         {
-            MessageBox.Show(Path.GetFileName(FilePath) + " was changed somewhere else after you opened it here (Watchlog's own editor, Notepad or OneDrive).\n\n"
+            Msg.Show(Path.GetFileName(FilePath) + " was changed somewhere else after you opened it here (Watchlog's own editor, Notepad or OneDrive).\n\n"
                 + "Your change was not saved, so nothing was overwritten. Open it again and make the change once more.",
                 "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
@@ -94,7 +94,7 @@ public sealed class TemplateEditor
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show("Couldn't save " + Path.GetFileName(FilePath) + ". Nothing was changed.\n\n" + e.Message
+            Msg.Show("Couldn't save " + Path.GetFileName(FilePath) + ". Nothing was changed.\n\n" + e.Message
                 + "\n\nIf OneDrive isn't running, start it and try again.", "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -140,7 +140,7 @@ public sealed class TemplateEditor
     }
 
     private static bool Confirm(string text) =>
-        MessageBox.Show(text, "Watchlog", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+        Msg.Show(text, "Watchlog", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     private static Grid TwoColumns(UIElement a, UIElement b, double first = 1, double second = 2)
     {
@@ -165,7 +165,7 @@ public sealed class TemplateEditor
         var original = trigger is null ? null : _doc.Templates.FirstOrDefault(t => t.Trigger == trigger);
         if (trigger is not null && original is null)
         {
-            MessageBox.Show(trigger + " isn't in " + Path.GetFileName(FilePath) + " any more.", "Watchlog");
+            Msg.Show(trigger + " isn't in " + Path.GetFileName(FilePath) + " any more.", "Watchlog");
             return null;
         }
         var t = original?.Copy() ?? new EditableTemplate { Line = -1, Section = _doc.Sections.FirstOrDefault().Name ?? "" };

@@ -15,6 +15,33 @@ public sealed class HomePage : IPage
         var page = new StackPanel();
         page.Children.Add(Ui.Header(Ui.GoodPart(d.Now), d.Now.ToString("dddd, MMMM d")));
 
+        // no code words at all: say it loudly, with the two ways out
+        var (words, problem) = Safety.State(d);
+        if (words == 0)
+        {
+            var warn = new StackPanel();
+            warn.Children.Add(Ui.Text("No code words are loaded. " + problem, 14, FontWeights.SemiBold));
+            warn.Children.Add(Ui.Text("Typed code words, the quick picker and the call pad have nothing to work with until this is fixed.", 13, brush: "TextDim"));
+            var wbar = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+            wbar.Children.Add(Ui.MakeButton("Restore from a backup...", (_, _) => { Backups.Restore(); window.Refresh(); }, on: true));
+            wbar.Children.Add(Ui.MakeButton("Use the built-in templates", (_, _) =>
+            {
+                if (Msg.Show("Put the templates built into Watchlog in place?\n\nThe current templates.txt (if there is one) is kept beside it with the date in its name.",
+                        "Watchlog", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                    return;
+                Toast.Show(Safety.UseBuiltIn() ? "Built-in templates put in place." : "Couldn't put them in place; see the activity log.", 3000);
+                window.Refresh();
+            }));
+            warn.Children.Add(wbar);
+            var box = Ui.Card(warn, 18, 18);
+            box.BorderThickness = new Thickness(3, 1, 1, 1);
+            box.SetResourceReference(Border.BorderBrushProperty, "Amber");
+            page.Children.Add(box);
+        }
+
+        // what's still to set up on this PC (hide it once it's not wanted)
+        AddSetupCard(page, d, window);
+
         if (d.Saved.First is null)
         {
             // nothing counted yet on this PC: a short start for a new operator
@@ -23,7 +50,7 @@ public sealed class HomePage : IPage
             {
                 "Type a code word like ;interior in any program and the whole log appears. Codes that need details open a small form first.",
                 "Can't remember a code? Press " + Hotkeys.LabelOf("find") + " (the quick picker) and type any word, like jackpot or audit.",
-                "Add your logins on the Logins page, and teach the Alert Grid and iTrak clicks once under Settings if you use them.",
+                "Add your logins on the Logins page, and teach the Alert Grid and iTrak clicks once on the Teach page if you use them.",
             })
             {
                 var t = Ui.Text("•  " + line, 14);
@@ -101,5 +128,51 @@ public sealed class HomePage : IPage
         }
         page.Children.Add(Ui.Section("Latest logs", list, last is null ? null : "Shift started " + last.Started));
         return page;
+    }
+
+    /// <summary>"Set up this PC": the spots, logins and extras not done yet, each with a button. Hide this puts it away.</summary>
+    private static void AddSetupCard(StackPanel page, AppData d, MainWindow window)
+    {
+        var ini = WinIniStore.Instance;
+        var lu = System.IO.Path.Combine(d.Paths.Data, "last used.ini");
+        if (ini.Read(lu, "Setup", "Hidden", "") == "1")
+            return;
+        var items = new List<(string Text, string Button, Action Run)>();
+        if (Logins.All().Count == 0)
+            items.Add(("Add your logins (usernames and passwords stay on this PC).", "Add logins", () => window.GoTo("logins")));
+        if (AlertGrid.Taught() == "")
+            items.Add(("Teach Alert Grid how to clear (skip it if you don't use Alert Grid).", "Teach", AlertGrid.TeachClicks));
+        ITrak.LoadClicks(out var src);
+        if (src == "")
+            items.Add(("Teach iTrak the New daily log button, for code words that fill the daily log.", "Teach", ITrak.TeachClick));
+        if (ITrak.LoadFields() is null)
+            items.Add(("Teach iTrak the daily log fields.", "Teach", ITrak.TeachFields));
+        if (!Install.IsInstalledCopy && !Install.Installed)
+            items.Add(("Install Watchlog on this PC (Start menu entry, easy to remove).", "Install", () => Install.Run(askStartup: true)));
+        if (items.Count == 0)
+            return;
+        var s = new StackPanel();
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (i > 0)
+                s.Children.Add(Ui.Divider());
+            var row = new DockPanel();
+            var (text, button, run) = items[i];
+            var b = Ui.MakeButton(button, (_, _) => run());
+            b.VerticalAlignment = VerticalAlignment.Center;
+            DockPanel.SetDock(b, Dock.Right);
+            row.Children.Add(b);
+            row.Children.Add(Ui.Text(text, 14));
+            s.Children.Add(row);
+        }
+        var hide = Ui.MakeButton("Hide this", (_, _) =>
+        {
+            ini.Write(lu, "Setup", "Hidden", "1");
+            window.Refresh();
+        });
+        hide.Margin = new Thickness(0, 12, 0, 0);
+        hide.HorizontalAlignment = HorizontalAlignment.Left;
+        s.Children.Add(hide);
+        page.Children.Add(Ui.Section("Set up this PC", s, items.Count + " to do"));
     }
 }

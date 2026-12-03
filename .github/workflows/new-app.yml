@@ -26,7 +26,7 @@ jobs:
           dotnet publish app/src/Watchlog.App/Watchlog.App.csproj -c Release -r win-x64
           --self-contained true -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
-          -p:DebugType=none -o out
+          -p:PublishReadyToRun=true -p:DebugType=none -o out
 
       - name: Automatic tests
         run: dotnet test app/tests/Watchlog.Core.Tests/Watchlog.Core.Tests.csproj -c Release

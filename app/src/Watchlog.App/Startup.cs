@@ -16,8 +16,8 @@ internal static class Startup
     private static string ShortcutPath => Path.Combine(StartupDir, "Watchlog.lnk");
     /// <summary>This PC's own copy, for starting with Windows when the exe is in OneDrive or a network folder
     /// (not Programs\Watchlog: that is where the old AutoHotkey Watchlog.exe installed itself).</summary>
-    private static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Watchlog", "Program");
-    private static string InstallExe => Path.Combine(InstallDir, "Watchlog.exe");
+    internal static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Watchlog", "Program");
+    internal static string InstallExe => Path.Combine(InstallDir, "Watchlog.exe");
     // the names used before 4.0.0 (the test builds)
     private static string OldShortcutPath => Path.Combine(StartupDir, "Watchlog Preview.lnk");
     private static string OldInstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Watchlog Preview");
@@ -63,7 +63,7 @@ internal static class Startup
             return false;
         }
     }
-    private static string Me => Environment.ProcessPath ?? "";
+    internal static string Me => Environment.ProcessPath ?? "";
 
     /// <summary>True for a path in OneDrive or on a network share.</summary>
     public static bool IsCloudPath(string path)
@@ -134,19 +134,29 @@ internal static class Startup
         Hands.Activity("Start with Windows turned on (" + Target() + ")");
     }
 
-    private static void MakeShortcut(string target)
+    private static void MakeShortcut(string target) => MakeLink(ShortcutPath, target, "/startup", "Watchlog");
+
+    /// <summary>Makes a shortcut file (the Startup one, the Start menu one).</summary>
+    internal static void MakeLink(string lnkPath, string target, string args, string description)
     {
         var t = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("Windows can't make shortcuts here");
         dynamic sh = Activator.CreateInstance(t)!;
-        dynamic lnk = sh.CreateShortcut(ShortcutPath);
+        dynamic lnk = sh.CreateShortcut(lnkPath);
         lnk.TargetPath = target;
-        lnk.Arguments = "/startup";
+        lnk.Arguments = args;
         lnk.WorkingDirectory = Path.GetDirectoryName(target) ?? "";
-        lnk.Description = "Watchlog";
+        lnk.Description = description;
         lnk.Save();
     }
 
-    private static string ShortcutTarget()
+    /// <summary>The Startup shortcut's target when there is one (changed when the exe moves to its installed place).</summary>
+    internal static void Retarget(string target)
+    {
+        if (IsOn())
+            MakeShortcut(target);
+    }
+
+    internal static string ShortcutTarget()
     {
         var t = Type.GetTypeFromProgID("WScript.Shell");
         if (t is null)
@@ -189,7 +199,7 @@ internal static class Startup
             Toast.Box(r, "Watchlog: start with Windows");
             return;
         }
-        var ans = System.Windows.MessageBox.Show(r + "\nFix it? The shortcut will open " + Target() + ".", "Watchlog: start with Windows",
+        var ans = Msg.Show(r + "\nFix it? The shortcut will open " + Target() + ".", "Watchlog: start with Windows",
             System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
         if (ans == System.Windows.MessageBoxResult.Yes)
         {

@@ -92,7 +92,7 @@ internal static class Updater
         if (_offered == v.ToString() && !manual)
             return;
         _offered = v.ToString();
-        if (MessageBox.Show($"Watchlog {Display(v)} is in the team folder. This PC has {Text}.\n\nUpdate now? It takes a few seconds. The old version is kept as a backup.",
+        if (Msg.Show($"Watchlog {Display(v)} is in the team folder. This PC has {Text}.\n\nUpdate now? It takes a few seconds. The old version is kept as a backup.",
                 "Watchlog update", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
         {
             Hands.Activity($"Update to {Display(v)} offered, Later chosen");
@@ -106,6 +106,7 @@ internal static class Updater
     private static void UpdateFrom(string f, int v)
     {
         var backup = BackupFor(Mine);
+        Backups.Safety("before an update");
         try
         {
             Directory.CreateDirectory(Data);
@@ -127,7 +128,7 @@ internal static class Updater
         catch (Exception ex)
         {
             Hands.Activity($"Update to {Display(v)} failed: {ex.Message}");
-            MessageBox.Show($"Couldn't update: {ex.Message}\n\nThis PC stays on {Text}.", "Watchlog update", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Msg.Show($"Couldn't update: {ex.Message}\n\nThis PC stays on {Text}.", "Watchlog update", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         Hands.Activity($"Updated from {Text} to {Display(v)} from {f} (old copy kept: {backup})");
@@ -136,8 +137,8 @@ internal static class Updater
 
     public static void Restart()
     {
-        Process.Start(new ProcessStartInfo(Me) { UseShellExecute = true });
-        Application.Current.Shutdown();
+        Process.Start(new ProcessStartInfo(Me, "/restart") { UseShellExecute = true });
+        MainWindow.ExitApp();
     }
 
     public static void GoBack()
@@ -160,7 +161,7 @@ internal static class Updater
             Toast.Box("There is no earlier version kept on this PC. Watchlog keeps the old one each time it updates.", "Watchlog");
             return;
         }
-        if (MessageBox.Show($"Go back from {Text} to {Display(bestV)}?\n\nWatchlog restarts on the older version, and {Text} won't be offered again until you choose 'Offer the skipped update again' (tray > Advanced).",
+        if (Msg.Show($"Go back from {Text} to {Display(bestV)}?\n\nWatchlog restarts on the older version, and {Text} won't be offered again until you choose 'Offer the skipped update again' (tray > Advanced).",
                 "Watchlog", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         var keep = BackupFor(Mine);
@@ -185,7 +186,7 @@ internal static class Updater
         {
             WinIniStore.Instance.DeleteKey(LastUsed, "Updates", "SkipPreview");
             Hands.Activity($"Going back to {Display(bestV)} failed: {ex.Message}");
-            MessageBox.Show("Couldn't go back: " + ex.Message, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Msg.Show("Couldn't go back: " + ex.Message, "Watchlog", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         Hands.Activity($"Went back from {Text} to {Display(bestV)}");

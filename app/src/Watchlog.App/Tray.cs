@@ -42,8 +42,16 @@ internal static class Tray
         };
     }
 
+    /// <summary>The words that show when the mouse rests on the icon (63 characters at most).</summary>
+    public static void SetStatus(string text)
+    {
+        if (_icon is not null)
+            _icon.Text = text.Length > 63 ? text[..63] : text;
+    }
+
     public static void Stop()
     {
+        PauseTag.Show(false);
         if (_icon is null)
             return;
         _icon.Visible = false;
@@ -141,6 +149,15 @@ internal static class Tray
         Add(a, "Security and status", () => _main?.GoTo("security"));
         Add(a, "Activity log", () => Process.Start(new ProcessStartInfo("notepad.exe", "\"" + Path.Combine(Hands.Data.Paths.Data, "activity.log") + "\"") { UseShellExecute = true }));
         Add(a, "Make a copy to share", Share.Make);
+        if (Install.IsInstalledCopy)
+            Add(a, "Uninstall Watchlog...", () =>
+            {
+                Process.Start(new ProcessStartInfo(Startup.Me, "/uninstall") { UseShellExecute = true });
+                MainWindow.ExitApp();
+            });
+        else
+            Add(a, Install.Installed ? "Update the installed copy to this one..." : "Install Watchlog on this PC...", () => Install.Run(askStartup: true));
+        Add(a, "Copy a problem report", ProblemReport.Copy);
         Add(a, "Open Watchlog folder", () => Process.Start(new ProcessStartInfo(Hands.Data.Paths.Home) { UseShellExecute = true }));
         if (FirstRun.InAutoHotkeyFolder(Hands.Data.Paths))
             Add(a, "Move my files off the AutoHotkey folder...", () => FirstRun.LeaveAutoHotkeyFolder());
@@ -157,7 +174,7 @@ internal static class Tray
         Add(a, "Restart the app  (" + Hotkeys.LabelOf("reload") + ")", Updater.Restart);
 
         m.Add(new WF.ToolStripSeparator());
-        Add(m, "Exit Watchlog", () => _main?.Close());
+        Add(m, "Exit Watchlog", MainWindow.ExitApp);
     }
 
     private static void SetDark(bool on)
@@ -186,7 +203,42 @@ internal static class Tray
         }
         else
             Hotkeys.RegisterAll(new WindowInteropHelper(_main).Handle);
-        Hands.Activity("Shortcuts " + (_paused ? "paused" : "resumed") + "");
+        PauseTag.Show(_paused);
+        Hands.Activity("Shortcuts " + (_paused ? "paused" : "resumed"));
         Toast.Show(_paused ? "Shortcut keys paused" : "Shortcut keys back on", 2000);
+    }
+}
+
+/// <summary>A small amber tag at the top of the screen while the shortcut keys are paused, so nobody thinks Watchlog broke.</summary>
+internal static class PauseTag
+{
+    private static System.Windows.Window? _tag;
+
+    public static void Show(bool on)
+    {
+        System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+        {
+            if (!on)
+            {
+                _tag?.Hide();
+                return;
+            }
+            _tag ??= new System.Windows.Window
+            {
+                WindowStyle = System.Windows.WindowStyle.None, ShowInTaskbar = false, Topmost = true, ShowActivated = false, Focusable = false,
+                ResizeMode = System.Windows.ResizeMode.NoResize, Width = 300, Height = 40,
+                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xB4, 0x6A, 0x00)),
+                WindowStartupLocation = System.Windows.WindowStartupLocation.Manual,
+                Content = new System.Windows.Controls.TextBlock
+                {
+                    Text = "SHORTCUTS PAUSED  (" + Hotkeys.LabelOf("pause") + " to resume)", Foreground = System.Windows.Media.Brushes.White,
+                    FontSize = 14, FontWeight = System.Windows.FontWeights.Bold,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = System.Windows.VerticalAlignment.Center,
+                },
+            };
+            _tag.Left = (System.Windows.SystemParameters.PrimaryScreenWidth - 300) / 2;
+            _tag.Top = 8;
+            _tag.Show();
+        });
     }
 }

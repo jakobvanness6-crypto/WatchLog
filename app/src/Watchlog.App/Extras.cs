@@ -235,7 +235,7 @@ internal static class CheatSheet
         var win = new Window
         {
             Title = "Shortcut cheat sheet", Width = 1120, Height = 760, WindowStartupLocation = WindowStartupLocation.CenterScreen,
-            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"), Topmost = true,
+            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"),
         };
         win.SetResourceReference(Window.BackgroundProperty, "Surface");
         var page = new StackPanel { Margin = new Thickness(24, 16, 24, 16) };
@@ -267,6 +267,10 @@ internal static class CheatSheet
         Sec(c2, "QUICK TEMPLATES AND LOGINS", quick);
         Sec(c2, "STAMPS", stamps);
         Sec(c3, "SHORTCUT KEYS", keys);
+        // a column with nothing in it takes no room (with few code words the first one is empty)
+        foreach (var (col, i) in new[] { c1, c2, c3 }.Select((c, i) => (c, i)))
+            if (col.Children.Count == 0)
+                cols.ColumnDefinitions[i].Width = new GridLength(0);
         page.Children.Add(cols);
         page.Children.Add(Ui.Text("Templates: " + set.MainFile + (set.WordingVersion != "" ? ", wording " + set.WordingVersion : "") + "   Settings: " + d.Paths.Home, 11.5, brush: "TextDim"));
         win.Content = new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };

@@ -1,4 +1,4 @@
-WATCHLOG 4.0
+WATCHLOG 4.1
 ============
 
 Watchlog types your standard surveillance log entries for you.
@@ -69,6 +69,10 @@ IF SOMETHING GOES WRONG
   - Removing it: turn off Start with Windows, close it from the tray
     (Exit Watchlog), then delete this folder.
 
+The X at the top right only hides the window: Watchlog keeps running by
+the clock, so your code words and keys keep working. To really close it,
+right-click the tray icon > Exit Watchlog.
+
 
 COMING FROM THE TEST BUILDS ("Watchlog Preview")
   Unzip this folder somewhere new and start Watchlog.exe. It closes the
@@ -78,11 +82,66 @@ COMING FROM THE TEST BUILDS ("Watchlog Preview")
   (they were never inside the old folder). Then delete the old
   "Watchlog Preview" folder.
 
-  Still using the AutoHotkey Watchlog? 4.0 takes over from it: use the
-  button at the bottom left (Take over typed code words). If your files
-  are in Documents\AutoHotkey, Watchlog offers to copy them to
-  Documents\Watchlog, so AutoHotkey can be uninstalled.
+  Still using the AutoHotkey Watchlog? 4.0 takes over its typed code
+  words. If your files are in Documents\AutoHotkey, Watchlog offers to
+  copy them to Documents\Watchlog, so AutoHotkey can be uninstalled.
 
+
+NEW IN 4.1.0  (smoother auto-fill)
+  - Facial rec (;face): no more SAME / LOWER check against the last
+    alert # logged. Copy the alert # and the match % in the browser,
+    type ;face, and it goes straight into a new iTrak daily log with no
+    form popping up in between.
+  - The copies are kept for 10 minutes instead of 2 (forgotten once
+    logged). "#12345678", "Alert #12345678", "65 %" and "Match: 65%"
+    all count, and one copy that has both the alert # and the match %
+    fills both.
+  - If only one was copied, the form opens with the cursor in the box
+    still empty (it no longer stops on Result first). A form you closed
+    with Esc no longer brings back an old alert # over a fresh copy.
+  - Code words work in any case: ;face, ;Face, or ;FACE with Caps Lock
+    on. (settings.ini [Triggers] AnyCase=no puts the old way back.)
+  - Amount boxes take 10k or 1.5k; time boxes take 21.30 as well as
+    2130 and 21:30.
+
+NEW IN 4.0.3
+  - The "Take over / Give code words back" button is gone. Typed code
+    words simply stay on.
+
+NEW IN 4.0.2
+  - Start Watchlog.exe again while it's running and it just brings its
+    window back (no more closing and restarting). Opened by Windows at
+    sign-in, it stays quietly by the clock.
+  - The window opens where you left it. It follows Windows' light or
+    dark setting until you pick one yourself.
+  - Install on this PC (offered once, or tray > Advanced): Watchlog goes
+    in the Start menu and in Settings > Apps, and can be removed there.
+    Uninstall asks before it touches your saved passwords.
+  - Keys page: see every shortcut, change one by pressing the new keys,
+    and see which ones another program holds.
+  - Teach page: every Alert Grid and iTrak spot in one place, taught,
+    shared or missing, with a button for each.
+  - Home shows a Set up this PC card for what is still to do, and a
+    loud warning, with the way out, if no code words are loaded.
+    Watchlog keeps a last good copy of templates.txt and puts it back
+    by itself if the file goes missing.
+  - Messages are in Watchlog's own look, with the right icon (a tick or
+    an i, a warning only for problems). Message boxes, the incident
+    windows and the cheat sheet use the same fonts and buttons.
+  - The first-run tutorial has a step to choose the Caps Lock guard and
+    the taskbar clock and previews.
+  - Make a copy to share now makes the zip too.
+  - Tray > Advanced > Copy a problem report puts versions, what's
+    taught and the last activity lines on the clipboard (no passwords,
+    no log text). While shortcuts are paused an amber tag shows.
+  - Backups are taken before installing, an update and moving files.
+    The restore list marks a backup with fewer files than the one before.
+  - The sidebar groups Settings and help, and the tray icon says
+    whether code words are on.
+
+NEW IN 4.0.1
+  - The X hides the window instead of closing Watchlog. It keeps running
+    in the tray; Exit Watchlog in the tray menu closes it.
 
 NEW IN 4.0.0
   - First stable release. Everything is simply called Watchlog: the exe,

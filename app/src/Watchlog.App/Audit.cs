@@ -34,6 +34,9 @@ internal static class Audit
 
     private sealed record Spots(Dictionary<string, int> C, List<(int X, int Y, int N)> Route);
 
+    /// <summary>True when the audit spots have been taught on this PC.</summary>
+    public static bool IsTaught() => Load() is not null;
+
     private static Spots? Load()
     {
         var ini = WinIniStore.Instance;
