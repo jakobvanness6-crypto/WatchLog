@@ -153,9 +153,51 @@ internal static class Runner
             return;
         }
         var hints = padHints ?? (fromPad ? null : PadState.HintsNow(Tables(set)));
+        // "auto" code words (;face): when every box already has its value (the copied
+        // alert # and match %), no form opens at all: straight to iTrak, no window flashing
+        if (DirectValues(shown, hints) is { } direct)
+        {
+            for (int i = 0; i < shown.Count; i++)
+                Remember(shown[i], direct[i]);
+            if (Cancelled is { } cx && cx.Title == t.Title)
+                Cancelled = null;
+            Hands.Activity(t.Title + ": every box was already known, logged without a form");
+            Finish(set, build(direct), t.Title, trigLen, 0, fill, target, startedAt, null);
+            return;
+        }
         var form = new FormWindow(set, ctx, t.Title, shown, build, t.Repeat, fill, target, trigLen, startedAt, hints);
         form.Show();
         form.Activate();
+    }
+
+    /// <summary>
+    /// The boxes' values when an "auto" code word needs nothing from you: every
+    /// shown box starts with a value and nothing else could change it (no call
+    /// pad words for it, no if / only / recall / after / several boxes). null = open the form.
+    /// </summary>
+    private static List<string>? DirectValues(List<FormField> shown, PadHints? hints)
+    {
+        // run from the call pad as "face ...": the form clears the pad when it goes in
+        if (!shown.Any(f => f.AutoGo) || hints is { Generic: true })
+            return null;
+        var vals = new List<string>();
+        foreach (var f in shown)
+        {
+            if (f.Hidden || f.OnlyBox is not null || f.Conditions is not null || f.Recall is not null || f.Several || f.TableOrder is not null)
+                return null;
+            bool padProof = f.AlertCopy || f.MatchCopy || (f.HasItems && f.Items!.Count == 1);
+            if (hints is not null && !padProof)
+                return null;
+            string start;
+            if (f.HasItems)
+                start = f.StartChoice > 0 && f.StartChoice <= f.Items!.Count ? f.Items[f.StartChoice - 1] : "";
+            else
+                start = f.Default ?? "";
+            if (start.Trim() == "")
+                return null;
+            vals.Add(Forms.Value(f, start));
+        }
+        return vals;
     }
 
     /// <summary>

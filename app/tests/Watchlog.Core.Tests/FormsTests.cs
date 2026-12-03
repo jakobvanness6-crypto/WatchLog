@@ -81,22 +81,65 @@ public class FormsTests
     }
 
     [Fact]
-    public void Alert_copy_warns_same_or_lower()
+    public void Alert_copy_fills_without_same_or_lower_check()
     {
         var last = new Dictionary<string, string> { ["Alert #"] = "12345678" };
         var f = Forms.ParseField("Alert #: alertcopy | auto", Ctx(last, recent: k => k == "alert" ? "12345678" : ""));
-        Assert.True(f.Warn);
         Assert.True(f.AutoGo);
-        Assert.Contains("SAME", f.Label);
+        Assert.Equal("12345678", f.Default);
+        Assert.Contains("(copied)", f.Label);
+        Assert.DoesNotContain("SAME", f.Label);
         f = Forms.ParseField("Alert #: alertcopy", Ctx(last, recent: k => k == "alert" ? "12345600" : ""));
-        Assert.Contains("LOWER", f.Label);
-        f = Forms.ParseField("Alert #: alertcopy", Ctx(last, recent: k => k == "alert" ? "12345699" : ""));
-        Assert.False(f.Warn);
-        Assert.Equal("12345699", f.Default);
+        Assert.Equal("12345600", f.Default);
+        Assert.DoesNotContain("LOWER", f.Label);
         var m = Forms.ParseField("Match: matchcopy", Ctx(recent: k => k == "match" ? "67" : ""));
         Assert.Equal("percent", m.Kind);
         Assert.Equal("67", m.Default);
     }
+
+    [Theory]
+    [InlineData("12345678", "12345678", "")]
+    [InlineData(" #12345678 ", "12345678", "")]
+    [InlineData("Alert #12345678", "12345678", "")]
+    [InlineData("65%", "", "65")]
+    [InlineData("65.4 %", "", "65.4")]
+    [InlineData("Match: 71%", "", "71")]
+    [InlineData("Alert # 1234567  Match 71%  Rejected", "1234567", "71")]
+    [InlineData("1234567", "", "")]
+    [InlineData("150%", "", "")]
+    [InlineData("Dec 3 2026 20261203 65% 70%", "", "")]
+    public void Face_copies_read_alert_and_match(string copy, string alert, string match)
+    {
+        var (a, m) = Forms.FaceCopies(copy);
+        Assert.Equal(alert, a);
+        Assert.Equal(match, m);
+    }
+
+    [Theory]
+    [InlineData("10k", "10,000")]
+    [InlineData("1.5K", "1,500")]
+    [InlineData("$12.5k", "12,500")]
+    [InlineData("10000", "10,000")]
+    public void Money_box_reads_k_as_thousands(string typed, string want)
+    {
+        var f = Forms.ParseField("Amount: money", Ctx());
+        Assert.Equal(want, Forms.Value(f, typed));
+    }
+
+    [Fact]
+    public void Money_k_is_not_multiplied_again_by_under10k()
+    {
+        var f = Forms.ParseField("Amount: money | under10k", Ctx());
+        Assert.Equal("5,000", Forms.Value(f, "5k"));
+        Assert.Equal("5,000", Forms.Value(f, "5"));
+    }
+
+    [Theory]
+    [InlineData("21.30", "21:30")]
+    [InlineData("9;45", "9:45")]
+    [InlineData("930", "09:30")]
+    [InlineData("21:30", "21:30")]
+    public void Time_box_reads_dots_and_slips(string typed, string want) => Assert.Equal(want, Forms.FixTime(typed));
 
     [Fact]
     public void Clip_and_fromcopy()

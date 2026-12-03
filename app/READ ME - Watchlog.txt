@@ -1,4 +1,4 @@
-WATCHLOG 4.0
+WATCHLOG 4.1
 ============
 
 Watchlog types your standard surveillance log entries for you.
@@ -86,6 +86,23 @@ COMING FROM THE TEST BUILDS ("Watchlog Preview")
   words. If your files are in Documents\AutoHotkey, Watchlog offers to
   copy them to Documents\Watchlog, so AutoHotkey can be uninstalled.
 
+
+NEW IN 4.1.0  (smoother auto-fill)
+  - Facial rec (;face): no more SAME / LOWER check against the last
+    alert # logged. Copy the alert # and the match % in the browser,
+    type ;face, and it goes straight into a new iTrak daily log with no
+    form popping up in between.
+  - The copies are kept for 10 minutes instead of 2 (forgotten once
+    logged). "#12345678", "Alert #12345678", "65 %" and "Match: 65%"
+    all count, and one copy that has both the alert # and the match %
+    fills both.
+  - If only one was copied, the form opens with the cursor in the box
+    still empty (it no longer stops on Result first). A form you closed
+    with Esc no longer brings back an old alert # over a fresh copy.
+  - Code words work in any case: ;face, ;Face, or ;FACE with Caps Lock
+    on. (settings.ini [Triggers] AnyCase=no puts the old way back.)
+  - Amount boxes take 10k or 1.5k; time boxes take 21.30 as well as
+    2130 and 21:30.
 
 NEW IN 4.0.3
   - The "Take over / Give code words back" button is gone. Typed code

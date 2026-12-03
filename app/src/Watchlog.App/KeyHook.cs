@@ -15,7 +15,8 @@ namespace Watchlog.App;
 /// (settings.ini [Triggers] Prefix=;;;) so it stays quiet. Stamps, logins
 /// and the Audit window fill are done here too. Closing the new app gives the
 /// code words back to your Watchlog until it starts again.
-/// Like Watchlog: case matters, the code word must start a word, a mouse
+/// Like Watchlog, except that case doesn't matter for code words (4.1.0; [Triggers] AnyCase=no
+/// puts it back): the code word must start a word, a mouse
 /// click or a new window starts over, and a Space or Enter typed out of habit
 /// right after is swallowed.
 /// </summary>
@@ -155,6 +156,8 @@ internal static class KeyHook
                 if (!trig.StartsWith(';') || trig.Length < 2)
                     return;
                 var typed = Picker.Typed(trig, pfx);
+                if (anyCase && list.Any(x => x.Typed.Equals(typed, StringComparison.OrdinalIgnoreCase)))
+                    return;
                 if (seen.Add(anyCase ? typed.ToLowerInvariant() : typed))
                     list.Add(new Code(typed, kind, t, trig, anyCase, user, win, pw, remind));
             }
@@ -173,8 +176,11 @@ internal static class KeyHook
                         win: Ini.Read(s0, "Login" + i, "Window", "").Trim(), pw: Ini.Read(s0, "Login" + i, "Password", ""),
                         remind: int.TryParse(Ini.Read(s0, "Login" + i, "Remind", "").Trim(), out var rm) ? rm : 0);
             }
+            // 4.1.0: code words fire in any case (;face, ;Face, or ;FACE with Caps Lock on),
+            // unless settings.ini [Triggers] AnyCase=no
+            bool anyCaseWords = Hands.Data.Cfg("Triggers", "AnyCase", "yes").Trim().ToLowerInvariant() is not ("no" or "off" or "0" or "false");
             foreach (var t in set.Templates)
-                Add(t.Trigger, Runner.CanRun(t) ? Kind.Template : Kind.HandOff, t);
+                Add(t.Trigger, Runner.CanRun(t) ? Kind.Template : Kind.HandOff, t, anyCase: anyCaseWords);
             if (!set.Templates.Any(t => t.Trigger.StartsWith(";count", StringComparison.OrdinalIgnoreCase)))
                 Add(";count", Kind.HandOff, null, anyCase: true);
             // longest first, so ;dt wins over ;d... and ;jackw over ;jack

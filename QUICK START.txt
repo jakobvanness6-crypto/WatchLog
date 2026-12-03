@@ -1,5 +1,5 @@
 =======================================================================
-  WATCHLOG  v3.35.2  -  QUICK START  (one page)
+  WATCHLOG  v3.40.4  -  QUICK START  (one page)
   Shortcuts that type finished surveillance log entries for you
 =======================================================================
 Copyright (c) 2026 Jakob Blair Vanness. All rights reserved.
@@ -7,6 +7,18 @@ Watchlog is used only with the copyright holder's permission. No
 copying, sharing, changing or redistributing it, in whole or in part,
 without written permission. Provided "as is", without warranty. The
 full licence is in LICENCE.txt (and tray menu > About Watchlog).
+
+=======================================================================
+  WATCHLOG 4.1.0 (2026-12-03): the new app
+=======================================================================
+Run "Watchlog.exe" (no install, no admin) and read "READ ME - Watchlog.txt".
+Settings > Start Watchlog when I sign in. A first run puts templates.txt
+in place, opens the tutorial and offers a team folder found in OneDrive.
+4.1.0: ;face goes straight into iTrak when the alert # and match % are
+copied (no SAME/LOWER check, no form); code words work in any case.
+Same keys as below. The text under this box describes the old AutoHotkey
+version 3.40.4, which the new app replaces.
+
 
 
 WHAT IT DOES
@@ -26,9 +38,13 @@ SET IT UP  (about 2 minutes, once per PC)
      you try a quick entry and a form. Your settings and templates are
      kept in Documents\Watchlog.
   3. Later, click the tray icon (the white page with an eye, on teal) >
-     Settings > Templates > Browse to pick the team's templates.txt in the
-     SharePoint folder (your supervisor will say where). Then everyone
-     uses the same wording and gets updates automatically.
+     Advanced > Team setup > Pick the team folder, and pick the shared
+     SharePoint folder (your supervisor will say where; Watchlog offers
+     it if it finds it in OneDrive). Then everyone uses the same wording
+     and the team's settings, and gets updates automatically. The
+     extras (Caps Lock clears alerts, Numpad + call pad, autocorrect in
+     every program, taskbar clock) start off: switch on what you like in
+     Settings.
   4. In File Explorer, right-click the synced SharePoint folder and
      choose "Always keep on this device", so the team templates are
      there even when the network is slow.
@@ -44,14 +60,21 @@ USE IT
   ;jack, ;audit, ;bv ...   Type a code anywhere. No Space or Enter
                            needed: it fires as soon as you finish it.
   Ctrl+Alt+Space           Can't remember a code? Type any word (like
-                           jackpot or medical) and press Enter.
+                           jackpot or medical) or first letters (cd)
+                           and press Enter. Pinned (Ctrl+P) and recent
+                           ones show first.
   Ctrl+Alt+H               Cheat sheet: every code, login and hotkey.
   Tab / Enter / Esc        In a form: next box / insert / cancel.
   Numpad +                 Call pad: jot a call, Ctrl+Enter makes the log
+                           (code word first, then the boxes in order:
+                           cards 205 / medical guest buffet / count)
                            (shorthand like  fill 205 5.5  makes it directly).
   Ctrl+Alt+F               Full-entry daily log (Break, Table Drop ...):
                            opens a new iTrak daily log and fills it in.
   Caps Lock / Ctrl+Alt+A   Clear all Alert Grid alerts (look them over first).
+  Ctrl+Alt+T               Count sheet: stamps the next soft count line with
+                           the time, where the cursor is. Ctrl+Alt+Shift+T
+                           shows the sheet (skip, undo, edit, extras).
   Ctrl+Alt+J               This shift's log counts, with Copy summary.
   Ctrl+Alt+L               Start of shift: opens the work apps and
                            Edge (facial rec, Citrix).  Ctrl+Alt+Shift+L closes them.
